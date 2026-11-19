@@ -66,7 +66,6 @@ export function BeachDetailSkeleton() {
       <div style={{ height: 1, background: "var(--border-primary)", margin: "20px 0" }} />
       <div style={{ display: "flex", alignItems: "center", gap: "var(--spacing-sm)", marginBottom: "var(--spacing-md)" }}>
         <SkeletonPulse width={120} height={16} />
-        <SkeletonPulse width={56} height={22} borderRadius={20} />
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "var(--spacing-sm)", marginBottom: "var(--spacing-sm)" }}>
         {[0, 1, 2, 3].map(i => (

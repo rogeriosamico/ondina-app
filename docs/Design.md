@@ -60,6 +60,8 @@ Os valores exatos, nomes de token e exemplos de uso de cada categoria estão doc
 
 Cor é exclusivamente um indicador de condição do mar. Nenhuma outra cor nomeada existe no sistema.
 
+**Exceção — faixa de melhor horário:** no gráfico de Maré, o verde (`--surface-bom-gradient`) marca os melhores horários do dia, mesmo quando a melhor condição do dia é Marola ou Storm. Ali o verde significa "melhor hora pra cair", não a condição "Bom". Dia inteiro flat não tem faixa.
+
 ### O que fica neutro
 
 Tudo que não é condição usa apenas tokens neutros: navegação, títulos, botões, inputs, labels de dados, ícones, divisores, background do gráfico. Hierarquia visual é feita por tamanho tipográfico e posição, não por cor.

@@ -6,6 +6,7 @@ import {
   YAxis,
   ReferenceLine,
   ReferenceDot,
+  ReferenceArea,
 } from 'recharts';
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
 import { parseTidePts, interpolateTideCurve } from '@/lib/tides';
@@ -59,8 +60,9 @@ const chartConfig = {
  *
  * @param {Object[]} tides       - Array of { hour: "06:32", level: 1.8 } from the API
  * @param {number}   currentHour - Decimal hour from the scrubber (e.g. 14.5 = 2:30pm)
+ * @param {Object[]} bestRanges  - Faixas de melhor horário [{ start, end }] (end exclusivo), de getBestHourRanges
  */
-const TideChart = ({ tides, currentHour }) => {
+const TideChart = ({ tides, currentHour, bestRanges = [] }) => {
   const tidePts = useMemo(() => parseTidePts(tides), [tides]);
 
   const curveData = useMemo(() => {
@@ -88,6 +90,19 @@ const TideChart = ({ tides, currentHour }) => {
 
         <XAxis dataKey="hour" type="number" domain={[0, 24]} hide padding={{ left: 0, right: 0 }} />
         <YAxis domain={[minLevel - yPad, maxLevel + yPad]} hide />
+
+        {/* Faixas de melhor horário — antes da Area para ficar por baixo da curva */}
+        {bestRanges.map(r => (
+          <ReferenceArea
+            key={r.start}
+            x1={r.start}
+            x2={r.end}
+            fill="var(--surface-bom-gradient)"
+            fillOpacity={1}
+            stroke="none"
+            ifOverflow="hidden"
+          />
+        ))}
 
         <Area
           dataKey="level"

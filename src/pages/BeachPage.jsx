@@ -14,7 +14,6 @@ import DateFilterModal from "@/components/DateFilterModal";
 import DayCard from "@/components/DayCard";
 import { ErrorState } from "@/components/StateMessage";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import {
@@ -28,7 +27,7 @@ import { SLUG_TO_BEACH, CONDITIONS } from "@/lib/constants";
 import { fetchForecast, fetchTide } from "@/lib/api";
 import { getToday, getMaxDay, addDays, isValidDate, parseDateLabel, shortDateLabel, fmtHr, shortRangeLabel } from "@/lib/dates";
 import { swellSegs } from "@/lib/swell";
-import { parseTidePts, interpolateTideLevel } from "@/lib/tides";
+import { parseTidePts, interpolateTideLevel, getBestHourRanges } from "@/lib/tides";
 
 function weatherIcon(code, isDay = true) {
   if (code == null)   return undefined;
@@ -209,6 +208,7 @@ export default function BeachPage() {
   }
 
   const tidePts = useMemo(() => parseTidePts(tideData?.tides), [tideData]);
+  const bestRanges = useMemo(() => getBestHourRanges(beachData?.hours), [beachData]);
   const tideLevel = useMemo(
     () => tidePts.length > 0 ? interpolateTideLevel(tidePts, scrubHour) : null,
     [tidePts, scrubHour]
@@ -346,17 +346,10 @@ export default function BeachPage() {
 
               <div>
 
-                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "var(--spacing-sm)", marginBottom: "var(--spacing-md)" }}>
-                  <div style={{ display: "flex", alignItems: "center", gap: "var(--spacing-md)" }}>
-                    <span className="text-headline font-token-bold text-[var(--text-primary)]">
-                      Condições às {fmtHr(scrubHour)}
-                    </span>
-                    <Badge variant={hourData.cond} size="small">
-                      {CONDITIONS[hourData.cond]?.label}
-                    </Badge>
-                  </div>
-
-
+                <div style={{ marginBottom: "var(--spacing-md)" }}>
+                  <span className="text-headline font-token-bold text-[var(--text-primary)]">
+                    Condições às {fmtHr(scrubHour)}
+                  </span>
                 </div>
 
                 <div className="grid grid-cols-2 gap-[var(--spacing-sm)] mb-[var(--spacing-md)]">
@@ -402,7 +395,7 @@ export default function BeachPage() {
                 ) : tideData ? (
                   <div className="bg-[var(--surface-primary)] border border-[var(--border-primary)] rounded-[var(--radius-minimal)] p-[var(--spacing-md)] mt-4">
                     <span className="text-subtitle font-token-regular text-[var(--text-secondary)] block mb-3">Maré</span>
-                    <TideChart tides={tideData?.tides} currentHour={scrubHour} />
+                    <TideChart tides={tideData?.tides} currentHour={scrubHour} bestRanges={bestRanges} />
                     <div className="mt-1">
                       <TimeSlider value={scrubHour} onChange={setScrubHour} />
                     </div>

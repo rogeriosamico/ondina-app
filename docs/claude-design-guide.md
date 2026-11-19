@@ -245,7 +245,7 @@ Sempre juntos dentro de um card com borda.
 ```jsx
 <div className="bg-[var(--surface-primary)] border border-[var(--border-primary)] rounded-[var(--radius-minimal)] p-[var(--spacing-md)] mt-4">
   <span className="text-token-subtitle text-[var(--text-secondary)] block mb-3">Maré</span>
-  <TideChart tides={tideData.tides} currentHour={scrubHour} />
+  <TideChart tides={tideData.tides} currentHour={scrubHour} bestRanges={bestRanges} />
   <div className="mt-1">
     <TimeSlider value={scrubHour} onChange={setScrubHour} />
   </div>
@@ -253,6 +253,7 @@ Sempre juntos dentro de um card com borda.
 ```
 
 - `TideChart` retorna `null` se `tides` estiver vazio
+- `bestRanges` (opcional): faixas verticais de "melhor horário", calculadas por `getBestHourRanges(beachData.hours)` em `src/lib/tides.js`. Entre as horas com luz do dia, marca as de melhor condição do dia (bom > marola > storm > flat), sempre relativo ao próprio dia e independente do veredito. Única exceção: dia inteiro flat fica sem faixa. Cor `--surface-bom-gradient`, a única exceção à regra "cor = condição": aqui o verde significa "melhor horário", não "Bom"
 - `TimeSlider` é exclusivo para scrubbing de hora neste contexto. Range 0–24h, passo 1h.
 
 ---
@@ -403,7 +404,7 @@ Estados de loading:
         {/* loading → <BeachDetailSkeleton /> */}
         {/* erro → <ErrorState onRetry={...} /> */}
         {/* dados → */}
-          {/* "Condições às [hora]" + Badge horário */}
+          {/* "Condições às [hora]" — sem badge; a condição aparece só no veredito do dia */}
           {/* InfoBlock × 3 */}
           {/* SwellPowerBar */}
           {/* TideChart + TimeSlider */}

@@ -34,3 +34,27 @@ export function interpolateTideCurve(tidePts, steps = 96) {
   }
   return curve;
 }
+
+// Faixas de "melhor horário" para o TideChart. Entre as horas com luz do dia,
+// marca as que têm a melhor condição do dia (bom > marola > storm > flat) —
+// sempre relativo ao próprio dia, independente do veredito. Única exceção:
+// dia inteiro flat não ganha faixa. Retorna [{ start, end }] com end exclusivo
+// (a hora h cobre h → h+1 no eixo 0–24); horas consecutivas viram uma faixa só.
+const BEST_HOUR_RANK = { bom: 0, marola: 1, storm: 2, flat: 3 };
+
+export function getBestHourRanges(hours) {
+  const dayHours = (hours ?? []).filter(h => h.isDay && h.cond in BEST_HOUR_RANK);
+  if (dayHours.length === 0) return [];
+
+  const bestRank = Math.min(...dayHours.map(h => BEST_HOUR_RANK[h.cond]));
+  if (bestRank === BEST_HOUR_RANK.flat) return [];
+
+  const ranges = [];
+  for (const h of dayHours) {
+    if (BEST_HOUR_RANK[h.cond] !== bestRank) continue;
+    const last = ranges[ranges.length - 1];
+    if (last && last.end === h.hour) last.end = h.hour + 1;
+    else ranges.push({ start: h.hour, end: h.hour + 1 });
+  }
+  return ranges;
+}

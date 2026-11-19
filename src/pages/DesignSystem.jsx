@@ -1132,7 +1132,7 @@ const TideChartSection = () => (
 
     <div className="bg-[var(--surface-primary)] border border-[var(--border-primary)] rounded-[var(--radius-minimal)] p-[var(--spacing-md)]">
       <span style={{ fontSize: "var(--font-size-subtitle)", color: "var(--text-secondary)", fontWeight: "var(--font-weight-bold)", display: "block", marginBottom: 'var(--spacing-sm)' }}>Maré</span>
-      <TideChart tides={MOCK_TIDES} currentHour={14} />
+      <TideChart tides={MOCK_TIDES} currentHour={14} bestRanges={[{ start: 7, end: 10 }, { start: 15, end: 17 }]} />
       <div className="mt-6">
         <TimeSlider value={14} onChange={() => { }} />
       </div>
