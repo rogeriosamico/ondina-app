@@ -14,6 +14,7 @@ import RegisterPage from "@/pages/RegisterPage";
 import ForgotPasswordPage from "@/pages/ForgotPasswordPage";
 import ResetPasswordPage from "@/pages/ResetPasswordPage";
 import FavoritesPage from "@/pages/FavoritesPage";
+import HowItWorksPage from "@/pages/HowItWorksPage";
 
 function AuthRedirectHandler() {
   const { user, loading } = useAuth();
@@ -55,6 +56,8 @@ export default function App() {
             <Route path="/" element={<HomeScreen />} />
             <Route path="/praia/:slug" element={<BeachPage />} />
             <Route path="/design-system" element={<DesignSystem />} />
+            {/* Escondida: sem link no app, só por URL direta */}
+            <Route path="/como-funciona" element={<HowItWorksPage />} />
             <Route path="*" element={<HomeScreen />} />
 
             {/* Rotas protegidas */}
