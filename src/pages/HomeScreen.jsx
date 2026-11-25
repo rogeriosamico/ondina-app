@@ -78,8 +78,12 @@ export default function HomeScreen() {
     return (COND_ORDER[a.cond] ?? 99) - (COND_ORDER[b.cond] ?? 99);
   });
 
-  const filtered = query.trim()
-    ? sortedBeaches.filter(b => b.beach.toLowerCase().includes(query.trim().toLowerCase()))
+  // Busca ignora acentos ("maracaipe" acha "Maracaípe") e também aceita a sigla do estado ("sc").
+  const normalize = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  const q = normalize(query.trim());
+  const filtered = q
+    ? sortedBeaches.filter(b =>
+        normalize(b.beach).includes(q) || normalize(BEACHES_META[b.beach]?.state ?? "") === q)
     : sortedBeaches;
 
   const goToBeach = (beachName) => {
