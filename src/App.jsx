@@ -17,6 +17,7 @@ import ResetPasswordPage from "@/pages/ResetPasswordPage";
 import FavoritesPage from "@/pages/FavoritesPage";
 import HowItWorksPage from "@/pages/HowItWorksPage";
 import { consumeAuthPending } from "@/lib/auth";
+import GoogleOneTap from "@/components/GoogleOneTap";
 
 function AuthRedirectHandler() {
   const { user, loading } = useAuth();
@@ -53,6 +54,7 @@ export default function App() {
           <Toaster />
           <AuthModal />
           <AuthRedirectHandler />
+          <GoogleOneTap />
           <Routes>
             {/* Rotas públicas */}
             <Route path="/login" element={<LoginPage />} />

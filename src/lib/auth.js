@@ -46,6 +46,15 @@ export async function signInWithGoogle() {
   return result;
 }
 
+// Google One Tap: o Google devolve um ID token e o Supabase cria a sessão com ele.
+// nonce é o valor cru; o Google recebeu o hash SHA-256 dele.
+export async function signInWithGoogleIdToken(token, nonce) {
+  markAuthPending();
+  const result = await supabase.auth.signInWithIdToken({ provider: "google", token, nonce });
+  if (result.error) clearAuthPending();
+  return result;
+}
+
 export async function signOut() {
   return supabase.auth.signOut();
 }
