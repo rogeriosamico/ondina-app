@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { BrowserRouter, Routes, Route, useNavigate } from "react-router-dom";
+import { usePostHog } from "@posthog/react";
 import { AuthProvider } from "@/context/AuthContext";
 import { useAuth } from "@/context/AuthContext";
 import { Toaster } from "@/components/ui/sonner";
@@ -15,22 +16,30 @@ import ForgotPasswordPage from "@/pages/ForgotPasswordPage";
 import ResetPasswordPage from "@/pages/ResetPasswordPage";
 import FavoritesPage from "@/pages/FavoritesPage";
 import HowItWorksPage from "@/pages/HowItWorksPage";
+import { consumeAuthPending } from "@/lib/auth";
+import GoogleOneTap from "@/components/GoogleOneTap";
 
 function AuthRedirectHandler() {
   const { user, loading } = useAuth();
+  const posthog = usePostHog();
   const navigate = useNavigate();
   const prevUserRef = useRef(null);
 
   useEffect(() => {
     if (loading) return;
     if (user && !prevUserRef.current) {
-      toast.success("Login realizado");
-      const stored = localStorage.getItem('authFrom');
-      if (stored) {
-        localStorage.removeItem('authFrom');
-        navigate(stored, { replace: true });
+      posthog?.identify(user.id);
+      // Sessão restaurada no reload não conta como login: só quando o login foi pedido aqui.
+      if (consumeAuthPending()) {
+        toast.success("Login realizado");
+        const stored = localStorage.getItem('authFrom');
+        if (stored) {
+          localStorage.removeItem('authFrom');
+          navigate(stored, { replace: true });
+        }
       }
     }
+    if (!user && prevUserRef.current) posthog?.reset();
     prevUserRef.current = user;
   }, [user, loading]);
 
@@ -45,6 +54,7 @@ export default function App() {
           <Toaster />
           <AuthModal />
           <AuthRedirectHandler />
+          <GoogleOneTap />
           <Routes>
             {/* Rotas públicas */}
             <Route path="/login" element={<LoginPage />} />
