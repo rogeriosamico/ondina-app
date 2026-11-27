@@ -9,6 +9,10 @@ Whenever working on this project, read the following files before doing anything
 - [docs/Design.md](docs/Design.md) — design system reference
 - [docs/claude-design-guide.md](docs/claude-design-guide.md) — design guidelines for Claude
 
+## Analytics
+
+- [docs/analytics/USER_BEHAVIOR.md](docs/analytics/USER_BEHAVIOR.md) — o que sabemos do comportamento dos usuários (PostHog). Consultar antes de priorizar features; atualizar com `/ondina-insights`.
+
 ## Content specs
 
 - [docs/specs/content/states-and-messages.md](docs/specs/content/states-and-messages.md) — UI states and copy
