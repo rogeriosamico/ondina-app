@@ -2,6 +2,9 @@ import { useState, useEffect, useCallback } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { getFavorites, addFavorite, removeFavorite } from "@/lib/favorites";
 
+// Disparado quando as favoritas mudam fora deste hook (ex.: praias salvas no login).
+export const FAVORITES_CHANGED = "ondina:favorites-changed";
+
 export function useFavorites({ onUnauthenticated } = {}) {
   const { user } = useAuth();
   const [favorites, setFavorites] = useState(new Set());
@@ -27,6 +30,11 @@ export function useFavorites({ onUnauthenticated } = {}) {
   }, [user?.id, reloadCount]);
 
   const reload = useCallback(() => setReloadCount((c) => c + 1), []);
+
+  useEffect(() => {
+    window.addEventListener(FAVORITES_CHANGED, reload);
+    return () => window.removeEventListener(FAVORITES_CHANGED, reload);
+  }, [reload]);
 
   const toggle = async (beachName) => {
     if (!user) { onUnauthenticated?.(); return; }

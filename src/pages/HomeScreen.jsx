@@ -1,9 +1,11 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { usePostHog } from "@posthog/react";
 import { Search, Calendar } from "lucide-react";
 import Header from "@/components/Header";
 import AuthGateModal from "@/components/AuthGateModal";
 import { useAuth } from "@/context/AuthContext";
+import { useFavorites } from "@/hooks/useFavorites";
 import { HomeCardSkeleton } from "@/components/Skeleton";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -16,10 +18,33 @@ import { getToday, parseDateLabel } from "@/lib/dates";
 import { getCachedList, saveCachedList } from "@/lib/listCache";
 import { useGeolocation } from "@/hooks/useGeolocation";
 import { haversineKm } from "@/lib/geo";
+import { normalize, matchesBeach } from "@/lib/search";
+import { getRecentBeaches, addPendingFavorites } from "@/lib/visitorMemory";
+import SaveInvite from "@/components/SaveInvite";
+
+const RECENTS_INVITE_KEY = "recents_invite_dismissed_at";
+const RECENTS_INVITE_SNOOZE_MS = 14 * 24 * 60 * 60 * 1000;
+
+function recentsInviteSnoozed() {
+  const ts = Number(localStorage.getItem(RECENTS_INVITE_KEY));
+  return Boolean(ts) && Date.now() - ts < RECENTS_INVITE_SNOOZE_MS;
+}
+
+function SectionLabel({ children }) {
+  return (
+    <h2 className="text-token-body-bold" style={{ color: "var(--text-secondary)", margin: "var(--spacing-sm) 0 0" }}>
+      {children}
+    </h2>
+  );
+}
 
 export default function HomeScreen() {
   const navigate = useNavigate();
   const { user, openAuthModal } = useAuth();
+  const { favorites, loading: favLoading } = useFavorites();
+  const posthog = usePostHog();
+  const [recentNames] = useState(getRecentBeaches);
+  const [recentsInviteHidden, setRecentsInviteHidden] = useState(recentsInviteSnoozed);
   const [authGateOpen, setAuthGateOpen] = useState(false);
   const currentHour = new Date().getHours();
   const todayIso = getToday();
@@ -78,19 +103,61 @@ export default function HomeScreen() {
     return (COND_ORDER[a.cond] ?? 99) - (COND_ORDER[b.cond] ?? 99);
   });
 
-  // Busca ignora acentos ("maracaipe" acha "Maracaípe") e também aceita a sigla do estado ("sc").
-  const normalize = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
   const q = normalize(query.trim());
-  const filtered = q
-    ? sortedBeaches.filter(b =>
-        normalize(b.beach).includes(q) || normalize(BEACHES_META[b.beach]?.state ?? "") === q)
-    : sortedBeaches;
+  const filtered = q ? sortedBeaches.filter(b => matchesBeach(b.beach, q)) : sortedBeaches;
+
+  // Com favoritas e sem busca: "Suas praias" no topo e o resto em "Todas as praias".
+  const showSections = !q && favorites.size > 0;
+  const favBeaches = showSections ? filtered.filter(b => favorites.has(b.beach)) : [];
+  const otherBeaches = showSections ? filtered.filter(b => !favorites.has(b.beach)) : filtered;
+
+  // Sem favoritas: as praias vistas por último sobem para o topo (lembradas no navegador).
+  const showRecents = !q && !favLoading && favorites.size === 0 && recentNames.length > 0;
+  const byName = Object.fromEntries(filtered.map(b => [b.beach, b]));
+  const recentBeaches = showRecents ? recentNames.map(n => byName[n]).filter(Boolean) : [];
+  const recentSet = new Set(recentBeaches.map(b => b.beach));
+  const nonRecentBeaches = showRecents ? filtered.filter(b => !recentSet.has(b.beach)) : filtered;
+  const showRecentsInvite = showRecents && !user && recentBeaches.length > 0 && !recentsInviteHidden;
+
+  useEffect(() => {
+    if (showRecentsInvite) posthog?.capture("login_intent_shown", { trigger: "recents", count: recentBeaches.length });
+  }, [showRecentsInvite]);
+
+  const saveRecents = () => {
+    const names = recentBeaches.map(b => b.beach);
+    posthog?.capture("login_intent_clicked", { trigger: "recents", count: names.length });
+    addPendingFavorites(names);
+    openAuthModal("login");
+  };
+
+  const dismissRecentsInvite = () => {
+    localStorage.setItem(RECENTS_INVITE_KEY, String(Date.now()));
+    setRecentsInviteHidden(true);
+    posthog?.capture("login_intent_dismissed", { trigger: "recents" });
+  };
 
   const goToBeach = (beachName) => {
     const slug = BEACHES_META[beachName]?.slug;
     if (!slug) return;
     const params = selectedDay !== todayIso ? `?data=${selectedDay}` : "";
     navigate(`/praia/${slug}${params}`);
+  };
+
+  const renderCard = (b) => {
+    const meta = BEACHES_META[b.beach];
+    const h = b.hours?.[currentHour];
+    return (
+      <BeachCard
+        key={b.beach}
+        name={b.beach}
+        state={meta?.state}
+        country={meta?.country}
+        height={h?.height}
+        condition={b.cond}
+        label={CONDITIONS[b.cond]?.label}
+        onClick={() => goToBeach(b.beach)}
+      />
+    );
   };
 
   return (
@@ -161,23 +228,33 @@ export default function HomeScreen() {
             )
             : filtered.length === 0
               ? <StateMessage icon={Search} description="Nenhuma praia encontrada." compact />
-              : filtered.map(b => {
-                const c = CONDITIONS[b.cond];
-                const meta = BEACHES_META[b.beach];
-                const h = b.hours?.[currentHour];
-                return (
-                  <BeachCard
-                    key={b.beach}
-                    name={b.beach}
-                    state={meta?.state}
-                    country={meta?.country}
-                    height={h?.height}
-                    condition={b.cond}
-                    label={c?.label}
-                    onClick={() => goToBeach(b.beach)}
-                  />
-                );
-              })
+              : showSections
+                ? (
+                  <>
+                    <SectionLabel>Suas praias</SectionLabel>
+                    {favBeaches.map(renderCard)}
+                    {otherBeaches.length > 0 && <SectionLabel>Todas as praias</SectionLabel>}
+                    {otherBeaches.map(renderCard)}
+                  </>
+                )
+                : showRecents && recentBeaches.length > 0
+                  ? (
+                    <>
+                      <SectionLabel>Vistas por último</SectionLabel>
+                      {recentBeaches.map(renderCard)}
+                      {showRecentsInvite && (
+                        <SaveInvite
+                          title={recentBeaches.length === 1 ? "Salva essa praia na sua conta?" : "Salva essas praias na sua conta?"}
+                          description="Elas viram suas favoritas e aparecem primeiro em qualquer celular. É grátis."
+                          onSave={saveRecents}
+                          onDismiss={dismissRecentsInvite}
+                        />
+                      )}
+                      {nonRecentBeaches.length > 0 && <SectionLabel>Todas as praias</SectionLabel>}
+                      {nonRecentBeaches.map(renderCard)}
+                    </>
+                  )
+                  : filtered.map(renderCard)
         }
       </div>
 

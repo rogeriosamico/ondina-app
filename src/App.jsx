@@ -17,6 +17,8 @@ import ResetPasswordPage from "@/pages/ResetPasswordPage";
 import FavoritesPage from "@/pages/FavoritesPage";
 import HowItWorksPage from "@/pages/HowItWorksPage";
 import { consumeAuthPending } from "@/lib/auth";
+import { applyPendingFavorites } from "@/lib/visitorMemory";
+import { FAVORITES_CHANGED } from "@/hooks/useFavorites";
 
 function AuthRedirectHandler() {
   const { user, loading } = useAuth();
@@ -28,6 +30,14 @@ function AuthRedirectHandler() {
     if (loading) return;
     if (user && !prevUserRef.current) {
       posthog?.identify(user.id);
+      // Praias que o visitante pediu para salvar entram nas favoritas logo depois do login.
+      applyPendingFavorites(user.id)
+        .then((added) => {
+          if (!added) return;
+          window.dispatchEvent(new Event(FAVORITES_CHANGED));
+          posthog?.capture("pending_favorites_saved", { count: added });
+        })
+        .catch(() => {});
       // Sessão restaurada no reload não conta como login: só quando o login foi pedido aqui.
       if (consumeAuthPending()) {
         toast.success("Login realizado");

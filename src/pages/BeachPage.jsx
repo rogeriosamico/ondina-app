@@ -5,6 +5,9 @@ import { useFavorites } from "@/hooks/useFavorites";
 import { useAuth } from "@/context/AuthContext";
 import Header from "@/components/Header";
 import AuthGateModal from "@/components/AuthGateModal";
+import SaveInvite from "@/components/SaveInvite";
+import { usePostHog } from "@posthog/react";
+import { recordBeachView, isIntentDismissed, dismissIntent, addPendingFavorites } from "@/lib/visitorMemory";
 import { BeachDetailSkeleton, DayCardSkeleton } from "@/components/Skeleton";
 import TideChart from "@/components/TideChart";
 import TimeSlider from "@/components/TimeSlider";
@@ -77,11 +80,22 @@ export default function BeachPage() {
   // recuando o suficiente para caber os 7 dias quando pageDay está perto do fim do range.
   const weekStart = pageDay < maxWeekStart ? pageDay : maxWeekStart;
   const [scrubHour, setScrubHour] = useState(currentHour);
-  const { user, openAuthModal } = useAuth();
+  const { user, loading: authLoading, openAuthModal } = useAuth();
+  const posthog = usePostHog();
+  // Convite na 2ª visita à mesma praia (visitante). Conta a visita uma vez por praia aberta.
+  const [repeatVisit, setRepeatVisit] = useState(false);
+  const viewedRef = useRef(null);
+  useEffect(() => {
+    if (!beach || viewedRef.current === beach) return;
+    viewedRef.current = beach;
+    const before = recordBeachView(beach);
+    setRepeatVisit(before >= 1 && !isIntentDismissed(beach));
+  }, [beach]);
   const [authGateOpen, setAuthGateOpen] = useState(false);
   const [authGateIntent, setAuthGateIntent] = useState(null);
   const { favorites, loading: favLoading, toggle } = useFavorites({
     onUnauthenticated: () => {
+      posthog?.capture("login_intent_shown", { trigger: "heart", beach });
       setAuthGateIntent('favorite');
       setAuthGateOpen(true);
     }
@@ -166,21 +180,6 @@ export default function BeachPage() {
     return () => controller.abort();
   }, [beach, view, weekStart, nextDaysRetry]);
 
-  useEffect(() => {
-    if (!user || favLoading) return;
-    const stored = localStorage.getItem('authIntent');
-    if (!stored) return;
-    try {
-      const intent = JSON.parse(stored);
-      if (intent.action === 'favorite' && intent.beachName === beach) {
-        localStorage.removeItem('authIntent');
-        toggle(intent.beachName);
-      }
-    } catch {
-      localStorage.removeItem('authIntent');
-    }
-  }, [user, favLoading])
-
   const handleFavoritesAccess = () => {
     if (user) {
       navigate("/favoritos");
@@ -196,7 +195,9 @@ export default function BeachPage() {
       localStorage.setItem('authFrom', '/favoritos');
     } else {
       localStorage.setItem('authFrom', location.pathname + (location.search || ''));
-      localStorage.setItem('authIntent', JSON.stringify({ action: 'favorite', beachName: beach }));
+      // A praia entra nas favoritas logo depois do login (AuthRedirectHandler).
+      addPendingFavorites([beach]);
+      posthog?.capture("login_intent_clicked", { trigger: "heart", beach });
     }
     setAuthGateIntent(null);
     openAuthModal('login');
@@ -206,6 +207,11 @@ export default function BeachPage() {
     setAuthGateOpen(false);
     setAuthGateIntent(null);
   }
+
+  const showInvite = !authLoading && !user && repeatVisit && !favLoading && !favorites.has(beach);
+  useEffect(() => {
+    if (showInvite) posthog?.capture("login_intent_shown", { trigger: "repeat_visit", beach });
+  }, [showInvite]);
 
   const tidePts = useMemo(() => parseTidePts(tideData?.tides), [tideData]);
   const bestRanges = useMemo(() => getBestHourRanges(beachData?.hours), [beachData]);
@@ -264,6 +270,26 @@ export default function BeachPage() {
         onFavorites={handleFavoritesAccess}
         onShare={() => setShareOpen(true)}
       />
+
+      {showInvite && (
+        <div style={{ padding: "var(--spacing-md) var(--spacing-md) 0" }}>
+          <SaveInvite
+            title={`${beach} de novo?`}
+            description="Salva ela pra abrir direto na home."
+            onSave={() => {
+              posthog?.capture("login_intent_clicked", { trigger: "repeat_visit", beach });
+              addPendingFavorites([beach]);
+              localStorage.setItem('authFrom', location.pathname + (location.search || ''));
+              openAuthModal('login');
+            }}
+            onDismiss={() => {
+              posthog?.capture("login_intent_dismissed", { trigger: "repeat_visit", beach });
+              dismissIntent(beach);
+              setRepeatVisit(false);
+            }}
+          />
+        </div>
+      )}
 
       <Tabs value={view} onValueChange={setView}>
         <div style={{ padding: "var(--spacing-md) var(--spacing-md) 0" }}>
