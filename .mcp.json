@@ -1,8 +1,16 @@
 {
   "mcpServers": {
     "asana": {
-      "type": "url",
+      "type": "http",
       "url": "https://mcp.asana.com/v2/mcp"
+    },
+    "posthog": {
+      "type": "http",
+      "url": "https://mcp.posthog.com/mcp"
+    },
+    "resend": {
+      "type": "http",
+      "url": "https://mcp.resend.com/mcp"
     }
   }
 }
