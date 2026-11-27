@@ -1,4 +1,8 @@
-# Navegação contextual: convites de login por intenção e "Vistas por último"
+# Navegação contextual: Favoritas, "Vistas recentemente" e convites para favoritar
+
+## Vocabulário
+
+Uma ação (**Favoritar**) e uma lista (**Favoritas**); "Vistas recentemente" é a lembrança automática. Ver `docs/specs/content/terminology.md`.
 
 ## Por quê
 
@@ -8,19 +12,19 @@ Pedir conta antes de a pessoa ver valor é chato. Em vez de um modal na abertura
 
 | Gatilho | Onde | Texto | Ação |
 |---|---|---|---|
-| Abriu a mesma praia pela 2ª vez (visitante) | Topo da página da praia | "{Praia} de novo?" / "Salva ela pra abrir direto na home." | "Salvar" abre o login; × some por 14 dias naquela praia |
-| Coração sem conta | Página da praia | `AuthGateModal` (já existia) | "Entrar ou cadastrar" abre o login |
-| Praias vistas por último (visitante) | Home, abaixo de "Vistas por último" | "Salva essas praias na sua conta?" / "Elas viram suas favoritas e aparecem primeiro em qualquer celular. É grátis." | "Salvar" abre o login; × some por 14 dias |
+| Abriu a mesma praia pela 2ª vez (visitante) | Topo da página da praia | "{Praia} de novo?" / "Favorita ela pra abrir direto na home." | "♥ Favoritar" abre o login; × some por 14 dias naquela praia |
+| Coração sem conta | Página da praia | `AuthGateModal`: "Pra favoritar, entra ou cria sua conta. É grátis." | "Entrar ou cadastrar" abre o login |
+| Praias vistas recentemente (visitante) | Home, abaixo de "Vistas recentemente" | "Favorita essas praias?" / "Pra favoritar, entra ou cria sua conta. É grátis." | "♥ Favoritar todas" abre o login; × some por 14 dias |
 
-- As praias pedidas ficam pendentes (`pending_favorites` no `localStorage`) e entram nas favoritas **logo depois do login** (`AuthRedirectHandler`). Isso substitui o antigo `authIntent` da página da praia.
+- As praias que o visitante pediu para favoritar ficam pendentes (`pending_favorites` no `localStorage`) e entram nas favoritas **logo depois do login** (`AuthRedirectHandler`). Isso substitui o antigo `authIntent` da página da praia.
 - Componente do convite: `src/components/SaveInvite.jsx` (neutro, P&B, dispensável).
 
-## Lembrar antes, salvar depois
+## Lembrar antes, favoritar depois
 
 - Cada visita a uma página de praia fica registrada no navegador: as 5 últimas em `recent_beaches` e a contagem por praia em `beach_views` (`src/lib/visitorMemory.js`).
 - **Home:**
-  - **Com favoritas:** "Suas praias" no topo e depois "Todas as praias".
-  - **Sem favoritas:** "Vistas por último" no topo (visitante ou logado), depois "Todas as praias". Para visitante, o convite para salvar vem logo abaixo.
+  - **Com favoritas:** "Favoritas" no topo e depois "Todas as praias".
+  - **Sem favoritas:** "Vistas recentemente" no topo (visitante ou logado), depois "Todas as praias". Para visitante, o convite para favoritar vem logo abaixo.
   - Com busca digitada, as seções somem e a lista vira o resultado único, como antes.
 - Busca da home extraída para `src/lib/search.js` (mesma regra: ignora acento e aceita sigla de estado).
 

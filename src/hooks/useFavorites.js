@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { getFavorites, addFavorite, removeFavorite } from "@/lib/favorites";
 
-// Disparado quando as favoritas mudam fora deste hook (ex.: praias salvas no login).
+// Disparado quando as favoritas mudam fora deste hook (ex.: praias favoritadas antes do login).
 export const FAVORITES_CHANGED = "ondina:favorites-changed";
 
 export function useFavorites({ onUnauthenticated } = {}) {

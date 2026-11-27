@@ -31,7 +31,7 @@ function AuthRedirectHandler() {
     if (loading) return;
     if (user && !prevUserRef.current) {
       posthog?.identify(user.id);
-      // Praias que o visitante pediu para salvar entram nas favoritas logo depois do login.
+      // Praias que o visitante pediu para favoritar entram nas favoritas logo depois do login.
       applyPendingFavorites(user.id)
         .then((added) => {
           if (!added) return;

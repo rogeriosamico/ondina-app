@@ -275,7 +275,7 @@ export default function BeachPage() {
         <div style={{ padding: "var(--spacing-md) var(--spacing-md) 0" }}>
           <SaveInvite
             title={`${beach} de novo?`}
-            description="Salva ela pra abrir direto na home."
+            description="Favorita ela pra abrir direto na home."
             onSave={() => {
               posthog?.capture("login_intent_clicked", { trigger: "repeat_visit", beach });
               addPendingFavorites([beach]);
@@ -493,7 +493,7 @@ export default function BeachPage() {
         <Button
           className="w-full h-12 rounded-[var(--radius-minimal)] gap-2"
           onClick={() => toggle(beach)}
-          aria-label={favorites.has(beach) ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}
+          aria-label={favorites.has(beach) ? 'Remover das favoritas' : 'Adicionar às favoritas'}
         >
           <Heart
             size={18}
@@ -508,7 +508,9 @@ export default function BeachPage() {
         onClose={handleAuthGateClose}
         onConfirm={handleAuthGateConfirm}
         title="Entre ou crie sua conta"
-        description="É grátis. Guarde suas praias favoritas e acesse de qualquer lugar, quando quiser."
+        description={authGateIntent === 'favoritos'
+          ? "Pra ver suas favoritas, entra ou cria sua conta. É grátis."
+          : "Pra favoritar, entra ou cria sua conta. É grátis."}
         ctaLabel="Entrar ou cadastrar"
       />
 

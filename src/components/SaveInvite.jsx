@@ -1,8 +1,9 @@
-import { X } from "lucide-react";
+import { X, Heart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-// Convite discreto para salvar praias na conta. Neutro (P&B), dispensável.
-export default function SaveInvite({ title, description, ctaLabel = "Salvar", onSave, onDismiss, style }) {
+// Convite discreto para favoritar praias (leva ao login quando preciso). Neutro (P&B), dispensável.
+// Vocabulário: a ação é sempre "Favoritar" e a lista é "Favoritas" (docs/specs/content/terminology.md).
+export default function SaveInvite({ title, description, ctaLabel = "Favoritar", onSave, onDismiss, style }) {
   return (
     <div
       style={{
@@ -22,6 +23,7 @@ export default function SaveInvite({ title, description, ctaLabel = "Salvar", on
           <span className="text-token-body" style={{ color: "var(--text-secondary)" }}>{description}</span>
         )}
         <Button variant="outline" className="self-start mt-[var(--spacing-sm)] text-[var(--text-primary)]" onClick={onSave}>
+          <Heart size={16} aria-hidden="true" />
           {ctaLabel}
         </Button>
       </div>

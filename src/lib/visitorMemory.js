@@ -38,7 +38,7 @@ export function getRecentBeaches() {
   return Array.isArray(list) ? list : [];
 }
 
-// Convite "salva essa praia" dispensado: some por 14 dias para aquela praia.
+// Convite "favorita essa praia" dispensado: some por 14 dias para aquela praia.
 export function isIntentDismissed(beach) {
   const ts = readJson(INTENT_DISMISSED_KEY, {})[beach];
   return Boolean(ts) && Date.now() - ts < INTENT_SNOOZE_MS;
@@ -50,7 +50,7 @@ export function dismissIntent(beach) {
   localStorage.setItem(INTENT_DISMISSED_KEY, JSON.stringify(map));
 }
 
-// Praias que o visitante pediu para salvar: entram nas favoritas logo depois do login.
+// Praias que o visitante pediu para favoritar: entram nas favoritas logo depois do login.
 export function addPendingFavorites(beaches) {
   const current = readJson(PENDING_KEY, []);
   localStorage.setItem(PENDING_KEY, JSON.stringify([...new Set([...current, ...beaches])]));

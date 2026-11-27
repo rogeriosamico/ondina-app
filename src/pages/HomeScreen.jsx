@@ -106,12 +106,12 @@ export default function HomeScreen() {
   const q = normalize(query.trim());
   const filtered = q ? sortedBeaches.filter(b => matchesBeach(b.beach, q)) : sortedBeaches;
 
-  // Com favoritas e sem busca: "Suas praias" no topo e o resto em "Todas as praias".
+  // Com favoritas e sem busca: "Favoritas" no topo e o resto em "Todas as praias".
   const showSections = !q && favorites.size > 0;
   const favBeaches = showSections ? filtered.filter(b => favorites.has(b.beach)) : [];
   const otherBeaches = showSections ? filtered.filter(b => !favorites.has(b.beach)) : filtered;
 
-  // Sem favoritas: as praias vistas por último sobem para o topo (lembradas no navegador).
+  // Sem favoritas: as praias vistas recentemente sobem para o topo (lembradas no navegador).
   const showRecents = !q && !favLoading && favorites.size === 0 && recentNames.length > 0;
   const byName = Object.fromEntries(filtered.map(b => [b.beach, b]));
   const recentBeaches = showRecents ? recentNames.map(n => byName[n]).filter(Boolean) : [];
@@ -231,7 +231,7 @@ export default function HomeScreen() {
               : showSections
                 ? (
                   <>
-                    <SectionLabel>Suas praias</SectionLabel>
+                    <SectionLabel>Favoritas</SectionLabel>
                     {favBeaches.map(renderCard)}
                     {otherBeaches.length > 0 && <SectionLabel>Todas as praias</SectionLabel>}
                     {otherBeaches.map(renderCard)}
@@ -240,12 +240,13 @@ export default function HomeScreen() {
                 : showRecents && recentBeaches.length > 0
                   ? (
                     <>
-                      <SectionLabel>Vistas por último</SectionLabel>
+                      <SectionLabel>Vistas recentemente</SectionLabel>
                       {recentBeaches.map(renderCard)}
                       {showRecentsInvite && (
                         <SaveInvite
-                          title={recentBeaches.length === 1 ? "Salva essa praia na sua conta?" : "Salva essas praias na sua conta?"}
-                          description="Elas viram suas favoritas e aparecem primeiro em qualquer celular. É grátis."
+                          title={recentBeaches.length === 1 ? "Favorita essa praia?" : "Favorita essas praias?"}
+                          description="Pra favoritar, entra ou cria sua conta. É grátis."
+                          ctaLabel={recentBeaches.length === 1 ? "Favoritar" : "Favoritar todas"}
                           onSave={saveRecents}
                           onDismiss={dismissRecentsInvite}
                         />
@@ -281,7 +282,7 @@ export default function HomeScreen() {
           openAuthModal('login');
         }}
         title="Entre ou crie sua conta"
-        description="É grátis. Guarde suas praias favoritas e acesse de qualquer lugar, quando quiser."
+        description="Pra ver suas favoritas, entra ou cria sua conta. É grátis."
         ctaLabel="Entrar ou cadastrar"
       />
     </div>

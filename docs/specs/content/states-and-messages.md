@@ -36,13 +36,13 @@ Texto:  "Confere a conexão e tenta de novo."
 Botão:  "Tentar de novo"
 ```
 
-Componente `ErrorState` (`src/components/StateMessage.jsx`). Usado em toda falha de carregamento: lista de praias (Home), detalhe da praia, aba Semana e Favoritos. Ícone `CloudOff` 40px (stroke 1.5), título `--text-primary` em body-bold, texto `--text-secondary`, botão `outline`. Sempre neutro — sem cor de condição. Sempre com retry.
+Componente `ErrorState` (`src/components/StateMessage.jsx`). Usado em toda falha de carregamento: lista de praias (Home), detalhe da praia, aba Semana e Favoritas. Ícone `CloudOff` 40px (stroke 1.5), título `--text-primary` em body-bold, texto `--text-secondary`, botão `outline`. Sempre neutro — sem cor de condição. Sempre com retry.
 
 Na página da praia, o erro ocupa a tela sozinho: somem a barra de condição/data (aba Dia), a navegação de semana (aba Semana) e o botão "Favoritar praia".
 
-Em Favoritos, aparece quando a lista de favoritos (Supabase) ou a previsão (API) falha, ou quando nenhuma das praias favoritadas veio na resposta. Nunca cai no estado vazio por causa de uma falha.
+Em Favoritas, aparece quando a lista de favoritas (Supabase) ou a previsão (API) falha, ou quando nenhuma das praias favoritadas veio na resposta. Nunca cai no estado vazio por causa de uma falha.
 
-## Favoritos vazio
+## Favoritas vazio
 
 ```
 "Nenhuma praia favoritada ainda."
