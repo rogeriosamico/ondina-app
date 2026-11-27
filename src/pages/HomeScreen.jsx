@@ -19,7 +19,7 @@ import { getCachedList, saveCachedList } from "@/lib/listCache";
 import { useGeolocation } from "@/hooks/useGeolocation";
 import { haversineKm } from "@/lib/geo";
 import { normalize, matchesBeach } from "@/lib/search";
-import { getRecentBeaches, addPendingFavorites } from "@/lib/visitorMemory";
+import { getRecentBeaches, getBeachViews, addPendingFavorites, FAVORITE_INVITE_MIN_VIEWS } from "@/lib/visitorMemory";
 import SaveInvite from "@/components/SaveInvite";
 
 const RECENTS_INVITE_KEY = "recents_invite_dismissed_at";
@@ -117,7 +117,9 @@ export default function HomeScreen() {
   const recentBeaches = showRecents ? recentNames.map(n => byName[n]).filter(Boolean) : [];
   const recentSet = new Set(recentBeaches.map(b => b.beach));
   const nonRecentBeaches = showRecents ? filtered.filter(b => !recentSet.has(b.beach)) : filtered;
-  const showRecentsInvite = showRecents && !user && recentBeaches.length > 0 && !recentsInviteHidden;
+  // O convite só aparece quando alguma praia recente já foi aberta 2+ vezes (mesmo sinal da página da praia).
+  const hasRepeatVisit = recentBeaches.some(b => getBeachViews(b.beach) >= FAVORITE_INVITE_MIN_VIEWS);
+  const showRecentsInvite = showRecents && !user && hasRepeatVisit && !recentsInviteHidden;
 
   useEffect(() => {
     if (showRecentsInvite) posthog?.capture("login_intent_shown", { trigger: "recents", count: recentBeaches.length });

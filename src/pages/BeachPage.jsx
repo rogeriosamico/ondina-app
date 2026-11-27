@@ -7,7 +7,7 @@ import Header from "@/components/Header";
 import AuthGateModal from "@/components/AuthGateModal";
 import SaveInvite from "@/components/SaveInvite";
 import { usePostHog } from "@posthog/react";
-import { recordBeachView, isIntentDismissed, dismissIntent, addPendingFavorites } from "@/lib/visitorMemory";
+import { recordBeachView, isIntentDismissed, dismissIntent, addPendingFavorites, FAVORITE_INVITE_MIN_VIEWS } from "@/lib/visitorMemory";
 import { BeachDetailSkeleton, DayCardSkeleton } from "@/components/Skeleton";
 import TideChart from "@/components/TideChart";
 import TimeSlider from "@/components/TimeSlider";
@@ -88,8 +88,8 @@ export default function BeachPage() {
   useEffect(() => {
     if (!beach || viewedRef.current === beach) return;
     viewedRef.current = beach;
-    const before = recordBeachView(beach);
-    setRepeatVisit(before >= 1 && !isIntentDismissed(beach));
+    const views = recordBeachView(beach) + 1; // contando esta abertura
+    setRepeatVisit(views >= FAVORITE_INVITE_MIN_VIEWS && !isIntentDismissed(beach));
   }, [beach]);
   const [authGateOpen, setAuthGateOpen] = useState(false);
   const [authGateIntent, setAuthGateIntent] = useState(null);

@@ -14,8 +14,9 @@ Pedir conta antes de a pessoa ver valor é chato. Em vez de um modal na abertura
 |---|---|---|---|
 | Abriu a mesma praia pela 2ª vez (visitante) | Topo da página da praia | "{Praia} de novo?" / "Favorita ela pra abrir direto na home." | "♥ Favoritar" abre o login; × some por 14 dias naquela praia |
 | Coração sem conta | Página da praia | `AuthGateModal`: "Pra favoritar, entra ou cria sua conta. É grátis." | "Entrar ou cadastrar" abre o login |
-| Praias vistas recentemente (visitante) | Home, abaixo de "Vistas recentemente" | "Favorita essas praias?" / "Pra favoritar, entra ou cria sua conta. É grátis." | "♥ Favoritar todas" abre o login; × some por 14 dias |
+| Alguma praia vista recentemente foi aberta 2+ vezes (visitante) | Home, abaixo de "Vistas recentemente" | "Favorita essas praias?" / "Pra favoritar, entra ou cria sua conta. É grátis." | "♥ Favoritar todas" abre o login; × some por 14 dias |
 
+- **Regra do gatilho:** nenhum convite aparece depois de uma abertura só. É preciso abrir a mesma praia pelo menos 2 vezes (`FAVORITE_INVITE_MIN_VIEWS` em `src/lib/visitorMemory.js`). A seção "Vistas recentemente" em si aparece desde a 1ª visita, porque não pede nada.
 - As praias que o visitante pediu para favoritar ficam pendentes (`pending_favorites` no `localStorage`) e entram nas favoritas **logo depois do login** (`AuthRedirectHandler`). Isso substitui o antigo `authIntent` da página da praia.
 - Componente do convite: `src/components/SaveInvite.jsx` (neutro, P&B, dispensável).
 

@@ -9,6 +9,8 @@ const INTENT_DISMISSED_KEY = "intent_dismissed";
 const PENDING_KEY = "pending_favorites";
 
 const RECENT_MAX = 5;
+// Convite para favoritar só a partir da 2ª vez que a mesma praia é aberta: uma visita é pouco sinal.
+export const FAVORITE_INVITE_MIN_VIEWS = 2;
 const INTENT_SNOOZE_MS = 14 * 24 * 60 * 60 * 1000;
 
 function readJson(key, fallback) {
@@ -31,6 +33,10 @@ export function recordBeachView(beach) {
   recent.unshift(beach);
   localStorage.setItem(RECENT_KEY, JSON.stringify(recent.slice(0, RECENT_MAX)));
   return before;
+}
+
+export function getBeachViews(beach) {
+  return readJson(VIEWS_KEY, {})[beach] ?? 0;
 }
 
 export function getRecentBeaches() {
