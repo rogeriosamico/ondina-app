@@ -17,6 +17,7 @@ import ResetPasswordPage from "@/pages/ResetPasswordPage";
 import FavoritesPage from "@/pages/FavoritesPage";
 import HowItWorksPage from "@/pages/HowItWorksPage";
 import { consumeAuthPending } from "@/lib/auth";
+import { applyPendingAlerts, ALERTS_CHANGED } from "@/lib/alerts";
 
 function AuthRedirectHandler() {
   const { user, loading } = useAuth();
@@ -28,6 +29,17 @@ function AuthRedirectHandler() {
     if (loading) return;
     if (user && !prevUserRef.current) {
       posthog?.identify(user.id);
+      // Alerta pedido antes do login ("Me avisa quando der Bom"): liga agora.
+      applyPendingAlerts(user)
+        .then((beaches) => {
+          if (!beaches.length) return;
+          window.dispatchEvent(new Event(ALERTS_CHANGED));
+          posthog?.capture("pending_alerts_saved", { count: beaches.length, beaches });
+          toast.success(beaches.length === 1
+            ? `Alerta ligado em ${beaches[0]}. Te aviso quando der Bom.`
+            : `Alertas ligados em ${beaches.length} praias.`);
+        })
+        .catch(() => toast.error("Não deu pra ligar o alerta. Tenta de novo na página da praia."));
       // Sessão restaurada no reload não conta como login: só quando o login foi pedido aqui.
       if (consumeAuthPending()) {
         toast.success("Login realizado");

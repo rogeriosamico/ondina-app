@@ -5,6 +5,7 @@ import { useFavorites } from "@/hooks/useFavorites";
 import { useAuth } from "@/context/AuthContext";
 import Header from "@/components/Header";
 import AuthGateModal from "@/components/AuthGateModal";
+import AlertToggle from "@/components/AlertToggle";
 import { BeachDetailSkeleton, DayCardSkeleton } from "@/components/Skeleton";
 import TideChart from "@/components/TideChart";
 import TimeSlider from "@/components/TimeSlider";
@@ -475,6 +476,9 @@ export default function BeachPage() {
           />
           {favorites.has(beach) ? 'Praia favoritada' : 'Favoritar praia'}
         </Button>
+        <div style={{ marginTop: "var(--spacing-sm)" }}>
+          <AlertToggle beach={beach} />
+        </div>
       </div>}
 
       <AuthGateModal
