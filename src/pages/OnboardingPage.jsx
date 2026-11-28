@@ -57,10 +57,14 @@ function OnboardingFlow() {
   const { profile, updateProfile } = useProfile();
   const { favorites, loading: favLoading, toggle } = useFavorites();
   const dest = location.state?.dest || "/";
+  // Vindo do Meu perfil: `startAt` abre direto num passo (sem a tela inicial);
+  // `editOnly` edita só aquele passo, salva e volta para o destino.
+  const startAt = location.state?.startAt || null;
+  const editOnly = Boolean(location.state?.editOnly);
 
   // Quem já liberou a localização não vê o passo dela.
   const [steps] = useState(() => (getCachedCoords() ? STEPS.filter((s) => s.key !== "location") : STEPS));
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useState(() => Math.max(0, steps.findIndex((s) => s.key === startAt)));
   // idle | asking | blocked | unavailable | timeout
   const [geoState, setGeoState] = useState("idle");
   const [skipped, setSkipped] = useState([]);
@@ -74,13 +78,15 @@ function OnboardingFlow() {
   // Tela final de boas-vindas (só para quem concluiu; quem pulou tudo vai direto ao destino).
   const [welcome, setWelcome] = useState(false);
   // Tela inicial: a pessoa escolhe começar ou deixar para depois.
-  const [intro, setIntro] = useState(true);
+  const [intro, setIntro] = useState(!startAt);
   const started = useRef(false);
 
   useEffect(() => {
     if (started.current) return;
     started.current = true;
+    if (editOnly) return; // editar um item do Meu perfil não conta como onboarding iniciado
     posthog?.capture("onboarding_started", {
+      from: startAt ? "profile" : "login",
       method: user?.app_metadata?.provider === "google" ? "google" : "email",
     });
   }, [posthog, user]);
@@ -104,6 +110,7 @@ function OnboardingFlow() {
   const isLast = step === steps.length - 1;
 
   // Salva o passo em segundo plano; se falhar, o save final tenta de novo com tudo.
+  // Devolve a promessa para o modo de edição esperar o save antes de voltar.
   function saveStep(key) {
     const patch =
       key === "name" ? { name: name.trim() || null, avatar_url: avatarUrl }
@@ -111,7 +118,7 @@ function OnboardingFlow() {
       : key === "level" ? { level }
       : key === "experience" ? { experience }
       : null;
-    if (patch) updateProfile(patch).catch(() => {});
+    return patch ? updateProfile(patch) : Promise.resolve();
   }
 
   async function finish(skippedSteps) {
@@ -162,13 +169,32 @@ function OnboardingFlow() {
     }
   }
 
+  async function saveAndReturn() {
+    setFinishing(true);
+    try {
+      await saveStep(current.key);
+      posthog?.capture("profile_item_edited", { item: current.key });
+      toast.success("Perfil atualizado");
+    } catch {
+      toast.error("Não deu pra salvar. Tenta de novo.");
+      setFinishing(false);
+      return;
+    }
+    navigate(dest, { replace: true });
+  }
+
   function advance(wasSkipped) {
+    if (editOnly) {
+      if (wasSkipped) navigate(dest, { replace: true });
+      else saveAndReturn();
+      return;
+    }
     const nextSkipped = wasSkipped
       ? [...skipped.filter((k) => k !== current.key), current.key]
       : skipped.filter((k) => k !== current.key);
     setSkipped(nextSkipped);
     posthog?.capture("onboarding_step_completed", { step: step + 1, skipped: wasSkipped });
-    if (!wasSkipped) saveStep(current.key);
+    if (!wasSkipped) saveStep(current.key).catch(() => {});
     if (isLast) finish(nextSkipped);
     else setStep(step + 1);
   }
@@ -217,12 +243,12 @@ function OnboardingFlow() {
   return (
     <div style={{ width: "100%", maxWidth: 680, margin: "0 auto", padding: "16px 16px 120px" }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "var(--spacing-md)" }}>
-        {step > 0 ? (
+        {step > 0 || editOnly ? (
           <Button
             variant="ghost"
             size="icon"
             className="rounded-full h-[var(--touch-target)] w-[var(--touch-target)] [&_svg]:!size-[22px]"
-            onClick={() => setStep(step - 1)}
+            onClick={() => (editOnly ? navigate(dest, { replace: true }) : setStep(step - 1))}
             aria-label="Voltar"
           >
             <ChevronLeft size={22} />
@@ -230,17 +256,19 @@ function OnboardingFlow() {
         ) : (
           <span style={{ width: "var(--touch-target)" }} />
         )}
-        <Button
-          variant="ghost"
-          onClick={() => advance(true)}
-          disabled={finishing}
-          className="h-[var(--touch-target)] text-[var(--text-secondary)]"
-        >
-          Pular
-        </Button>
+        {!editOnly && (
+          <Button
+            variant="ghost"
+            onClick={() => advance(true)}
+            disabled={finishing}
+            className="h-[var(--touch-target)] text-[var(--text-secondary)]"
+          >
+            Pular
+          </Button>
+        )}
       </div>
 
-      <StepProgress total={steps.length} current={step} />
+      {!editOnly && <StepProgress total={steps.length} current={step} />}
 
       <div style={{ marginTop: "var(--spacing-lg)", marginBottom: "var(--spacing-lg)", display: "flex", flexDirection: "column", gap: "var(--spacing-xs)" }}>
         <h1 className="text-token-title-sm" style={{ color: "var(--text-primary)", margin: 0 }}>{current.title}</h1>
@@ -325,7 +353,7 @@ function OnboardingFlow() {
             </Button>
           ) : (
             <Button size="xl" className="w-full" onClick={() => advance(false)} disabled={continueDisabled}>
-              {isLast ? "Concluir" : "Continuar"}
+              {editOnly ? (finishing ? "Salvando…" : "Salvar") : isLast ? "Concluir" : "Continuar"}
             </Button>
           )}
         </div>

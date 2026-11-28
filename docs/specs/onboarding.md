@@ -175,12 +175,12 @@ Depois de "Concluir" no último passo (quem pula o onboarding inteiro vai direto
   - Texto: "Complete seu perfil" + "Escolhe suas favoritas e conta um pouco do seu surf." Botão `outline`: "Completar" (abre `/bem-vindo`).
   - Tem um × para dispensar. Depois de dispensado, volta em 7 dias (`localStorage`).
 - **Menu:** ganha "Meu perfil" para quem está logado, acima de "Sair". Favoritas e Alertas continuam como itens próprios.
-- **`/perfil` tem só o que é perfil.** Favoritas e Alertas **não** entram aqui: continuam nas páginas próprias (`/favoritos` e `/alertas`), pelo menu.
-  - Foto no topo, fora das abas.
-  - Abas no mesmo estilo de Dia/Semana, com a aba ativa na URL (`?aba=surf`):
-    - **Perfil:** nome e e-mail (só leitura);
-    - **Surf:** "Prancha que você usa" (várias), "Seu nível no surf" e "Há quanto tempo você surfa".
-  - Um botão "Salvar" fixo no rodapé, que só aparece quando algo mudou. Salvar aqui também conta como onboarding concluído.
+- **`/perfil` tem só o que é perfil, e nunca mostra formulário solto.** Favoritas e Alertas **não** entram aqui: são páginas próprias (`/favoritos`, `/alertas`) no menu.
+  - **Identidade:** foto (72px), nome e e-mail.
+  - **Cartão de progresso** (fundo preto, só quando falta algo): "Seu perfil tá {N}% completo", "{feitos} de {total}", uma barra e o checklist (Nome, Foto, Prancha, Nível no surf, Tempo de surf). Itens feitos ficam riscados e apagados; cada item pendente abre o passo dele. Botão **"Completar perfil"** começa o onboarding no primeiro item que falta (sem a tela inicial) e termina na tela "Tudo pronto".
+    - Padrões de mercado aplicados: progresso em número e lista (não só barra), nunca começa do zero (nome e foto do Google já contam), cada pendência leva direto a ela, sem bloquear nada.
+  - **Resumo "Seu perfil":** uma linha por item com o valor (ou "Não preenchido") e "Editar"/"Adicionar". O toque abre **o passo do onboarding em modo de edição**: sem barra de progresso nem "Pular", botão "Salvar", e volta para `/perfil` com o toast "Perfil atualizado".
+  - Eventos: `profile_item_opened` (`item`, `from`: checklist / summary), `profile_complete_clicked` (`percent`, `first`), `profile_item_edited` (`item`).
 
 ## Estados
 
