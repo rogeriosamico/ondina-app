@@ -25,7 +25,6 @@ export default function OptionList({ options, value, values = [], multiple = fal
             role={multiple ? "checkbox" : "radio"}
             aria-checked={selected}
             onClick={() => pick(opt.value)}
-            className="text-token-body-bold"
             style={{
               display: "flex",
               alignItems: "center",
@@ -43,7 +42,8 @@ export default function OptionList({ options, value, values = [], multiple = fal
             }}
           >
             <span style={{ display: "flex", flexDirection: "column", gap: 2, padding: opt.description ? "var(--spacing-sm) 0" : 0 }}>
-              {opt.label}
+              {/* Mesmo tamanho do nome da praia no BeachCard: hierarquia clara sobre o apoio. */}
+              <span className="text-headline font-token-bold">{opt.label}</span>
               {opt.description && (
                 <span className="text-token-body" style={{ color: "var(--text-secondary)" }}>{opt.description}</span>
               )}
