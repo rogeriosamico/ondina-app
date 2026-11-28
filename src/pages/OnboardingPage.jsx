@@ -73,6 +73,8 @@ function OnboardingFlow() {
   const [finishing, setFinishing] = useState(false);
   // Tela final de boas-vindas (só para quem concluiu; quem pulou tudo vai direto ao destino).
   const [welcome, setWelcome] = useState(false);
+  // Tela inicial: a pessoa escolhe começar ou deixar para depois.
+  const [intro, setIntro] = useState(true);
   const started = useRef(false);
 
   useEffect(() => {
@@ -177,6 +179,29 @@ function OnboardingFlow() {
     || (current.key === "board" && boards.length === 0)
     || (current.key === "level" && !level)
     || (current.key === "experience" && !experience);
+
+  async function skipFromIntro() {
+    setFinishing(true);
+    posthog?.capture("onboarding_skipped", { at: "intro" });
+    // Conta como pulado: não abre de novo no login; o banner da home convida depois.
+    await updateProfile({ skipped_at: new Date().toISOString() }).catch(() => {});
+    navigate(dest, { replace: true });
+  }
+
+  if (intro) {
+    return (
+      <IntroScreen
+        name={name.trim().split(/\s+/)[0]}
+        avatar={avatarUrl || displayAvatar(null, user)}
+        busy={finishing}
+        onStart={() => {
+          posthog?.capture("onboarding_intro_started");
+          setIntro(false);
+        }}
+        onSkip={skipFromIntro}
+      />
+    );
+  }
 
   if (welcome) {
     return (
@@ -408,6 +433,43 @@ function WelcomeScreen({ name, avatar, favorites, dest }) {
             onClick={() => (best ? openBeach(best.beach, "button") : goHome())}
           >
             {best ? `Ver ${best.beach}` : "Ver as praias"}
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// Tela inicial: convite para montar o perfil, com a opção de deixar para depois.
+function IntroScreen({ name, avatar, busy, onStart, onSkip }) {
+  return (
+    <div style={{ width: "100%", maxWidth: 680, margin: "0 auto", padding: "40px 16px 180px" }}>
+      <ProfileAvatar src={avatar} name={name} size={72} />
+      <h1 className="text-token-title-sm" style={{ color: "var(--text-primary)", margin: "var(--spacing-md) 0 var(--spacing-xs)" }}>
+        {name ? `Oi, ${name}! Bora deixar o Ondina do seu jeito?` : "Bora deixar o Ondina do seu jeito?"}
+      </h1>
+      <p className="text-token-body" style={{ color: "var(--text-secondary)", margin: 0 }}>
+        A gente pergunta suas praias, sua prancha e seu nível no surf. Suas praias favoritas vão pro topo da home.
+      </p>
+
+      <div
+        style={{
+          position: "fixed",
+          left: 0,
+          right: 0,
+          bottom: 0,
+          background: "var(--surface-primary)",
+          borderTop: "1px solid var(--border-primary)",
+          padding: "var(--spacing-md)",
+          paddingBottom: "max(var(--spacing-md), env(safe-area-inset-bottom))",
+        }}
+      >
+        <div style={{ maxWidth: 648, margin: "0 auto", display: "flex", flexDirection: "column", gap: "var(--spacing-xs)" }}>
+          <Button size="xl" className="w-full" onClick={onStart} disabled={busy}>
+            Começar
+          </Button>
+          <Button variant="ghost" size="xl" className="w-full text-[var(--text-secondary)]" onClick={onSkip} disabled={busy}>
+            Agora não
           </Button>
         </div>
       </div>

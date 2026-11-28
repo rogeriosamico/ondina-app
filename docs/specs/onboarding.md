@@ -133,6 +133,15 @@ Escolha única, no mesmo componente de card do passo de prancha:
 
 "Concluir" grava `onboarded_at` e leva para o destino.
 
+## Tela inicial: convite
+
+Primeira tela do `/bem-vindo`, antes do passo 1. Sem barra de progresso, sem voltar e sem "Pular" no topo.
+
+- Foto (72px) e o título **"Oi, {primeiro nome}! Bora deixar o Ondina do seu jeito?"** (sem nome: só a pergunta).
+- Apoio: "A gente pergunta suas praias, sua prancha e seu nível no surf. Suas praias favoritas vão pro topo da home."
+- Botões fixos: **"Começar"** (vai para o passo 1) e **"Agora não"** (grava `skipped_at` e vai para o destino; o banner "Complete seu perfil" convida depois).
+- Eventos: `onboarding_intro_started`; `onboarding_skipped` com `at: "intro"`.
+
 ## Tela final: "Tudo pronto"
 
 Depois de "Concluir" no último passo (quem pula o onboarding inteiro vai direto ao destino, sem essa tela).
