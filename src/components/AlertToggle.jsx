@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import AuthGateModal from "@/components/AuthGateModal";
 import { useAuth } from "@/context/AuthContext";
 import {
-  hasAlert, addAlert, removeAlert,
+  getAlert, enableAlert, disableAlert,
   ALERTS_CHANGED, addPendingAlert,
 } from "@/lib/alerts";
 
@@ -30,8 +30,8 @@ export default function AlertToggle({ beach }) {
   useEffect(() => {
     if (!loggedIn) return;
     let cancelled = false;
-    hasAlert(user.id, beach)
-      .then((v) => { if (!cancelled) setOn(v); })
+    getAlert(user.id, beach)
+      .then((a) => { if (!cancelled) setOn(Boolean(a?.enabled)); })
       .catch(() => { if (!cancelled) setOn(false); });
     return () => { cancelled = true; };
   }, [loggedIn, user?.id, beach, reload]);
@@ -87,10 +87,11 @@ export default function AlertToggle({ beach }) {
     setBusy(true);
     setOn(next);
     try {
-      if (next) await addAlert(user.id, beach);
-      else await removeAlert(user.id, beach);
-      posthog?.capture(next ? "alert_created" : "alert_removed", { beach });
-      toast.success(next ? "Fechado. Te aviso quando amanhã der Bom." : "Alerta desligado.");
+      if (next) await enableAlert(user.id, beach);
+      else await disableAlert(user.id, beach);
+      posthog?.capture(next ? "alert_enabled" : "alert_disabled", { beach, from: "beach" });
+      window.dispatchEvent(new Event(ALERTS_CHANGED));
+      toast.success(next ? "Fechado. Te aviso quando amanhã der Bom." : "Alerta desligado. Ele continua em Alertas, no menu.");
     } catch {
       setOn(!next);
       toast.error("Não deu pra salvar o alerta. Tenta de novo.");

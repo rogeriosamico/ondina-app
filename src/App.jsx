@@ -15,6 +15,7 @@ import RegisterPage from "@/pages/RegisterPage";
 import ForgotPasswordPage from "@/pages/ForgotPasswordPage";
 import ResetPasswordPage from "@/pages/ResetPasswordPage";
 import FavoritesPage from "@/pages/FavoritesPage";
+import AlertsPage from "@/pages/AlertsPage";
 import HowItWorksPage from "@/pages/HowItWorksPage";
 import { consumeAuthPending } from "@/lib/auth";
 import { applyPendingFavorites } from "@/lib/visitorMemory";
@@ -94,6 +95,7 @@ export default function App() {
 
             {/* Rotas protegidas */}
             <Route path="/favoritos" element={<PrivateRoute><FavoritesPage /></PrivateRoute>} />
+            <Route path="/alertas" element={<PrivateRoute><AlertsPage /></PrivateRoute>} />
           </Routes>
         </main>
       </AuthProvider>

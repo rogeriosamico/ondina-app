@@ -1,6 +1,7 @@
 import React from 'react';
 import { cn } from "@/lib/utils";
-import { ChevronLeft, Share, MapPin, Heart, Menu as MenuIcon, LogOut, LogIn } from 'lucide-react';
+import { ChevronLeft, Share, MapPin, Heart, Bell, Menu as MenuIcon, LogOut, LogIn } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
@@ -25,6 +26,7 @@ const Header = ({
 }) => {
   const isBeach = variant === 'beach';
   const { user, openAuthModal } = useAuth();
+  const navigate = useNavigate();
 
   const handleLogout = async () => {
     await signOut();
@@ -34,6 +36,7 @@ const Header = ({
   const menuItems = [
     ...(!user ? [{ label: 'Entrar', icon: <LogIn size={16} />, onClick: () => openAuthModal('login') }] : []),
     ...(onFavorites ? [{ label: 'Ver favoritas', icon: <Heart size={16} />, onClick: onFavorites }] : []),
+    ...(user ? [{ label: 'Alertas', icon: <Bell size={16} />, onClick: () => navigate('/alertas') }] : []),
     ...(onShare ? [{ label: 'Compartilhar', icon: <Share size={16} />, onClick: onShare }] : []),
     ...(user ? [{ label: 'Sair', icon: <LogOut size={16} />, onClick: handleLogout }] : []),
   ];

@@ -14,7 +14,7 @@ export function addPendingAlert(beachName) {
   localStorage.setItem(PENDING_KEY, JSON.stringify([...new Set([...list, beachName])]));
 }
 
-// Liga os alertas pedidos antes do login.
+// Liga os alertas pedidos antes do login (religa se já existiam desligados).
 export async function applyPendingAlerts(user) {
   let list = [];
   try { list = JSON.parse(localStorage.getItem(PENDING_KEY)) || []; } catch { list = []; }
@@ -22,31 +22,46 @@ export async function applyPendingAlerts(user) {
   localStorage.removeItem(PENDING_KEY);
   const { error } = await supabase
     .from("alerts")
-    .upsert(list.map((beach_name) => ({ user_id: user.id, beach_name })), {
+    .upsert(list.map((beach_name) => ({ user_id: user.id, beach_name, enabled: true })), {
       onConflict: "user_id,beach_name",
-      ignoreDuplicates: true,
     });
   if (error) throw error;
   return list;
 }
 
-export async function hasAlert(userId, beachName) {
+// Estado do alerta de uma praia: null (não existe), { enabled: true } ou { enabled: false }.
+// Desligado continua na lista da página /alertas; só "Excluir" tira da lista.
+export async function getAlert(userId, beachName) {
   const { data, error } = await supabase
     .from("alerts")
-    .select("id")
+    .select("enabled")
     .eq("user_id", userId)
     .eq("beach_name", beachName)
     .maybeSingle();
   if (error) throw error;
-  return Boolean(data);
+  return data;
 }
 
-export async function addAlert(userId, beachName) {
-  const { error } = await supabase.from("alerts").insert({ user_id: userId, beach_name: beachName });
+// Liga: cria o alerta ou religa um desligado.
+export async function enableAlert(userId, beachName) {
+  const { error } = await supabase
+    .from("alerts")
+    .upsert({ user_id: userId, beach_name: beachName, enabled: true }, { onConflict: "user_id,beach_name" });
   if (error) throw error;
 }
 
-export async function removeAlert(userId, beachName) {
+// Desliga sem tirar da lista.
+export async function disableAlert(userId, beachName) {
+  const { error } = await supabase
+    .from("alerts")
+    .update({ enabled: false })
+    .eq("user_id", userId)
+    .eq("beach_name", beachName);
+  if (error) throw error;
+}
+
+// Exclui da lista.
+export async function deleteAlert(userId, beachName) {
   const { error } = await supabase
     .from("alerts")
     .delete()
@@ -55,10 +70,18 @@ export async function removeAlert(userId, beachName) {
   if (error) throw error;
 }
 
+// Volta um alerta excluído (o "Desfazer" do toast), com o mesmo estado de antes.
+export async function restoreAlert(userId, beachName, enabled) {
+  const { error } = await supabase
+    .from("alerts")
+    .upsert({ user_id: userId, beach_name: beachName, enabled }, { onConflict: "user_id,beach_name" });
+  if (error) throw error;
+}
+
 export async function listAlerts(userId) {
   const { data, error } = await supabase
     .from("alerts")
-    .select("beach_name, created_at, last_sent_for")
+    .select("beach_name, enabled, created_at, last_sent_for")
     .eq("user_id", userId)
     .order("created_at", { ascending: true });
   if (error) throw error;
