@@ -1,18 +1,30 @@
 import { Check } from "lucide-react";
 
-// Escolha única em cards de linha inteira. Seleção neutra (P&B): cor é só do veredito.
-export default function OptionList({ options, value, onChange, label }) {
+// Cards de linha inteira. Seleção neutra (P&B): cor é só do veredito.
+// - Escolha única: `value` + `onChange(value)`.
+// - Várias: `multiple`, `values` (array) + `onChange(array)`. Opções em `exclusive`
+//   (ex.: "Ainda não sei") desmarcam as outras, e vice-versa.
+export default function OptionList({ options, value, values = [], multiple = false, exclusive = [], onChange, label }) {
+  const isSelected = (v) => (multiple ? values.includes(v) : v === value);
+
+  const pick = (v) => {
+    if (!multiple) return onChange(v);
+    if (values.includes(v)) return onChange(values.filter((x) => x !== v));
+    if (exclusive.includes(v)) return onChange([v]);
+    return onChange([...values.filter((x) => !exclusive.includes(x)), v]);
+  };
+
   return (
-    <div role="radiogroup" aria-label={label} style={{ display: "flex", flexDirection: "column", gap: "var(--spacing-sm)" }}>
+    <div role={multiple ? "group" : "radiogroup"} aria-label={label} style={{ display: "flex", flexDirection: "column", gap: "var(--spacing-sm)" }}>
       {options.map((opt) => {
-        const selected = opt.value === value;
+        const selected = isSelected(opt.value);
         return (
           <button
             key={opt.value}
             type="button"
-            role="radio"
+            role={multiple ? "checkbox" : "radio"}
             aria-checked={selected}
-            onClick={() => onChange(opt.value)}
+            onClick={() => pick(opt.value)}
             className="text-token-body-bold"
             style={{
               display: "flex",

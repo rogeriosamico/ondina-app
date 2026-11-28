@@ -10,7 +10,7 @@ import PhotoField from "@/components/profile/PhotoField";
 import OptionList from "@/components/profile/OptionList";
 import { useAuth } from "@/context/AuthContext";
 import { useProfile } from "@/context/ProfileContext";
-import { BOARD_OPTIONS, EXPERIENCE_OPTIONS, googleName, displayAvatar } from "@/lib/profile";
+import { BOARD_OPTIONS, BOARD_EXCLUSIVE, EXPERIENCE_OPTIONS, googleName, displayAvatar } from "@/lib/profile";
 
 // Mesmo visual das abas Dia/Semana da página da praia.
 const TAB_LIST = "w-full h-[var(--touch-target)] p-1 rounded-[var(--radius-rounded)] bg-[var(--surface-terciary)] gap-1";
@@ -56,12 +56,12 @@ function ProfileTabs() {
   const initial = {
     name: profile?.name || googleName(user),
     avatarUrl: profile?.avatar_url || null,
-    board: profile?.board || null,
+    boards: profile?.boards ?? [],
     experience: profile?.experience || null,
   };
   const [name, setName] = useState(initial.name);
   const [avatarUrl, setAvatarUrl] = useState(initial.avatarUrl);
-  const [board, setBoard] = useState(initial.board);
+  const [boards, setBoards] = useState(initial.boards);
   const [experience, setExperience] = useState(initial.experience);
   const [saved, setSaved] = useState(initial);
   const [saving, setSaving] = useState(false);
@@ -69,7 +69,7 @@ function ProfileTabs() {
   // Perfil e Surf editam o mesmo registro: um "Salvar" só, que aparece quando há mudança.
   const dirty =
     name !== saved.name || avatarUrl !== saved.avatarUrl
-    || board !== saved.board || experience !== saved.experience;
+    || boards.slice().sort().join() !== saved.boards.slice().sort().join() || experience !== saved.experience;
 
   async function handleSave() {
     setSaving(true);
@@ -77,12 +77,12 @@ function ProfileTabs() {
       await updateProfile({
         name: name.trim() || null,
         avatar_url: avatarUrl,
-        board,
+        boards,
         experience,
         // Salvar o perfil aqui conta como onboarding concluído (o banner da home some).
         ...(profile?.onboarded_at ? {} : { onboarded_at: new Date().toISOString() }),
       });
-      setSaved({ name, avatarUrl, board, experience });
+      setSaved({ name, avatarUrl, boards, experience });
       toast.success("Perfil salvo");
     } catch {
       toast.error("Não deu pra salvar seu perfil. Tenta de novo.");
@@ -137,8 +137,8 @@ function ProfileTabs() {
 
         <TabsContent value="surf" className="mt-0">
           <div style={{ display: "flex", flexDirection: "column", gap: "var(--spacing-lg)" }}>
-            <Section title="Prancha que você mais usa">
-              <OptionList label="Prancha" options={BOARD_OPTIONS} value={board} onChange={setBoard} />
+            <Section title="Pranchas que você usa" hint="Pode escolher mais de uma.">
+              <OptionList label="Pranchas" options={BOARD_OPTIONS} multiple values={boards} exclusive={BOARD_EXCLUSIVE} onChange={setBoards} />
             </Section>
             <Section title="Há quanto tempo você surfa">
               <OptionList label="Tempo de surf" options={EXPERIENCE_OPTIONS} value={experience} onChange={setExperience} />

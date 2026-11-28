@@ -14,7 +14,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useProfile } from "@/context/ProfileContext";
 import { useFavorites } from "@/hooks/useFavorites";
 import { getCachedCoords, requestLocation, locationErrorKind, watchLocationPermission } from "@/hooks/useGeolocation";
-import { BOARD_OPTIONS, EXPERIENCE_OPTIONS, googleName, displayAvatar } from "@/lib/profile";
+import { BOARD_OPTIONS, BOARD_EXCLUSIVE, EXPERIENCE_OPTIONS, googleName, displayAvatar } from "@/lib/profile";
 
 const STEPS = [
   { key: "name", title: "Como a gente te chama?" },
@@ -24,7 +24,7 @@ const STEPS = [
     hint: "Com a sua localização, a gente sugere as praias mais próximas e organiza a home por distância.",
   },
   { key: "beaches", title: "Onde você costuma surfar?", hint: "Elas entram nas suas Favoritas, no topo da home." },
-  { key: "board", title: "Qual prancha você mais usa?" },
+  { key: "board", title: "Quais pranchas você usa?", hint: "Pode escolher mais de uma." },
   { key: "experience", title: "Há quanto tempo você surfa?" },
 ];
 
@@ -59,7 +59,7 @@ function OnboardingFlow() {
   const [name, setName] = useState(() => profile?.name || googleName(user));
   // Foto enviada pelo usuário; sem ela, mostra a do Google.
   const [avatarUrl, setAvatarUrl] = useState(() => profile?.avatar_url || null);
-  const [board, setBoard] = useState(() => profile?.board || null);
+  const [boards, setBoards] = useState(() => profile?.boards ?? []);
   const [experience, setExperience] = useState(() => profile?.experience || null);
   const [finishing, setFinishing] = useState(false);
   const started = useRef(false);
@@ -94,7 +94,7 @@ function OnboardingFlow() {
   function saveStep(key) {
     const patch =
       key === "name" ? { name: name.trim() || null, avatar_url: avatarUrl }
-      : key === "board" ? { board }
+      : key === "board" ? { boards }
       : key === "experience" ? { experience }
       : null;
     if (patch) updateProfile(patch).catch(() => {});
@@ -106,7 +106,7 @@ function OnboardingFlow() {
     const now = new Date().toISOString();
     const patch = {
       ...(skippedSteps.includes("name") ? {} : { name: name.trim() || null, avatar_url: avatarUrl }),
-      ...(skippedSteps.includes("board") ? {} : { board }),
+      ...(skippedSteps.includes("board") ? {} : { boards }),
       ...(skippedSteps.includes("experience") ? {} : { experience }),
       ...(allSkipped ? { skipped_at: now } : { onboarded_at: now }),
     };
@@ -120,7 +120,7 @@ function OnboardingFlow() {
     } else {
       posthog?.capture("onboarding_completed", {
         favorites_count: favorites.size,
-        board: skippedSteps.includes("board") ? null : board,
+        boards: skippedSteps.includes("board") ? [] : boards,
         experience: skippedSteps.includes("experience") ? null : experience,
         has_custom_photo: Boolean(avatarUrl),
         skipped_steps: skippedSteps.length,
@@ -157,7 +157,7 @@ function OnboardingFlow() {
   const continueDisabled =
     finishing
     || geoState === "asking"
-    || (current.key === "board" && !board)
+    || (current.key === "board" && boards.length === 0)
     || (current.key === "experience" && !experience);
 
   return (
@@ -239,7 +239,7 @@ function OnboardingFlow() {
       )}
 
       {current.key === "board" && (
-        <OptionList label={current.title} options={BOARD_OPTIONS} value={board} onChange={setBoard} />
+        <OptionList label={current.title} options={BOARD_OPTIONS} multiple values={boards} exclusive={BOARD_EXCLUSIVE} onChange={setBoards} />
       )}
 
       {current.key === "experience" && (

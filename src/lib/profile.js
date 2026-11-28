@@ -1,5 +1,8 @@
 import { supabase } from "./supabase";
 
+// "Ainda não sei" não combina com as outras: escolher uma desmarca a outra.
+export const BOARD_EXCLUSIVE = ["unknown"];
+
 export const BOARD_OPTIONS = [
   { value: "longboard", label: "Longboard" },
   { value: "funboard", label: "Funboard" },

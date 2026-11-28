@@ -82,9 +82,11 @@ Texto de apoio: "Elas vão aparecer primeiro na sua home."
 
 ### 4. Prancha
 
-**"Qual prancha você mais usa?"**
+**"Quais pranchas você usa?"**
 
-Escolha única, com um card por opção (linha inteira, altura de 56px):
+Texto de apoio: "Pode escolher mais de uma."
+
+Escolha **múltipla**, com um card por opção (linha inteira, altura de 56px, check à direita nas marcadas). **"Ainda não sei"** é exclusiva: marcá-la desmarca as outras, e marcar uma prancha desmarca ela. "Continuar" habilita com pelo menos uma marcada. Grava em `profiles.boards` (lista; `004_profiles_boards.sql`).
 
 | Valor | Label |
 |---|---|
@@ -137,7 +139,7 @@ Escolha única, no mesmo componente de card do passo de prancha:
   - Foto no topo, fora das abas.
   - Abas no mesmo estilo de Dia/Semana, com a aba ativa na URL (`?aba=surf`):
     - **Perfil:** nome e e-mail (só leitura);
-    - **Surf:** prancha e tempo de surf.
+    - **Surf:** pranchas (várias, mesma regra do onboarding) e tempo de surf.
   - Um botão "Salvar" fixo no rodapé, que só aparece quando algo mudou. Salvar aqui também conta como onboarding concluído.
 
 ## Estados
@@ -159,7 +161,7 @@ Eventos novos no PostHog. Hoje o app não tem nenhum evento próprio, só autoca
 |---|---|
 | `onboarding_started` | `method` (google / email) |
 | `onboarding_step_completed` | `step` (1–5, na ordem exibida), `skipped` (bool) |
-| `onboarding_completed` | `favorites_count`, `board`, `experience`, `has_custom_photo`, `skipped_steps` |
+| `onboarding_completed` | `favorites_count`, `boards`, `experience`, `has_custom_photo`, `skipped_steps` |
 | `onboarding_location` | `granted` (bool), `reason` (blocked / unavailable / timeout) quando negada |
 | `onboarding_skipped` | — (todos os passos pulados) |
 | `profile_banner_clicked` / `profile_banner_dismissed` | — |
@@ -178,7 +180,7 @@ Resumo para o plano técnico.
 
 - **SQL:** `supabase/migrations/001_profiles.sql` (rodar no SQL Editor do Supabase).
 - **Tabela `profiles`** (Supabase, com RLS em que cada usuário lê e escreve só a própria linha):
-  - `id` (= `auth.users.id`), `name`, `avatar_url`, `board`, `experience`, `onboarded_at`, `skipped_at`, `updated_at`.
+  - `id` (= `auth.users.id`), `name`, `avatar_url`, `boards` (lista; `board` antigo sem uso), `experience`, `onboarded_at`, `skipped_at`, `updated_at`.
 - **Bucket `avatars`** (Supabase Storage): caminho `avatars/{user_id}.jpg`, leitura pública e escrita só pelo dono.
 - **Favoritas:** continuam em `favorites` (`user_id`, `beach_name`), usando `src/lib/favorites.js` e `src/hooks/useFavorites.js`.
 - **Mudanças só no `ondina-app` e no Supabase.** O `ondina-api` não muda.
