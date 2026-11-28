@@ -131,8 +131,9 @@ export default function HomeScreen() {
 
   // Cards das galerias: o mesmo BeachCard da lista, com largura fixa para o carrossel.
   // Favoritas é o maior destaque da página, então o card é maior (mais largo e mais alto).
+  // O espaçamento interno é o mesmo de todos os cards (o do BeachCard): só muda o tamanho.
   const GALLERY_CARD_CLASS = {
-    favoritas: "shrink-0 snap-start w-[300px] min-h-[112px] flex flex-col justify-center p-[var(--spacing-lg)]",
+    favoritas: "shrink-0 snap-start w-[300px] min-h-[112px] flex flex-col justify-center",
     recentes: "shrink-0 snap-start w-[260px]",
   };
   const renderGalleryCard = (gallery) => (b) => {
