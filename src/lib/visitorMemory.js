@@ -8,8 +8,6 @@ const VIEWS_KEY = "beach_views";
 const PENDING_KEY = "pending_favorites";
 
 const RECENT_MAX = 5;
-// Texto "Abriu {Praia} de novo?" só a partir da 2ª vez que a mesma praia é aberta: uma visita é pouco sinal.
-export const FAVORITE_INVITE_MIN_VIEWS = 2;
 
 function readJson(key, fallback) {
   try {
@@ -31,10 +29,6 @@ export function recordBeachView(beach) {
   recent.unshift(beach);
   localStorage.setItem(RECENT_KEY, JSON.stringify(recent.slice(0, RECENT_MAX)));
   return before;
-}
-
-export function getBeachViews(beach) {
-  return readJson(VIEWS_KEY, {})[beach] ?? 0;
 }
 
 export function getRecentBeaches() {

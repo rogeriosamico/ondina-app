@@ -6,7 +6,7 @@ import { useAuth } from "@/context/AuthContext";
 import Header from "@/components/Header";
 import AuthGateModal from "@/components/AuthGateModal";
 import { usePostHog } from "@posthog/react";
-import { recordBeachView, addPendingFavorites, FAVORITE_INVITE_MIN_VIEWS } from "@/lib/visitorMemory";
+import { recordBeachView, addPendingFavorites } from "@/lib/visitorMemory";
 import AlertToggle from "@/components/AlertToggle";
 import { BeachDetailSkeleton, DayCardSkeleton } from "@/components/Skeleton";
 import TideChart from "@/components/TideChart";
@@ -80,20 +80,17 @@ export default function BeachPage() {
   // recuando o suficiente para caber os 7 dias quando pageDay está perto do fim do range.
   const weekStart = pageDay < maxWeekStart ? pageDay : maxWeekStart;
   const [scrubHour, setScrubHour] = useState(currentHour);
-  const { user, loading: authLoading, openAuthModal } = useAuth();
+  const { openAuthModal } = useAuth();
   const posthog = usePostHog();
-  // 2ª abertura da mesma praia: mostra um texto de apoio embaixo de "Favoritar praia".
-  // Favoritar continua só nesse botão. Conta a visita uma vez por praia aberta.
-  const [repeatVisit, setRepeatVisit] = useState(false);
+  // Registra a visita (alimenta "Vistas recentemente" na home). Uma vez por praia aberta.
   const viewedRef = useRef(null);
   useEffect(() => {
     if (!beach || viewedRef.current === beach) return;
     viewedRef.current = beach;
-    const views = recordBeachView(beach) + 1; // contando esta abertura
-    setRepeatVisit(views >= FAVORITE_INVITE_MIN_VIEWS);
+    recordBeachView(beach);
   }, [beach]);
   const [authGateOpen, setAuthGateOpen] = useState(false);
-  const { favorites, loading: favLoading, toggle } = useFavorites({
+  const { favorites, toggle } = useFavorites({
     onUnauthenticated: () => {
       posthog?.capture("login_intent_shown", { trigger: "heart", beach });
       setAuthGateOpen(true);
@@ -192,10 +189,6 @@ export default function BeachPage() {
     setAuthGateOpen(false);
   }
 
-  const showRepeatHint = !authLoading && repeatVisit && !favLoading && !favorites.has(beach);
-  useEffect(() => {
-    if (showRepeatHint) posthog?.capture("login_intent_shown", { trigger: "repeat_visit", beach, logged_in: Boolean(user) });
-  }, [showRepeatHint]);
 
   const tidePts = useMemo(() => parseTidePts(tideData?.tides), [tideData]);
   const bestRanges = useMemo(() => getBestHourRanges(beachData?.hours), [beachData]);
@@ -464,11 +457,6 @@ export default function BeachPage() {
           />
           {favorites.has(beach) ? 'Praia favoritada' : 'Favoritar praia'}
         </Button>
-        {showRepeatHint && (
-          <p className="text-token-body" style={{ color: "var(--text-secondary)", textAlign: "center", margin: "var(--spacing-sm) 0 0" }}>
-            Abriu {beach} de novo? Favorita pra ela aparecer em Favoritas, na home.
-          </p>
-        )}
         <div style={{ marginTop: "var(--spacing-sm)" }}>
           <AlertToggle beach={beach} />
         </div>

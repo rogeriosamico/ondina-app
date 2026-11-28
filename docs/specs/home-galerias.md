@@ -30,7 +30,7 @@ No lugar da lista:
 
 - **Só pelo botão "Favoritar praia"** da página da praia. Nenhum outro CTA de favoritar no app (o convite em lote e o card da 2ª visita saíram).
 - **Sem conta:** o botão abre o `AuthGateModal` ("Pra favoritar, entra ou cria sua conta. É grátis."); a praia entra nas favoritas logo depois do login (`pending_favorites`, aplicado no `AuthRedirectHandler`).
-- **2ª abertura da mesma praia** (`FAVORITE_INVITE_MIN_VIEWS` em `src/lib/visitorMemory.js`): texto de apoio embaixo do botão, sem botão novo: "Abriu {Praia} de novo? Favorita pra ela aparecer em Favoritas, na home." Some quando a praia é favoritada.
+- **Sem texto de apoio** embaixo do botão (o "Abriu {Praia} de novo?" saiu: excesso de texto explicativo).
 
 ## Memória no navegador (`src/lib/visitorMemory.js`)
 
@@ -43,7 +43,7 @@ No lugar da lista:
 | Evento | Propriedades |
 |---|---|
 | `gallery_beach_opened` | `gallery` (favoritas / recentes), `beach` |
-| `login_intent_shown` | `trigger` (favorites_empty / repeat_visit / heart), `beach`, `logged_in` |
+| `login_intent_shown` | `trigger` (favorites_empty / heart), `beach`, `logged_in` |
 | `login_intent_clicked` | `trigger` (favorites_empty / heart), `beach` |
 | `pending_favorites_saved` | `count` |
 
