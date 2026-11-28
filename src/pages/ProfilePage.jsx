@@ -144,7 +144,7 @@ function ProfileTabs() {
               <OptionList label="Prancha" options={BOARD_OPTIONS} multiple values={boards} exclusive={BOARD_EXCLUSIVE} onChange={setBoards} />
             </Section>
             <Section title="Seu nível no surf">
-              <OptionList label="Nível no surf" options={LEVEL_OPTIONS} value={level} onChange={setLevel} />
+              <OptionList label="Nível no surf" options={LEVEL_OPTIONS} scale value={level} onChange={setLevel} />
             </Section>
             <Section title="Há quanto tempo você surfa">
               <OptionList label="Tempo de surf" options={EXPERIENCE_OPTIONS} value={experience} onChange={setExperience} />

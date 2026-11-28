@@ -4,7 +4,9 @@ import { Check } from "lucide-react";
 // - Escolha única: `value` + `onChange(value)`.
 // - Várias: `multiple`, `values` (array) + `onChange(array)`. Opções em `exclusive`
 //   (ex.: "Ainda não sei") desmarcam as outras, e vice-versa.
-export default function OptionList({ options, value, values = [], multiple = false, exclusive = [], onChange, label }) {
+// - `scale`: mostra em cada card uma barra de segmentos preenchida até a posição da opção
+//   (ex.: nível no surf, de Estreante a Expert). Mesma linguagem da "Força do swell", em P&B.
+export default function OptionList({ options, value, values = [], multiple = false, exclusive = [], scale = false, onChange, label }) {
   const isSelected = (v) => (multiple ? values.includes(v) : v === value);
   // Com alguma escolha feita, as outras opções ficam mais claras para destacar a escolhida.
   const hasSelection = multiple ? values.length > 0 : value != null;
@@ -18,7 +20,7 @@ export default function OptionList({ options, value, values = [], multiple = fal
 
   return (
     <div role={multiple ? "group" : "radiogroup"} aria-label={label} style={{ display: "flex", flexDirection: "column", gap: "var(--spacing-sm)" }}>
-      {options.map((opt) => {
+      {options.map((opt, index) => {
         const selected = isSelected(opt.value);
         const dimmed = hasSelection && !selected;
         return (
@@ -53,10 +55,32 @@ export default function OptionList({ options, value, values = [], multiple = fal
                 <span className="text-token-body" style={{ color: "var(--text-secondary)" }}>{opt.description}</span>
               )}
             </span>
-            {selected && <Check size={20} aria-hidden="true" style={{ flexShrink: 0 }} />}
+            <span style={{ display: "flex", alignItems: "center", gap: "var(--spacing-sm)", flexShrink: 0 }}>
+              {scale && <LevelBar filled={index + 1} total={options.length} />}
+              {selected && <Check size={20} aria-hidden="true" />}
+            </span>
           </button>
         );
       })}
     </div>
+  );
+}
+
+// Barra de nível: `total` segmentos, os `filled` primeiros escuros. Decorativa (o nome já diz o nível).
+function LevelBar({ filled, total }) {
+  return (
+    <span aria-hidden="true" style={{ display: "flex", gap: 3 }}>
+      {Array.from({ length: total }, (_, i) => (
+        <span
+          key={i}
+          style={{
+            width: 6,
+            height: 8,
+            borderRadius: 999,
+            background: i < filled ? "var(--text-primary)" : "var(--surface-terciary)",
+          }}
+        />
+      ))}
+    </span>
   );
 }
