@@ -10,12 +10,15 @@ Modelo mental: o app lembra o que você viu (Vistas recentemente) e você escolh
 
 | Ordem | Galeria | Formato | Conteúdo |
 |---|---|---|---|
-| 1 | **Favoritas** | Carrossel horizontal de cards compactos | As praias favoritadas, na ordem da home (distância com localização, senão condição). |
+| 1 | **Favoritas** | Carrossel horizontal de cards grandes | As praias favoritadas, na ordem da home (distância com localização, senão condição). |
 | 2 | **Vistas recentemente** | Carrossel horizontal | Últimas praias abertas (até 5, mais recente primeiro), **sem as que já são favoritas**. Some quando vazia. |
 | 3 | **Todas as praias** | Lista vertical (`BeachCard`) | O catálogo completo, como sempre. |
 
-- **Card da galeria** (`src/components/BeachTile.jsx`): 148px, nome, estado · altura da hora atual (`0.8m`) e o badge da condição (única cor). Mesmo acabamento do `BeachCard`.
+- **Cards das galerias:** o mesmo `BeachCard` da lista (nome, "estado, país" e badge), com largura fixa:
+  - **Favoritas:** maior destaque da página, 300px de largura, 112px de altura mínima e mais respiro interno;
+  - **Vistas recentemente:** 260px, tamanho normal.
 - **Galeria** (`src/components/BeachGallery.jsx`): título + fileira com rolagem lateral e snap; a fileira vaza até a borda da tela para o último card aparecer cortado.
+- **Desktop com mouse:** setas ‹ › ao lado do título rolam a fileira (o mouse comum não rola na horizontal). Só aparecem quando há mais cards do que cabem; a seta do lado sem mais conteúdo fica desabilitada. No toque e no trackpad, a rolagem é direta.
 - **Com busca digitada:** as galerias somem e fica só a lista de resultados.
 - **Carregando:** skeletons da lista, como antes.
 
