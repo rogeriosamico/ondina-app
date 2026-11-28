@@ -41,13 +41,17 @@ Em ordem crescente (usados no SwellPowerBar):
 
 Dois conceitos, um nome cada. Não usar "salvar", "guardar", "Suas praias" nem "Favoritos" para falar de praias.
 
+Na home, cada conceito é uma **galeria** com nome fixo, nesta ordem: `"Favoritas"`, `"Vistas recentemente"`, `"Todas as praias"`.
+
 | Conceito | Termo na UI | O que é |
 |---|---|---|
-| Ação | `"Favoritar"` / `"Favoritar praia"` (♥) | A pessoa escolhe uma praia. Sem conta, leva ao login. |
-| Ação em lote | `"Favoritar todas"` | Favorita as praias vistas recentemente de uma vez. |
+| Ação | `"Favoritar praia"` (♥) | Único lugar para favoritar: o botão da página da praia. Sem conta, leva ao login. |
 | Estado | `"Praia favoritada"` | O botão depois de favoritar. |
 | Lista | `"Favoritas"` | As praias favoritadas (topo da home, menu "Ver favoritas"). |
-| Lembrança automática | `"Vistas recentemente"` | Últimas praias abertas, guardadas no navegador. A pessoa não faz nada; some quando ela tem alguma favorita. |
+| Lembrança automática | `"Vistas recentemente"` | Últimas praias abertas, guardadas no navegador. A pessoa não faz nada. Não repete as favoritas. |
+| Galeria vazia (visitante) | `"As praias que você favoritar aparecem aqui."` + `"Entrar ou cadastrar"` | Favoritas sem nenhuma praia. |
+| Galeria vazia (logado) | `"Abre uma praia e toca em ♥ Favoritar pra ela aparecer aqui."` | Favoritas sem nenhuma praia. |
+| Apoio na 2ª abertura | `"Abriu {Praia} de novo? Favorita pra ela aparecer em Favoritas, na home."` | Texto embaixo do botão, sem CTA próprio. |
 | Convite ao login | `"Pra favoritar, entra ou cria sua conta. É grátis."` | Mesmo texto em todos os convites de favoritar. |
 
 Modelo mental: o app lembra o que você viu (Vistas recentemente) e você escolhe o que fica (Favoritas).

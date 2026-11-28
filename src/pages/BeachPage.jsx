@@ -5,9 +5,8 @@ import { useFavorites } from "@/hooks/useFavorites";
 import { useAuth } from "@/context/AuthContext";
 import Header from "@/components/Header";
 import AuthGateModal from "@/components/AuthGateModal";
-import SaveInvite from "@/components/SaveInvite";
 import { usePostHog } from "@posthog/react";
-import { recordBeachView, isIntentDismissed, dismissIntent, addPendingFavorites, FAVORITE_INVITE_MIN_VIEWS } from "@/lib/visitorMemory";
+import { recordBeachView, addPendingFavorites, FAVORITE_INVITE_MIN_VIEWS } from "@/lib/visitorMemory";
 import { BeachDetailSkeleton, DayCardSkeleton } from "@/components/Skeleton";
 import TideChart from "@/components/TideChart";
 import TimeSlider from "@/components/TimeSlider";
@@ -82,14 +81,15 @@ export default function BeachPage() {
   const [scrubHour, setScrubHour] = useState(currentHour);
   const { user, loading: authLoading, openAuthModal } = useAuth();
   const posthog = usePostHog();
-  // Convite na 2ª visita à mesma praia (visitante). Conta a visita uma vez por praia aberta.
+  // 2ª abertura da mesma praia: mostra um texto de apoio embaixo de "Favoritar praia".
+  // Favoritar continua só nesse botão. Conta a visita uma vez por praia aberta.
   const [repeatVisit, setRepeatVisit] = useState(false);
   const viewedRef = useRef(null);
   useEffect(() => {
     if (!beach || viewedRef.current === beach) return;
     viewedRef.current = beach;
     const views = recordBeachView(beach) + 1; // contando esta abertura
-    setRepeatVisit(views >= FAVORITE_INVITE_MIN_VIEWS && !isIntentDismissed(beach));
+    setRepeatVisit(views >= FAVORITE_INVITE_MIN_VIEWS);
   }, [beach]);
   const [authGateOpen, setAuthGateOpen] = useState(false);
   const [authGateIntent, setAuthGateIntent] = useState(null);
@@ -208,10 +208,10 @@ export default function BeachPage() {
     setAuthGateIntent(null);
   }
 
-  const showInvite = !authLoading && !user && repeatVisit && !favLoading && !favorites.has(beach);
+  const showRepeatHint = !authLoading && repeatVisit && !favLoading && !favorites.has(beach);
   useEffect(() => {
-    if (showInvite) posthog?.capture("login_intent_shown", { trigger: "repeat_visit", beach });
-  }, [showInvite]);
+    if (showRepeatHint) posthog?.capture("login_intent_shown", { trigger: "repeat_visit", beach, logged_in: Boolean(user) });
+  }, [showRepeatHint]);
 
   const tidePts = useMemo(() => parseTidePts(tideData?.tides), [tideData]);
   const bestRanges = useMemo(() => getBestHourRanges(beachData?.hours), [beachData]);
@@ -270,26 +270,6 @@ export default function BeachPage() {
         onFavorites={handleFavoritesAccess}
         onShare={() => setShareOpen(true)}
       />
-
-      {showInvite && (
-        <div style={{ padding: "var(--spacing-md) var(--spacing-md) 0" }}>
-          <SaveInvite
-            title={`${beach} de novo?`}
-            description="Favorita ela pra abrir direto na home."
-            onSave={() => {
-              posthog?.capture("login_intent_clicked", { trigger: "repeat_visit", beach });
-              addPendingFavorites([beach]);
-              localStorage.setItem('authFrom', location.pathname + (location.search || ''));
-              openAuthModal('login');
-            }}
-            onDismiss={() => {
-              posthog?.capture("login_intent_dismissed", { trigger: "repeat_visit", beach });
-              dismissIntent(beach);
-              setRepeatVisit(false);
-            }}
-          />
-        </div>
-      )}
 
       <Tabs value={view} onValueChange={setView}>
         <div style={{ padding: "var(--spacing-md) var(--spacing-md) 0" }}>
@@ -501,6 +481,11 @@ export default function BeachPage() {
           />
           {favorites.has(beach) ? 'Praia favoritada' : 'Favoritar praia'}
         </Button>
+        {showRepeatHint && (
+          <p className="text-token-body" style={{ color: "var(--text-secondary)", textAlign: "center", margin: "var(--spacing-sm) 0 0" }}>
+            Abriu {beach} de novo? Favorita pra ela aparecer em Favoritas, na home.
+          </p>
+        )}
       </div>}
 
       <AuthGateModal

@@ -19,20 +19,13 @@ import { getCachedList, saveCachedList } from "@/lib/listCache";
 import { useGeolocation } from "@/hooks/useGeolocation";
 import { haversineKm } from "@/lib/geo";
 import { normalize, matchesBeach } from "@/lib/search";
-import { getRecentBeaches, getBeachViews, addPendingFavorites, FAVORITE_INVITE_MIN_VIEWS } from "@/lib/visitorMemory";
-import SaveInvite from "@/components/SaveInvite";
-
-const RECENTS_INVITE_KEY = "recents_invite_dismissed_at";
-const RECENTS_INVITE_SNOOZE_MS = 14 * 24 * 60 * 60 * 1000;
-
-function recentsInviteSnoozed() {
-  const ts = Number(localStorage.getItem(RECENTS_INVITE_KEY));
-  return Boolean(ts) && Date.now() - ts < RECENTS_INVITE_SNOOZE_MS;
-}
+import { getRecentBeaches } from "@/lib/visitorMemory";
+import BeachGallery from "@/components/BeachGallery";
+import BeachTile from "@/components/BeachTile";
 
 function SectionLabel({ children }) {
   return (
-    <h2 className="text-token-body-bold" style={{ color: "var(--text-secondary)", margin: "var(--spacing-sm) 0 0" }}>
+    <h2 className="text-token-body-bold" style={{ color: "var(--text-secondary)", margin: 0 }}>
       {children}
     </h2>
   );
@@ -44,7 +37,6 @@ export default function HomeScreen() {
   const { favorites, loading: favLoading } = useFavorites();
   const posthog = usePostHog();
   const [recentNames] = useState(getRecentBeaches);
-  const [recentsInviteHidden, setRecentsInviteHidden] = useState(recentsInviteSnoozed);
   const [authGateOpen, setAuthGateOpen] = useState(false);
   const currentHour = new Date().getHours();
   const todayIso = getToday();
@@ -106,36 +98,29 @@ export default function HomeScreen() {
   const q = normalize(query.trim());
   const filtered = q ? sortedBeaches.filter(b => matchesBeach(b.beach, q)) : sortedBeaches;
 
-  // Com favoritas e sem busca: "Favoritas" no topo e o resto em "Todas as praias".
-  const showSections = !q && favorites.size > 0;
-  const favBeaches = showSections ? filtered.filter(b => favorites.has(b.beach)) : [];
-  const otherBeaches = showSections ? filtered.filter(b => !favorites.has(b.beach)) : filtered;
-
-  // Sem favoritas: as praias vistas recentemente sobem para o topo (lembradas no navegador).
-  const showRecents = !q && !favLoading && favorites.size === 0 && recentNames.length > 0;
+  // Galerias da home (sem busca): Favoritas e Vistas recentemente em carrossel,
+  // Todas as praias como lista. Recentes não repete as favoritas; Todas as praias é o catálogo completo.
+  const showGalleries = !q;
+  const favBeaches = filtered.filter(b => favorites.has(b.beach));
   const byName = Object.fromEntries(filtered.map(b => [b.beach, b]));
-  const recentBeaches = showRecents ? recentNames.map(n => byName[n]).filter(Boolean) : [];
-  const recentSet = new Set(recentBeaches.map(b => b.beach));
-  const nonRecentBeaches = showRecents ? filtered.filter(b => !recentSet.has(b.beach)) : filtered;
-  // O convite só aparece quando alguma praia recente já foi aberta 2+ vezes (mesmo sinal da página da praia).
-  const hasRepeatVisit = recentBeaches.some(b => getBeachViews(b.beach) >= FAVORITE_INVITE_MIN_VIEWS);
-  const showRecentsInvite = showRecents && !user && hasRepeatVisit && !recentsInviteHidden;
+  const recentBeaches = recentNames
+    .filter(n => !favorites.has(n))
+    .map(n => byName[n])
+    .filter(Boolean);
+  // Favoritas vazia vira convite; espera as favoritas carregarem para não piscar.
+  const showFavoritesEmpty = !favLoading && favBeaches.length === 0;
 
+  const listReady = rawBeaches.length > 0;
   useEffect(() => {
-    if (showRecentsInvite) posthog?.capture("login_intent_shown", { trigger: "recents", count: recentBeaches.length });
-  }, [showRecentsInvite]);
+    if (showGalleries && showFavoritesEmpty && !user && listReady) {
+      posthog?.capture("login_intent_shown", { trigger: "favorites_empty" });
+    }
+  }, [showGalleries, showFavoritesEmpty, user, listReady]);
 
-  const saveRecents = () => {
-    const names = recentBeaches.map(b => b.beach);
-    posthog?.capture("login_intent_clicked", { trigger: "recents", count: names.length });
-    addPendingFavorites(names);
+  const loginFromFavoritesEmpty = () => {
+    posthog?.capture("login_intent_clicked", { trigger: "favorites_empty" });
+    localStorage.setItem("authFrom", "/");
     openAuthModal("login");
-  };
-
-  const dismissRecentsInvite = () => {
-    localStorage.setItem(RECENTS_INVITE_KEY, String(Date.now()));
-    setRecentsInviteHidden(true);
-    posthog?.capture("login_intent_dismissed", { trigger: "recents" });
   };
 
   const goToBeach = (beachName) => {
@@ -144,6 +129,57 @@ export default function HomeScreen() {
     const params = selectedDay !== todayIso ? `?data=${selectedDay}` : "";
     navigate(`/praia/${slug}${params}`);
   };
+
+  const renderTile = (gallery) => (b) => (
+    <BeachTile
+      key={b.beach}
+      name={b.beach}
+      state={BEACHES_META[b.beach]?.state}
+      height={b.hours?.[currentHour]?.height}
+      condition={b.cond}
+      label={CONDITIONS[b.cond]?.label}
+      onClick={() => {
+        posthog?.capture("gallery_beach_opened", { gallery, beach: b.beach });
+        goToBeach(b.beach);
+      }}
+    />
+  );
+
+  const favoritesEmpty = (
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "flex-start",
+        gap: "var(--spacing-xs)",
+        padding: "var(--spacing-md)",
+        border: "1.5px dashed var(--border-primary)",
+        borderRadius: "var(--radius-minimal)",
+      }}
+    >
+      {user ? (
+        <span className="text-token-body" style={{ color: "var(--text-secondary)" }}>
+          Abre uma praia e toca em ♥ Favoritar pra ela aparecer aqui.
+        </span>
+      ) : (
+        <>
+          <span className="text-token-body-bold" style={{ color: "var(--text-primary)" }}>
+            As praias que você favoritar aparecem aqui.
+          </span>
+          <span className="text-token-body" style={{ color: "var(--text-secondary)" }}>
+            Pra favoritar, entra ou cria sua conta. É grátis.
+          </span>
+          <Button
+            variant="outline"
+            className="mt-[var(--spacing-sm)] text-[var(--text-primary)]"
+            onClick={loginFromFavoritesEmpty}
+          >
+            Entrar ou cadastrar
+          </Button>
+        </>
+      )}
+    </div>
+  );
 
   const renderCard = (b) => {
     const meta = BEACHES_META[b.beach];
@@ -230,34 +266,27 @@ export default function HomeScreen() {
             )
             : filtered.length === 0
               ? <StateMessage icon={Search} description="Nenhuma praia encontrada." compact />
-              : showSections
+              : showGalleries
                 ? (
-                  <>
-                    <SectionLabel>Favoritas</SectionLabel>
-                    {favBeaches.map(renderCard)}
-                    {otherBeaches.length > 0 && <SectionLabel>Todas as praias</SectionLabel>}
-                    {otherBeaches.map(renderCard)}
-                  </>
+                  <div style={{ display: "flex", flexDirection: "column", gap: "var(--spacing-lg)" }}>
+                    <BeachGallery
+                      title="Favoritas"
+                      items={favBeaches}
+                      renderItem={renderTile("favoritas")}
+                      empty={showFavoritesEmpty ? favoritesEmpty : null}
+                    />
+                    <BeachGallery
+                      title="Vistas recentemente"
+                      items={recentBeaches}
+                      renderItem={renderTile("recentes")}
+                    />
+                    <section style={{ display: "flex", flexDirection: "column", gap: "var(--spacing-sm)" }}>
+                      <SectionLabel>Todas as praias</SectionLabel>
+                      {filtered.map(renderCard)}
+                    </section>
+                  </div>
                 )
-                : showRecents && recentBeaches.length > 0
-                  ? (
-                    <>
-                      <SectionLabel>Vistas recentemente</SectionLabel>
-                      {recentBeaches.map(renderCard)}
-                      {showRecentsInvite && (
-                        <SaveInvite
-                          title={recentBeaches.length === 1 ? "Favorita essa praia?" : "Favorita essas praias?"}
-                          description="Pra favoritar, entra ou cria sua conta. É grátis."
-                          ctaLabel={recentBeaches.length === 1 ? "Favoritar" : "Favoritar todas"}
-                          onSave={saveRecents}
-                          onDismiss={dismissRecentsInvite}
-                        />
-                      )}
-                      {nonRecentBeaches.length > 0 && <SectionLabel>Todas as praias</SectionLabel>}
-                      {nonRecentBeaches.map(renderCard)}
-                    </>
-                  )
-                  : filtered.map(renderCard)
+                : filtered.map(renderCard)
         }
       </div>
 
