@@ -137,8 +137,8 @@ function ProfileTabs() {
 
         <TabsContent value="surf" className="mt-0">
           <div style={{ display: "flex", flexDirection: "column", gap: "var(--spacing-lg)" }}>
-            <Section title="Pranchas que você usa" hint="Pode escolher mais de uma.">
-              <OptionList label="Pranchas" options={BOARD_OPTIONS} multiple values={boards} exclusive={BOARD_EXCLUSIVE} onChange={setBoards} />
+            <Section title="Prancha que você usa" hint="Usa mais de uma? Marca todas.">
+              <OptionList label="Prancha" options={BOARD_OPTIONS} multiple values={boards} exclusive={BOARD_EXCLUSIVE} onChange={setBoards} />
             </Section>
             <Section title="Há quanto tempo você surfa">
               <OptionList label="Tempo de surf" options={EXPERIENCE_OPTIONS} value={experience} onChange={setExperience} />

@@ -82,9 +82,9 @@ Texto de apoio: "Elas vão aparecer primeiro na sua home."
 
 ### 4. Prancha
 
-**"Quais pranchas você usa?"**
+**"Qual prancha você usa?"**
 
-Texto de apoio: "Pode escolher mais de uma."
+Texto de apoio: "Usa mais de uma? Marca todas." (o título fica no singular, que é o caso comum; o apoio avisa quem usa mais de uma)
 
 Escolha **múltipla**, com um card por opção (linha inteira, altura de 56px, check à direita nas marcadas). **"Ainda não sei"** é exclusiva: marcá-la desmarca as outras, e marcar uma prancha desmarca ela. "Continuar" habilita com pelo menos uma marcada. Grava em `profiles.boards` (lista; `004_profiles_boards.sql`).
 
@@ -139,7 +139,7 @@ Escolha única, no mesmo componente de card do passo de prancha:
   - Foto no topo, fora das abas.
   - Abas no mesmo estilo de Dia/Semana, com a aba ativa na URL (`?aba=surf`):
     - **Perfil:** nome e e-mail (só leitura);
-    - **Surf:** pranchas (várias, mesma regra do onboarding) e tempo de surf.
+    - **Surf:** "Prancha que você usa" (várias, mesma regra do onboarding) e tempo de surf.
   - Um botão "Salvar" fixo no rodapé, que só aparece quando algo mudou. Salvar aqui também conta como onboarding concluído.
 
 ## Estados

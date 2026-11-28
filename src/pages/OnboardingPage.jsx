@@ -24,7 +24,7 @@ const STEPS = [
     hint: "Com a sua localização, a gente sugere as praias mais próximas e organiza a home por distância.",
   },
   { key: "beaches", title: "Onde você costuma surfar?", hint: "Elas entram nas suas Favoritas, no topo da home." },
-  { key: "board", title: "Quais pranchas você usa?", hint: "Pode escolher mais de uma." },
+  { key: "board", title: "Qual prancha você usa?", hint: "Usa mais de uma? Marca todas." },
   { key: "experience", title: "Há quanto tempo você surfa?" },
 ];
 
