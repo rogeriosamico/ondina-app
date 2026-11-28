@@ -1,8 +1,9 @@
-import { useEffect, useRef } from "react";
-import { BrowserRouter, Routes, Route, useNavigate } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { BrowserRouter, Routes, Route, useNavigate, useLocation } from "react-router-dom";
 import { usePostHog } from "@posthog/react";
 import { AuthProvider } from "@/context/AuthContext";
 import { useAuth } from "@/context/AuthContext";
+import { ProfileProvider, useProfile } from "@/context/ProfileContext";
 import { Toaster } from "@/components/ui/sonner";
 import { toast } from "sonner";
 import PrivateRoute from "@/components/PrivateRoute";
@@ -17,17 +18,26 @@ import ResetPasswordPage from "@/pages/ResetPasswordPage";
 import FavoritesPage from "@/pages/FavoritesPage";
 import AlertsPage from "@/pages/AlertsPage";
 import HowItWorksPage from "@/pages/HowItWorksPage";
+import OnboardingPage from "@/pages/OnboardingPage";
+import ProfilePage from "@/pages/ProfilePage";
+import { needsOnboarding } from "@/lib/profile";
 import { consumeAuthPending } from "@/lib/auth";
 import { applyPendingFavorites } from "@/lib/visitorMemory";
 import { FAVORITES_CHANGED } from "@/hooks/useFavorites";
 import GoogleOneTap from "@/components/GoogleOneTap";
 import { applyPendingAlerts, ALERTS_CHANGED } from "@/lib/alerts";
 
+const AUTH_PAGES = ["/login", "/register"];
+
 function AuthRedirectHandler() {
   const { user, loading } = useAuth();
+  const { profile, status: profileStatus } = useProfile();
   const posthog = usePostHog();
   const navigate = useNavigate();
+  const location = useLocation();
   const prevUserRef = useRef(null);
+  // Login de verdade aguardando o perfil carregar para decidir o destino (onboarding ou não).
+  const [pendingLogin, setPendingLogin] = useState(false);
 
   useEffect(() => {
     if (loading) return;
@@ -55,16 +65,34 @@ function AuthRedirectHandler() {
       // Sessão restaurada no reload não conta como login: só quando o login foi pedido aqui.
       if (consumeAuthPending()) {
         toast.success("Login realizado");
-        const stored = localStorage.getItem('authFrom');
-        if (stored) {
-          localStorage.removeItem('authFrom');
-          navigate(stored, { replace: true });
-        }
+        setPendingLogin(true);
       }
     }
     if (!user && prevUserRef.current) posthog?.reset();
     prevUserRef.current = user;
   }, [user, loading]);
+
+  useEffect(() => {
+    if (!pendingLogin || !user) return;
+    if (profileStatus !== "ready" && profileStatus !== "error") return;
+    setPendingLogin(false);
+
+    const stored = localStorage.getItem("authFrom");
+    if (stored) localStorage.removeItem("authFrom");
+    const onAuthPage = AUTH_PAGES.includes(location.pathname);
+    const from = location.state?.from;
+    const dest = stored
+      || (onAuthPage
+        ? (from ? `${from.pathname}${from.search ?? ""}` : "/")
+        : `${location.pathname}${location.search}`);
+
+    // Primeiro login: onboarding. Se o perfil não carregou (ex.: tabela fora do ar), não prende ninguém.
+    if (profileStatus === "ready" && needsOnboarding(profile)) {
+      navigate("/bem-vindo", { replace: true, state: { dest } });
+    } else if (stored || onAuthPage) {
+      navigate(dest, { replace: true });
+    }
+  }, [pendingLogin, user, profileStatus, profile]);
 
   return null;
 }
@@ -73,6 +101,7 @@ export default function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
+        <ProfileProvider>
         <main style={{ minHeight: "100vh", background: "var(--surface-primary)" }}>
           <Toaster />
           <AuthModal />
@@ -96,8 +125,11 @@ export default function App() {
             {/* Rotas protegidas */}
             <Route path="/favoritos" element={<PrivateRoute><FavoritesPage /></PrivateRoute>} />
             <Route path="/alertas" element={<PrivateRoute><AlertsPage /></PrivateRoute>} />
+            <Route path="/bem-vindo" element={<PrivateRoute><OnboardingPage /></PrivateRoute>} />
+            <Route path="/perfil" element={<PrivateRoute><ProfilePage /></PrivateRoute>} />
           </Routes>
         </main>
+        </ProfileProvider>
       </AuthProvider>
     </BrowserRouter>
   );

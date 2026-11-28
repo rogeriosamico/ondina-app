@@ -1,0 +1,277 @@
+import { useEffect, useRef, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { ChevronLeft } from "lucide-react";
+import { toast } from "sonner";
+import { usePostHog } from "@posthog/react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import StepProgress from "@/components/profile/StepProgress";
+import PhotoField from "@/components/profile/PhotoField";
+import BeachPicker from "@/components/profile/BeachPicker";
+import OptionList from "@/components/profile/OptionList";
+import LocationIllustration from "@/components/profile/LocationIllustration";
+import { useAuth } from "@/context/AuthContext";
+import { useProfile } from "@/context/ProfileContext";
+import { useFavorites } from "@/hooks/useFavorites";
+import { getCachedCoords, requestLocation, locationErrorKind, watchLocationPermission } from "@/hooks/useGeolocation";
+import { BOARD_OPTIONS, EXPERIENCE_OPTIONS, googleName, displayAvatar } from "@/lib/profile";
+
+const STEPS = [
+  { key: "name", title: "Como te chamam na água?" },
+  {
+    key: "location",
+    title: "Quer ver as praias perto de você?",
+    hint: "Com a sua localização, a gente sugere as praias mais próximas e organiza a home por distância.",
+  },
+  { key: "beaches", title: "Onde você costuma surfar?", hint: "Elas entram nas suas Favoritas, no topo da home." },
+  { key: "board", title: "Qual prancha você mais usa?" },
+  { key: "experience", title: "Há quanto tempo você surfa?" },
+];
+
+const LOCATION_MESSAGES = {
+  blocked: "A localização tá bloqueada pra este site. Clica no cadeado ao lado do endereço, libera a localização e o botão volta. Ou segue sem.",
+  unavailable: "Não deu pra achar sua localização. Confere se ela tá ligada no aparelho (no Mac: Ajustes do Sistema › Privacidade e Segurança › Serviços de Localização, pro seu navegador).",
+  timeout: "Demorou demais pra achar sua localização. Tenta de novo.",
+};
+
+export default function OnboardingPage() {
+  const { status } = useProfile();
+  // Espera o perfil (ou o erro dele) para preencher os campos já na primeira renderização.
+  if (status !== "ready" && status !== "error") return null;
+  return <OnboardingFlow />;
+}
+
+function OnboardingFlow() {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const posthog = usePostHog();
+  const { user } = useAuth();
+  const { profile, updateProfile } = useProfile();
+  const { favorites, loading: favLoading, toggle } = useFavorites();
+  const dest = location.state?.dest || "/";
+
+  // Quem já liberou a localização não vê o passo dela.
+  const [steps] = useState(() => (getCachedCoords() ? STEPS.filter((s) => s.key !== "location") : STEPS));
+  const [step, setStep] = useState(0);
+  // idle | asking | blocked | unavailable | timeout
+  const [geoState, setGeoState] = useState("idle");
+  const [skipped, setSkipped] = useState([]);
+  const [name, setName] = useState(() => profile?.name || googleName(user));
+  // Foto enviada pelo usuário; sem ela, mostra a do Google.
+  const [avatarUrl, setAvatarUrl] = useState(() => profile?.avatar_url || null);
+  const [board, setBoard] = useState(() => profile?.board || null);
+  const [experience, setExperience] = useState(() => profile?.experience || null);
+  const [finishing, setFinishing] = useState(false);
+  const started = useRef(false);
+
+  useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    posthog?.capture("onboarding_started", {
+      method: user?.app_metadata?.provider === "google" ? "google" : "email",
+    });
+  }, [posthog, user]);
+
+  useEffect(() => { window.scrollTo(0, 0); }, [step]);
+
+  // Se o site já está bloqueado, o navegador não mostra o pedido de novo: avisa antes do clique.
+  // E se a pessoa liberar pelo cadeado, o botão volta a funcionar sem recarregar.
+  const onLocationStep = steps[step]?.key === "location";
+  useEffect(() => {
+    if (!onLocationStep) return;
+    return watchLocationPermission((state) => {
+      setGeoState((prev) => {
+        if (state === "denied") return "blocked";
+        return prev === "blocked" ? "idle" : prev;
+      });
+    });
+  }, [onLocationStep]);
+
+  const current = steps[step];
+  const isLast = step === steps.length - 1;
+
+  // Salva o passo em segundo plano; se falhar, o save final tenta de novo com tudo.
+  function saveStep(key) {
+    const patch =
+      key === "name" ? { name: name.trim() || null, avatar_url: avatarUrl }
+      : key === "board" ? { board }
+      : key === "experience" ? { experience }
+      : null;
+    if (patch) updateProfile(patch).catch(() => {});
+  }
+
+  async function finish(skippedSteps) {
+    setFinishing(true);
+    const allSkipped = skippedSteps.length === steps.length;
+    const now = new Date().toISOString();
+    const patch = {
+      ...(skippedSteps.includes("name") ? {} : { name: name.trim() || null, avatar_url: avatarUrl }),
+      ...(skippedSteps.includes("board") ? {} : { board }),
+      ...(skippedSteps.includes("experience") ? {} : { experience }),
+      ...(allSkipped ? { skipped_at: now } : { onboarded_at: now }),
+    };
+    try {
+      await updateProfile(patch).catch(() => updateProfile(patch));
+    } catch {
+      toast.error("Não deu pra salvar seu perfil. Tenta de novo em Meu perfil.");
+    }
+    if (allSkipped) {
+      posthog?.capture("onboarding_skipped");
+    } else {
+      posthog?.capture("onboarding_completed", {
+        favorites_count: favorites.size,
+        board: skippedSteps.includes("board") ? null : board,
+        experience: skippedSteps.includes("experience") ? null : experience,
+        has_custom_photo: Boolean(avatarUrl),
+        skipped_steps: skippedSteps.length,
+      });
+    }
+    navigate(dest, { replace: true });
+  }
+
+  async function askLocation() {
+    setGeoState("asking");
+    try {
+      await requestLocation();
+      posthog?.capture("onboarding_location", { granted: true });
+      setGeoState("idle");
+      advance(false);
+    } catch (err) {
+      const kind = locationErrorKind(err);
+      posthog?.capture("onboarding_location", { granted: false, reason: kind });
+      setGeoState(kind);
+    }
+  }
+
+  function advance(wasSkipped) {
+    const nextSkipped = wasSkipped
+      ? [...skipped.filter((k) => k !== current.key), current.key]
+      : skipped.filter((k) => k !== current.key);
+    setSkipped(nextSkipped);
+    posthog?.capture("onboarding_step_completed", { step: step + 1, skipped: wasSkipped });
+    if (!wasSkipped) saveStep(current.key);
+    if (isLast) finish(nextSkipped);
+    else setStep(step + 1);
+  }
+
+  const continueDisabled =
+    finishing
+    || geoState === "asking"
+    || (current.key === "board" && !board)
+    || (current.key === "experience" && !experience);
+
+  return (
+    <div style={{ width: "100%", maxWidth: 680, margin: "0 auto", padding: "16px 16px 120px" }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "var(--spacing-md)" }}>
+        {step > 0 ? (
+          <Button
+            variant="ghost"
+            size="icon"
+            className="rounded-full h-[var(--touch-target)] w-[var(--touch-target)] [&_svg]:!size-[22px]"
+            onClick={() => setStep(step - 1)}
+            aria-label="Voltar"
+          >
+            <ChevronLeft size={22} />
+          </Button>
+        ) : (
+          <span style={{ width: "var(--touch-target)" }} />
+        )}
+        <Button
+          variant="ghost"
+          onClick={() => advance(true)}
+          disabled={finishing}
+          className="h-[var(--touch-target)] text-[var(--text-secondary)]"
+        >
+          Pular
+        </Button>
+      </div>
+
+      <StepProgress total={steps.length} current={step} />
+
+      <div style={{ marginTop: "var(--spacing-lg)", marginBottom: "var(--spacing-lg)", display: "flex", flexDirection: "column", gap: "var(--spacing-xs)" }}>
+        <h1 className="text-token-title-sm" style={{ color: "var(--text-primary)", margin: 0 }}>{current.title}</h1>
+        {current.hint && (
+          <p className="text-token-body" style={{ color: "var(--text-secondary)", margin: 0 }}>{current.hint}</p>
+        )}
+      </div>
+
+      {current.key === "name" && (
+        <div style={{ display: "flex", flexDirection: "column", gap: "var(--spacing-lg)" }}>
+          <PhotoField
+            userId={user.id}
+            src={avatarUrl || displayAvatar(null, user)}
+            name={name}
+            onUploaded={setAvatarUrl}
+          />
+          <div style={{ display: "flex", flexDirection: "column", gap: "var(--spacing-xs)" }}>
+            <label htmlFor="onb-name" className="text-token-body-bold" style={{ color: "var(--text-primary)" }}>Nome</label>
+            <Input
+              id="onb-name"
+              type="text"
+              autoComplete="name"
+              placeholder="Seu nome"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              className="h-12"
+            />
+          </div>
+        </div>
+      )}
+
+      {current.key === "location" && (
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "var(--spacing-md)", paddingTop: "var(--spacing-lg)" }}>
+          <LocationIllustration />
+          {LOCATION_MESSAGES[geoState] && (
+            <p role="alert" className="text-token-body" style={{ color: "var(--text-secondary)", margin: 0, textAlign: "center", maxWidth: 360 }}>
+              {LOCATION_MESSAGES[geoState]}
+            </p>
+          )}
+        </div>
+      )}
+
+      {current.key === "beaches" && (
+        <BeachPicker
+          selected={favorites}
+          onToggle={toggle}
+          loading={favLoading}
+          allowLocationRequest={false}
+        />
+      )}
+
+      {current.key === "board" && (
+        <OptionList label={current.title} options={BOARD_OPTIONS} value={board} onChange={setBoard} />
+      )}
+
+      {current.key === "experience" && (
+        <OptionList label={current.title} options={EXPERIENCE_OPTIONS} value={experience} onChange={setExperience} />
+      )}
+
+      <div
+        style={{
+          position: "fixed",
+          left: 0,
+          right: 0,
+          bottom: 0,
+          background: "var(--surface-primary)",
+          borderTop: "1px solid var(--border-primary)",
+          padding: "var(--spacing-md)",
+          paddingBottom: "max(var(--spacing-md), env(safe-area-inset-bottom))",
+        }}
+      >
+        <div style={{ maxWidth: 648, margin: "0 auto" }}>
+          {current.key === "location" && geoState !== "blocked" ? (
+            <Button size="xl" className="w-full" onClick={askLocation} disabled={continueDisabled}>
+              {geoState === "asking" ? "Buscando localização…"
+                : geoState === "idle" ? "Usar minha localização"
+                : "Tentar de novo"}
+            </Button>
+          ) : (
+            <Button size="xl" className="w-full" onClick={() => advance(false)} disabled={continueDisabled}>
+              {isLast ? "Concluir" : "Continuar"}
+            </Button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -1,9 +1,10 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { usePostHog } from "@posthog/react";
-import { Search, Calendar } from "lucide-react";
+import { Search, Calendar, X } from "lucide-react";
 import Header from "@/components/Header";
 import { useAuth } from "@/context/AuthContext";
+import { useProfile } from "@/context/ProfileContext";
 import { useFavorites } from "@/hooks/useFavorites";
 import { HomeCardSkeleton } from "@/components/Skeleton";
 import { Input } from "@/components/ui/input";
@@ -19,6 +20,14 @@ import { useGeolocation } from "@/hooks/useGeolocation";
 import { haversineKm } from "@/lib/geo";
 import { normalize, matchesBeach } from "@/lib/search";
 import { getRecentBeaches } from "@/lib/visitorMemory";
+
+const BANNER_DISMISSED_KEY = "profile_banner_dismissed_at";
+const BANNER_SNOOZE_MS = 7 * 24 * 60 * 60 * 1000;
+
+function bannerSnoozed() {
+  const ts = Number(localStorage.getItem(BANNER_DISMISSED_KEY));
+  return Boolean(ts) && Date.now() - ts < BANNER_SNOOZE_MS;
+}
 
 // Galeria da home: título + lista vertical de cards, igual para Favoritas,
 // Vistas recentemente e Todas as praias.
@@ -36,6 +45,8 @@ function Gallery({ title, children }) {
 export default function HomeScreen() {
   const navigate = useNavigate();
   const { user, openAuthModal } = useAuth();
+  const { profile, status: profileStatus } = useProfile();
+  const [bannerHidden, setBannerHidden] = useState(bannerSnoozed);
   const { favorites, loading: favLoading } = useFavorites();
   const posthog = usePostHog();
   const [recentNames] = useState(getRecentBeaches);
@@ -112,6 +123,14 @@ export default function HomeScreen() {
   const showFavoritesEmpty = !favLoading && favBeaches.length === 0;
 
   const listReady = rawBeaches.length > 0;
+
+  // Quem pulou ou não terminou o onboarding: convite discreto para completar (some por 7 dias no ×).
+  const showProfileBanner = user && profileStatus === "ready" && !profile?.onboarded_at && !bannerHidden;
+  const dismissBanner = () => {
+    localStorage.setItem(BANNER_DISMISSED_KEY, String(Date.now()));
+    setBannerHidden(true);
+    posthog?.capture("profile_banner_dismissed");
+  };
   useEffect(() => {
     if (showGalleries && showFavoritesEmpty && !user && listReady) {
       posthog?.capture("login_intent_shown", { trigger: "favorites_empty" });
@@ -209,6 +228,46 @@ export default function HomeScreen() {
         variant={geoStatus === "granted" ? "location" : "default"}
         locationLabel={cityLabel}
       />
+
+      {showProfileBanner && (
+        <div
+          style={{
+            display: "flex",
+            alignItems: "flex-start",
+            gap: "var(--spacing-sm)",
+            border: "1px solid var(--border-primary)",
+            borderRadius: "var(--radius-minimal)",
+            padding: "var(--spacing-md)",
+            marginBottom: "var(--spacing-md)",
+          }}
+        >
+          <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: "var(--spacing-xs)" }}>
+            <span className="text-token-body-bold" style={{ color: "var(--text-primary)" }}>Complete seu perfil</span>
+            <span className="text-token-body" style={{ color: "var(--text-secondary)" }}>
+              Escolhe suas favoritas e conta um pouco do seu surf.
+            </span>
+            <Button
+              variant="outline"
+              className="self-start mt-[var(--spacing-sm)] text-[var(--text-primary)]"
+              onClick={() => {
+                posthog?.capture("profile_banner_clicked");
+                navigate("/bem-vindo", { state: { dest: "/" } });
+              }}
+            >
+              Completar
+            </Button>
+          </div>
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={dismissBanner}
+            aria-label="Dispensar"
+            className="h-[var(--touch-target)] w-[var(--touch-target)] -mt-[var(--spacing-sm)] -mr-[var(--spacing-sm)]"
+          >
+            <X size={18} />
+          </Button>
+        </div>
+      )}
 
       <div style={{ marginBottom: "var(--spacing-lg)" }}>
         <div style={{ display: "flex", gap: "var(--spacing-sm)", marginBottom: 10 }}>

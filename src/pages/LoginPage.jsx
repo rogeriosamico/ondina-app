@@ -1,11 +1,10 @@
 import { useState } from "react";
-import { Link, useNavigate, useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { signIn, signInWithGoogle } from "@/lib/auth";
 
 export default function LoginPage() {
-  const navigate = useNavigate();
   const location = useLocation();
   const fromLocation = location.state?.from;
   const from = fromLocation ? `${fromLocation.pathname}${fromLocation.search ?? ""}` : "/";
@@ -22,14 +21,9 @@ export default function LoginPage() {
     setLoading(false);
     if (error) {
       setError("E-mail ou senha incorretos.");
-    } else {
-      const storedFrom = localStorage.getItem('authFrom');
-      if (storedFrom) {
-        localStorage.removeItem('authFrom');
-        navigate(storedFrom, { replace: true });
-      } else {
-        navigate(from, { replace: true });
-      }
+    } else if (!localStorage.getItem('authFrom')) {
+      // O destino pós-login (inclusive o onboarding) é decidido no AuthRedirectHandler.
+      localStorage.setItem('authFrom', from);
     }
   }
 
