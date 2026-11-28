@@ -60,5 +60,5 @@ Modelo mental: o app lembra o que você viu (Vistas recentemente) e você escolh
 
 ## Itens do menu
 
-Nome da página, sem verbo na frente: `"Favoritas"`, `"Alertas"`, `"Meu perfil"`. Não usar "Ver favoritas", "Meus alertas" etc. Favoritas e Alertas aparecem para todo mundo; sem login, abrem o aviso "Pra ver suas favoritas / seus alertas, entra ou cria sua conta. É grátis." e levam à página depois de entrar.
+Nome da página, sem verbo nem possessivo: `"Favoritas"`, `"Alertas"`, `"Perfil"`. Não usar "Ver favoritas", "Meus alertas", "Meu perfil" etc. Dentro das telas, o app fala com a pessoa: "Seu perfil tá 40% completo", "Complete seu perfil". Favoritas e Alertas aparecem para todo mundo; sem login, abrem o aviso "Pra ver suas favoritas / seus alertas, entra ou cria sua conta. É grátis." e levam à página depois de entrar.
 

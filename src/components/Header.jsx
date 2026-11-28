@@ -50,7 +50,7 @@ const Header = ({
     { label: 'Favoritas', icon: <Heart size={16} />, onClick: () => openPage('favoritas') },
     { label: 'Alertas', icon: <Bell size={16} />, onClick: () => openPage('alertas') },
     ...(onShare ? [{ label: 'Compartilhar', icon: <Share size={16} />, onClick: onShare }] : []),
-    ...(user ? [{ label: 'Meu perfil', icon: <User size={16} />, onClick: () => navigate('/perfil') }] : []),
+    ...(user ? [{ label: 'Perfil', icon: <User size={16} />, onClick: () => navigate('/perfil') }] : []),
     ...(user ? [{ label: 'Sair', icon: <LogOut size={16} />, onClick: handleLogout }] : []),
   ];
 

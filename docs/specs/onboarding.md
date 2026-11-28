@@ -175,7 +175,7 @@ Depois de "Concluir" no último passo (quem pula o onboarding inteiro vai direto
 - **Banner na home** (logado, perfil sem `onboarded_at`, incluindo quem pulou):
   - Texto: "Complete seu perfil" + "Escolhe suas favoritas e conta um pouco do seu surf." Botão `outline`: "Completar" (abre `/bem-vindo`).
   - Tem um × para dispensar. Depois de dispensado, volta em 7 dias (`localStorage`).
-- **Menu:** ganha "Meu perfil" para quem está logado, acima de "Sair". Favoritas e Alertas continuam como itens próprios.
+- **Menu:** ganha "Perfil" para quem está logado, acima de "Sair". Favoritas e Alertas continuam como itens próprios.
 - **`/perfil` tem só o que é perfil, e nunca mostra formulário solto.** Favoritas e Alertas **não** entram aqui: são páginas próprias (`/favoritos`, `/alertas`) no menu.
   - **Identidade:** foto (72px), nome e e-mail.
   - **Cartão de progresso** (fundo preto, só quando falta algo): "Seu perfil tá {N}% completo", "{feitos} de {total}", uma barra e o checklist (Nome, Foto, Prancha, Nível no surf, Tempo de surf). Itens feitos ficam riscados e apagados; cada item pendente abre o passo dele. Botão **"Completar perfil"** começa o onboarding no primeiro item que falta (sem a tela inicial) e termina na tela "Tudo pronto".
@@ -191,7 +191,7 @@ Depois de "Concluir" no último passo (quem pula o onboarding inteiro vai direto
 | Carregando a lista de praias (passo de praias) | Skeleton das linhas, sem texto |
 | Erro no upload da foto | Mensagem curta embaixo do avatar: "Não deu pra subir a foto. Tenta de novo." O usuário pode continuar sem a foto. |
 | Arquivo inválido ou maior que 5 MB | "Essa foto não rola. Usa JPG ou PNG de até 5 MB." |
-| Falha ao salvar um passo | O usuário avança mesmo assim e o app tenta salvar de novo ao concluir. Se falhar de novo: toast "Não deu pra salvar seu perfil. Tenta de novo em Meu perfil." |
+| Falha ao salvar um passo | O usuário avança mesmo assim e o app tenta salvar de novo ao concluir. Se falhar de novo: toast "Não deu pra salvar seu perfil. Tenta de novo em Perfil." |
 | Sem conexão ao abrir `/bem-vindo` | `ErrorState` padrão ("Não deu pra carregar.") |
 
 ## Métricas

@@ -91,7 +91,7 @@ Exibe um par label/valor com ícone opcional. Usado exclusivamente em grupo de q
 
 ### Tabs
 
-Alterna entre as visões "Dia" e "Semana" na BeachPage. Também usado nas abas Perfil/Surf de Meu perfil (revisado com o design). Não usar como tab genérica em outras telas sem revisão.
+Alterna entre as visões "Dia" e "Semana" na BeachPage. Também usado nas abas Perfil/Surf de Perfil (revisado com o design). Não usar como tab genérica em outras telas sem revisão.
 
 ### Banner
 

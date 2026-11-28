@@ -57,7 +57,7 @@ function OnboardingFlow() {
   const { profile, updateProfile } = useProfile();
   const { favorites, loading: favLoading, toggle } = useFavorites();
   const dest = location.state?.dest || "/";
-  // Vindo do Meu perfil: `startAt` abre direto num passo (sem a tela inicial);
+  // Vindo do Perfil: `startAt` abre direto num passo (sem a tela inicial);
   // `editOnly` edita só aquele passo, salva e volta para o destino.
   const startAt = location.state?.startAt || null;
   const editOnly = Boolean(location.state?.editOnly);
@@ -84,7 +84,7 @@ function OnboardingFlow() {
   useEffect(() => {
     if (started.current) return;
     started.current = true;
-    if (editOnly) return; // editar um item do Meu perfil não conta como onboarding iniciado
+    if (editOnly) return; // editar um item do Perfil não conta como onboarding iniciado
     posthog?.capture("onboarding_started", {
       from: startAt ? "profile" : "login",
       method: user?.app_metadata?.provider === "google" ? "google" : "email",
@@ -135,7 +135,7 @@ function OnboardingFlow() {
     try {
       await updateProfile(patch).catch(() => updateProfile(patch));
     } catch {
-      toast.error("Não deu pra salvar seu perfil. Tenta de novo em Meu perfil.");
+      toast.error("Não deu pra salvar seu perfil. Tenta de novo em Perfil, no menu.");
     }
     if (allSkipped) {
       posthog?.capture("onboarding_skipped");

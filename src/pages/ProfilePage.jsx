@@ -9,7 +9,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useProfile } from "@/context/ProfileContext";
 import { BOARD_OPTIONS, LEVEL_OPTIONS, EXPERIENCE_OPTIONS, displayName, displayAvatar } from "@/lib/profile";
 
-// Meu perfil: resumo (nunca formulário solto). Cada item abre o passo do onboarding
+// Perfil: resumo (nunca formulário solto). Cada item abre o passo do onboarding
 // correspondente no modo de edição. Quando falta algo, um cartão mostra o progresso
 // ("Seu perfil tá 60% completo") com o que falta e um CTA para completar.
 // Favoritas e Alertas não entram aqui: são páginas próprias no menu.
@@ -22,7 +22,7 @@ export default function ProfilePage() {
 
   return (
     <div style={{ width: "100%", maxWidth: 680, margin: "0 auto", padding: "0 0 80px" }}>
-      <Header variant="beach" title="Meu perfil" onBack={() => navigate(-1)} />
+      <Header variant="beach" title="Perfil" onBack={() => navigate(-1)} />
       {status === "ready" ? <ProfileSummary />
         : status === "error" ? <ErrorState onRetry={() => window.location.reload()} />
         : null}
@@ -154,7 +154,6 @@ function ProfileSummary() {
 
       {/* Resumo: cada linha abre o passo correspondente para editar */}
       <section style={{ display: "flex", flexDirection: "column", gap: "var(--spacing-sm)" }}>
-        <h2 className="text-token-body-bold" style={{ color: "var(--text-secondary)", margin: 0 }}>Seu perfil</h2>
         <div className="rounded-[var(--radius-minimal)] border bg-card shadow-sm" style={{ overflow: "hidden" }}>
           {items.map((item, i) => (
             <button
