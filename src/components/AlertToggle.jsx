@@ -73,7 +73,7 @@ export default function AlertToggle({ beach }) {
             localStorage.setItem("authFrom", location.pathname + (location.search || ""));
             openAuthModal("login");
           }}
-          title="Te aviso quando der Bom"
+          title="A gente te avisa quando der Bom"
           description={<>Entra ou cria sua conta grátis e a gente te manda um e-mail às 7pm sempre que o dia seguinte estiver <strong>Bom</strong> em {beach}.</>}
           ctaLabel="Entrar e ligar o alerta"
         />
@@ -92,7 +92,7 @@ export default function AlertToggle({ beach }) {
       else await disableAlert(user.id, beach);
       posthog?.capture(next ? "alert_enabled" : "alert_disabled", { beach, from: "beach" });
       window.dispatchEvent(new Event(ALERTS_CHANGED));
-      toast.success(next ? "Fechado. Te aviso quando amanhã der Bom." : "Alerta desligado. Ele continua em Alertas, no menu.");
+      toast.success(next ? "Fechado. A gente te avisa quando amanhã der Bom." : "Alerta desligado. Ele continua em Alertas, no menu.");
     } catch {
       setOn(!next);
       toast.error("Não deu pra salvar o alerta. Tenta de novo.");

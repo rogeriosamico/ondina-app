@@ -17,7 +17,7 @@ import { getCachedCoords, requestLocation, locationErrorKind, watchLocationPermi
 import { BOARD_OPTIONS, EXPERIENCE_OPTIONS, googleName, displayAvatar } from "@/lib/profile";
 
 const STEPS = [
-  { key: "name", title: "Como te chamam na água?" },
+  { key: "name", title: "Como a gente te chama?" },
   {
     key: "location",
     title: "Quer ver as praias perto de você?",

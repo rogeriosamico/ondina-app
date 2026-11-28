@@ -40,7 +40,7 @@ A ordem vai do campo mais rápido para o mais útil e depois para os opcionais. 
 
 ### 1. Nome e foto
 
-**"Como te chamam na água?"**
+**"Como a gente te chama?"**
 
 - **Nome:** campo de texto preenchido com `user_metadata.full_name` do Google. No cadastro por e-mail, começa vazio.
 - **Foto:**

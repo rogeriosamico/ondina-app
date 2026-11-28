@@ -58,7 +58,7 @@ function AuthRedirectHandler() {
           window.dispatchEvent(new Event(ALERTS_CHANGED));
           posthog?.capture("pending_alerts_saved", { count: beaches.length, beaches });
           toast.success(beaches.length === 1
-            ? `Alerta ligado em ${beaches[0]}. Te aviso quando der Bom.`
+            ? `Alerta ligado em ${beaches[0]}. A gente te avisa quando der Bom.`
             : `Alertas ligados em ${beaches.length} praias.`);
         })
         .catch(() => toast.error("Não deu pra ligar o alerta. Tenta de novo na página da praia."));
