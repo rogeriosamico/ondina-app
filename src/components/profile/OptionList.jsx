@@ -6,6 +6,8 @@ import { Check } from "lucide-react";
 //   (ex.: "Ainda não sei") desmarcam as outras, e vice-versa.
 export default function OptionList({ options, value, values = [], multiple = false, exclusive = [], onChange, label }) {
   const isSelected = (v) => (multiple ? values.includes(v) : v === value);
+  // Com alguma escolha feita, as outras opções ficam mais claras para destacar a escolhida.
+  const hasSelection = multiple ? values.length > 0 : value != null;
 
   const pick = (v) => {
     if (!multiple) return onChange(v);
@@ -18,6 +20,7 @@ export default function OptionList({ options, value, values = [], multiple = fal
     <div role={multiple ? "group" : "radiogroup"} aria-label={label} style={{ display: "flex", flexDirection: "column", gap: "var(--spacing-sm)" }}>
       {options.map((opt) => {
         const selected = isSelected(opt.value);
+        const dimmed = hasSelection && !selected;
         return (
           <button
             key={opt.value}
@@ -25,6 +28,7 @@ export default function OptionList({ options, value, values = [], multiple = fal
             role={multiple ? "checkbox" : "radio"}
             aria-checked={selected}
             onClick={() => pick(opt.value)}
+            className={dimmed ? "opacity-50 hover:opacity-100 focus-visible:opacity-100" : undefined}
             style={{
               display: "flex",
               alignItems: "center",
@@ -39,6 +43,7 @@ export default function OptionList({ options, value, values = [], multiple = fal
               color: "var(--text-primary)",
               textAlign: "left",
               cursor: "pointer",
+              transition: "opacity 150ms ease",
             }}
           >
             <span style={{ display: "flex", flexDirection: "column", gap: 2, padding: opt.description ? "var(--spacing-sm) 0" : 0 }}>
