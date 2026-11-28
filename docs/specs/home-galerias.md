@@ -21,10 +21,10 @@ Todas as galerias têm o mesmo formato: título + lista vertical com o mesmo `Be
 
 ### Favoritas vazia
 
-Bloco com borda tracejada no lugar da lista:
+Banner (fundo preto, componente `Banner`) no lugar da lista:
 
 - **Visitante:** "As praias que você favoritar aparecem aqui." / "Pra favoritar, entra ou cria sua conta. É grátis." / botão outline **"Entrar ou cadastrar"** (abre o login e volta para a home).
-- **Logado sem favoritas:** "Abre uma praia e toca em ♥ Favoritar pra ela aparecer aqui." (sem botão).
+- **Logado sem favoritas:** "As praias que você favoritar aparecem aqui." / "Abre uma praia e toca em ♥ Favoritar." (sem botão).
 
 ## Favoritar
 

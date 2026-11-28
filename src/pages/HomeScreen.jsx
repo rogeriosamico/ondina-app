@@ -170,40 +170,19 @@ export default function HomeScreen() {
     );
   };
 
-  const favoritesEmpty = (
-    <div
-      style={{
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "flex-start",
-        gap: "var(--spacing-xs)",
-        padding: "var(--spacing-md)",
-        border: "1.5px dashed var(--border-primary)",
-        borderRadius: "var(--radius-minimal)",
-      }}
-    >
-      {user ? (
-        <span className="text-token-body" style={{ color: "var(--text-secondary)" }}>
-          Abre uma praia e toca em ♥ Favoritar pra ela aparecer aqui.
-        </span>
-      ) : (
-        <>
-          <span className="text-token-body-bold" style={{ color: "var(--text-primary)" }}>
-            As praias que você favoritar aparecem aqui.
-          </span>
-          <span className="text-token-body" style={{ color: "var(--text-secondary)" }}>
-            Pra favoritar, entra ou cria sua conta. É grátis.
-          </span>
-          <Button
-            variant="outline"
-            className="mt-[var(--spacing-sm)] text-[var(--text-primary)]"
-            onClick={loginFromFavoritesEmpty}
-          >
-            Entrar ou cadastrar
-          </Button>
-        </>
-      )}
-    </div>
+  // Favoritas vazia é um convite: usa o Banner (fundo preto), como todo banner do app.
+  const favoritesEmpty = user ? (
+    <Banner
+      title="As praias que você favoritar aparecem aqui."
+      description="Abre uma praia e toca em ♥ Favoritar."
+    />
+  ) : (
+    <Banner
+      title="As praias que você favoritar aparecem aqui."
+      description="Pra favoritar, entra ou cria sua conta. É grátis."
+      ctaLabel="Entrar ou cadastrar"
+      onAction={loginFromFavoritesEmpty}
+    />
   );
 
   const renderCard = (b) => {
