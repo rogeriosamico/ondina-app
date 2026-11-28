@@ -22,7 +22,7 @@ export default function ProfilePage() {
 
   return (
     <div style={{ width: "100%", maxWidth: 680, margin: "0 auto", padding: "0 0 80px" }}>
-      <Header variant="beach" title="Perfil" onBack={() => navigate(-1)} />
+      <Header variant="beach" title="Perfil" onBack={() => navigate("/")} />
       {status === "ready" ? <ProfileSummary />
         : status === "error" ? <ErrorState onRetry={() => window.location.reload()} />
         : null}

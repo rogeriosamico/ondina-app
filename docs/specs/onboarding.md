@@ -158,6 +158,12 @@ Depois de "Concluir" no último passo (quem pula o onboarding inteiro vai direto
 
 - O onboarding é só para quem tem conta. O convite ao login fica no Google One Tap, na galeria Favoritas vazia e no botão "Favoritar praia" (todos já em produção).
 
+## Navegação (nunca prender a pessoa)
+
+- **Perfil, Favoritas e Alertas:** a seta de voltar leva sempre à home, como a página da praia (não depende do histórico do navegador, que pode estar vazio ou repetido).
+- **Onboarding:** a seta aparece em todos os passos. No 1º passo, volta para a tela inicial (onde tem "Agora não"). Vindo do Perfil ("Completar perfil" ou editar um item), a seta no primeiro passo aberto volta para o Perfil.
+- **Editar um item:** "Salvar" e a seta voltam para o Perfil desempilhando o histórico, sem criar uma segunda cópia do Perfil.
+
 ## Regras visuais
 
 - **Listas de opções (cards selecionáveis):** quando há uma escolha feita, as opções não escolhidas ficam com 50% de opacidade (voltam ao passar o mouse). O nome da opção usa o mesmo tamanho do nome da praia no card (`text-headline`, bold).

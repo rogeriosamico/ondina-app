@@ -96,7 +96,7 @@ export default function AlertsPage() {
 
   return (
     <div style={{ width: "100%", maxWidth: 680, margin: "0 auto", padding: "0 0 80px" }}>
-      <Header variant="beach" title="Alertas" onBack={() => navigate(-1)} />
+      <Header variant="beach" title="Alertas" onBack={() => navigate("/")} />
 
       <div style={{ padding: "16px 16px 0" }}>
         <p className="text-token-body" style={{ color: "var(--text-secondary)", margin: "0 0 var(--spacing-md)" }}>

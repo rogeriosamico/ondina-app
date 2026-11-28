@@ -64,7 +64,8 @@ function OnboardingFlow() {
 
   // Quem já liberou a localização não vê o passo dela.
   const [steps] = useState(() => (getCachedCoords() ? STEPS.filter((s) => s.key !== "location") : STEPS));
-  const [step, setStep] = useState(() => Math.max(0, steps.findIndex((s) => s.key === startAt)));
+  const [startIndex] = useState(() => Math.max(0, steps.findIndex((s) => s.key === startAt)));
+  const [step, setStep] = useState(startIndex);
   // idle | asking | blocked | unavailable | timeout
   const [geoState, setGeoState] = useState("idle");
   const [skipped, setSkipped] = useState([]);
@@ -180,12 +181,27 @@ function OnboardingFlow() {
       setFinishing(false);
       return;
     }
-    navigate(dest, { replace: true });
+    leaveToPrevious();
+  }
+
+  // Volta para a tela de onde a pessoa veio (o Perfil), sem empilhar outra cópia dela.
+  // Se não houver histórico (link direto), vai para o destino.
+  function leaveToPrevious() {
+    if (window.history.state?.idx > 0) navigate(-1);
+    else navigate(dest, { replace: true });
+  }
+
+  // Seta de voltar: edição e "Completar perfil" voltam ao Perfil no primeiro passo;
+  // no onboarding normal, o primeiro passo volta para a tela inicial.
+  function goBack() {
+    if (editOnly || (startAt && step === startIndex)) leaveToPrevious();
+    else if (step === 0) setIntro(true);
+    else setStep(step - 1);
   }
 
   function advance(wasSkipped) {
     if (editOnly) {
-      if (wasSkipped) navigate(dest, { replace: true });
+      if (wasSkipped) leaveToPrevious();
       else saveAndReturn();
       return;
     }
@@ -243,19 +259,15 @@ function OnboardingFlow() {
   return (
     <div style={{ width: "100%", maxWidth: 680, margin: "0 auto", padding: "16px 16px 120px" }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "var(--spacing-md)" }}>
-        {step > 0 || editOnly ? (
           <Button
             variant="ghost"
             size="icon"
             className="rounded-full h-[var(--touch-target)] w-[var(--touch-target)] [&_svg]:!size-[22px]"
-            onClick={() => (editOnly ? navigate(dest, { replace: true }) : setStep(step - 1))}
+            onClick={goBack}
             aria-label="Voltar"
           >
             <ChevronLeft size={22} />
           </Button>
-        ) : (
-          <span style={{ width: "var(--touch-target)" }} />
-        )}
         {!editOnly && (
           <Button
             variant="ghost"

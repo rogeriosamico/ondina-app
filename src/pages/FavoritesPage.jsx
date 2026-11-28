@@ -65,7 +65,7 @@ export default function FavoritesPage() {
       <Header
         variant="beach"
         title="Favoritas"
-        onBack={() => navigate(-1)}
+        onBack={() => navigate("/")}
       />
 
       <div style={{ padding: "16px 16px 0" }}>
