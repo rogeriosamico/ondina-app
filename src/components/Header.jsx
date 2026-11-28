@@ -33,7 +33,7 @@ const Header = ({
 
   const menuItems = [
     ...(!user ? [{ label: 'Entrar', icon: <LogIn size={16} />, onClick: () => openAuthModal('login') }] : []),
-    ...(onFavorites ? [{ label: 'Ver favoritos', icon: <Heart size={16} />, onClick: onFavorites }] : []),
+    ...(onFavorites ? [{ label: 'Ver favoritas', icon: <Heart size={16} />, onClick: onFavorites }] : []),
     ...(onShare ? [{ label: 'Compartilhar', icon: <Share size={16} />, onClick: onShare }] : []),
     ...(user ? [{ label: 'Sair', icon: <LogOut size={16} />, onClick: handleLogout }] : []),
   ];

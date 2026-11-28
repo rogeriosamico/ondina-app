@@ -5,6 +5,8 @@ import { useFavorites } from "@/hooks/useFavorites";
 import { useAuth } from "@/context/AuthContext";
 import Header from "@/components/Header";
 import AuthGateModal from "@/components/AuthGateModal";
+import { usePostHog } from "@posthog/react";
+import { recordBeachView, addPendingFavorites, FAVORITE_INVITE_MIN_VIEWS } from "@/lib/visitorMemory";
 import AlertToggle from "@/components/AlertToggle";
 import { BeachDetailSkeleton, DayCardSkeleton } from "@/components/Skeleton";
 import TideChart from "@/components/TideChart";
@@ -78,11 +80,23 @@ export default function BeachPage() {
   // recuando o suficiente para caber os 7 dias quando pageDay está perto do fim do range.
   const weekStart = pageDay < maxWeekStart ? pageDay : maxWeekStart;
   const [scrubHour, setScrubHour] = useState(currentHour);
-  const { user, openAuthModal } = useAuth();
+  const { user, loading: authLoading, openAuthModal } = useAuth();
+  const posthog = usePostHog();
+  // 2ª abertura da mesma praia: mostra um texto de apoio embaixo de "Favoritar praia".
+  // Favoritar continua só nesse botão. Conta a visita uma vez por praia aberta.
+  const [repeatVisit, setRepeatVisit] = useState(false);
+  const viewedRef = useRef(null);
+  useEffect(() => {
+    if (!beach || viewedRef.current === beach) return;
+    viewedRef.current = beach;
+    const views = recordBeachView(beach) + 1; // contando esta abertura
+    setRepeatVisit(views >= FAVORITE_INVITE_MIN_VIEWS);
+  }, [beach]);
   const [authGateOpen, setAuthGateOpen] = useState(false);
   const [authGateIntent, setAuthGateIntent] = useState(null);
   const { favorites, loading: favLoading, toggle } = useFavorites({
     onUnauthenticated: () => {
+      posthog?.capture("login_intent_shown", { trigger: "heart", beach });
       setAuthGateIntent('favorite');
       setAuthGateOpen(true);
     }
@@ -167,21 +181,6 @@ export default function BeachPage() {
     return () => controller.abort();
   }, [beach, view, weekStart, nextDaysRetry]);
 
-  useEffect(() => {
-    if (!user || favLoading) return;
-    const stored = localStorage.getItem('authIntent');
-    if (!stored) return;
-    try {
-      const intent = JSON.parse(stored);
-      if (intent.action === 'favorite' && intent.beachName === beach) {
-        localStorage.removeItem('authIntent');
-        toggle(intent.beachName);
-      }
-    } catch {
-      localStorage.removeItem('authIntent');
-    }
-  }, [user, favLoading])
-
   const handleFavoritesAccess = () => {
     if (user) {
       navigate("/favoritos");
@@ -197,7 +196,9 @@ export default function BeachPage() {
       localStorage.setItem('authFrom', '/favoritos');
     } else {
       localStorage.setItem('authFrom', location.pathname + (location.search || ''));
-      localStorage.setItem('authIntent', JSON.stringify({ action: 'favorite', beachName: beach }));
+      // A praia entra nas favoritas logo depois do login (AuthRedirectHandler).
+      addPendingFavorites([beach]);
+      posthog?.capture("login_intent_clicked", { trigger: "heart", beach });
     }
     setAuthGateIntent(null);
     openAuthModal('login');
@@ -207,6 +208,11 @@ export default function BeachPage() {
     setAuthGateOpen(false);
     setAuthGateIntent(null);
   }
+
+  const showRepeatHint = !authLoading && repeatVisit && !favLoading && !favorites.has(beach);
+  useEffect(() => {
+    if (showRepeatHint) posthog?.capture("login_intent_shown", { trigger: "repeat_visit", beach, logged_in: Boolean(user) });
+  }, [showRepeatHint]);
 
   const tidePts = useMemo(() => parseTidePts(tideData?.tides), [tideData]);
   const bestRanges = useMemo(() => getBestHourRanges(beachData?.hours), [beachData]);
@@ -468,7 +474,7 @@ export default function BeachPage() {
         <Button
           className="w-full h-12 rounded-[var(--radius-minimal)] gap-2"
           onClick={() => toggle(beach)}
-          aria-label={favorites.has(beach) ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}
+          aria-label={favorites.has(beach) ? 'Remover das favoritas' : 'Adicionar às favoritas'}
         >
           <Heart
             size={18}
@@ -476,6 +482,11 @@ export default function BeachPage() {
           />
           {favorites.has(beach) ? 'Praia favoritada' : 'Favoritar praia'}
         </Button>
+        {showRepeatHint && (
+          <p className="text-token-body" style={{ color: "var(--text-secondary)", textAlign: "center", margin: "var(--spacing-sm) 0 0" }}>
+            Abriu {beach} de novo? Favorita pra ela aparecer em Favoritas, na home.
+          </p>
+        )}
         <div style={{ marginTop: "var(--spacing-sm)" }}>
           <AlertToggle beach={beach} />
         </div>
@@ -486,7 +497,9 @@ export default function BeachPage() {
         onClose={handleAuthGateClose}
         onConfirm={handleAuthGateConfirm}
         title="Entre ou crie sua conta"
-        description="É grátis. Guarde suas praias favoritas e acesse de qualquer lugar, quando quiser."
+        description={authGateIntent === 'favoritos'
+          ? "Pra ver suas favoritas, entra ou cria sua conta. É grátis."
+          : "Pra favoritar, entra ou cria sua conta. É grátis."}
         ctaLabel="Entrar ou cadastrar"
       />
 

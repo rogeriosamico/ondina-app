@@ -1,9 +1,11 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { usePostHog } from "@posthog/react";
 import { Search, Calendar } from "lucide-react";
 import Header from "@/components/Header";
 import AuthGateModal from "@/components/AuthGateModal";
 import { useAuth } from "@/context/AuthContext";
+import { useFavorites } from "@/hooks/useFavorites";
 import { HomeCardSkeleton } from "@/components/Skeleton";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -16,10 +18,28 @@ import { getToday, parseDateLabel } from "@/lib/dates";
 import { getCachedList, saveCachedList } from "@/lib/listCache";
 import { useGeolocation } from "@/hooks/useGeolocation";
 import { haversineKm } from "@/lib/geo";
+import { normalize, matchesBeach } from "@/lib/search";
+import { getRecentBeaches } from "@/lib/visitorMemory";
+
+// Galeria da home: título + lista vertical de cards, igual para Favoritas,
+// Vistas recentemente e Todas as praias.
+function Gallery({ title, children }) {
+  return (
+    <section style={{ display: "flex", flexDirection: "column", gap: "var(--spacing-sm)" }}>
+      <h2 className="text-token-body-bold" style={{ color: "var(--text-secondary)", margin: 0 }}>
+        {title}
+      </h2>
+      {children}
+    </section>
+  );
+}
 
 export default function HomeScreen() {
   const navigate = useNavigate();
   const { user, openAuthModal } = useAuth();
+  const { favorites, loading: favLoading } = useFavorites();
+  const posthog = usePostHog();
+  const [recentNames] = useState(getRecentBeaches);
   const [authGateOpen, setAuthGateOpen] = useState(false);
   const currentHour = new Date().getHours();
   const todayIso = getToday();
@@ -78,19 +98,111 @@ export default function HomeScreen() {
     return (COND_ORDER[a.cond] ?? 99) - (COND_ORDER[b.cond] ?? 99);
   });
 
-  // Busca ignora acentos ("maracaipe" acha "Maracaípe") e também aceita a sigla do estado ("sc").
-  const normalize = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
   const q = normalize(query.trim());
-  const filtered = q
-    ? sortedBeaches.filter(b =>
-        normalize(b.beach).includes(q) || normalize(BEACHES_META[b.beach]?.state ?? "") === q)
-    : sortedBeaches;
+  const filtered = q ? sortedBeaches.filter(b => matchesBeach(b.beach, q)) : sortedBeaches;
+
+  // Galerias da home (sem busca): Favoritas e Vistas recentemente em carrossel,
+  // Todas as praias como lista. Recentes não repete as favoritas; Todas as praias é o catálogo completo.
+  const showGalleries = !q;
+  const favBeaches = filtered.filter(b => favorites.has(b.beach));
+  const byName = Object.fromEntries(filtered.map(b => [b.beach, b]));
+  const recentBeaches = recentNames
+    .filter(n => !favorites.has(n))
+    .map(n => byName[n])
+    .filter(Boolean);
+  // Favoritas vazia vira convite; espera as favoritas carregarem para não piscar.
+  const showFavoritesEmpty = !favLoading && favBeaches.length === 0;
+
+  const listReady = rawBeaches.length > 0;
+  useEffect(() => {
+    if (showGalleries && showFavoritesEmpty && !user && listReady) {
+      posthog?.capture("login_intent_shown", { trigger: "favorites_empty" });
+    }
+  }, [showGalleries, showFavoritesEmpty, user, listReady]);
+
+  const loginFromFavoritesEmpty = () => {
+    posthog?.capture("login_intent_clicked", { trigger: "favorites_empty" });
+    localStorage.setItem("authFrom", "/");
+    openAuthModal("login");
+  };
 
   const goToBeach = (beachName) => {
     const slug = BEACHES_META[beachName]?.slug;
     if (!slug) return;
     const params = selectedDay !== todayIso ? `?data=${selectedDay}` : "";
     navigate(`/praia/${slug}${params}`);
+  };
+
+  // Abre a praia a partir de uma galeria (mede qual galeria leva às praias).
+  const renderGalleryCard = (gallery) => (b) => {
+    const meta = BEACHES_META[b.beach];
+    return (
+      <BeachCard
+        key={b.beach}
+        name={b.beach}
+        state={meta?.state}
+        country={meta?.country}
+        condition={b.cond}
+        label={CONDITIONS[b.cond]?.label}
+        onClick={() => {
+          posthog?.capture("gallery_beach_opened", { gallery, beach: b.beach });
+          goToBeach(b.beach);
+        }}
+      />
+    );
+  };
+
+  const favoritesEmpty = (
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "flex-start",
+        gap: "var(--spacing-xs)",
+        padding: "var(--spacing-md)",
+        border: "1.5px dashed var(--border-primary)",
+        borderRadius: "var(--radius-minimal)",
+      }}
+    >
+      {user ? (
+        <span className="text-token-body" style={{ color: "var(--text-secondary)" }}>
+          Abre uma praia e toca em ♥ Favoritar pra ela aparecer aqui.
+        </span>
+      ) : (
+        <>
+          <span className="text-token-body-bold" style={{ color: "var(--text-primary)" }}>
+            As praias que você favoritar aparecem aqui.
+          </span>
+          <span className="text-token-body" style={{ color: "var(--text-secondary)" }}>
+            Pra favoritar, entra ou cria sua conta. É grátis.
+          </span>
+          <Button
+            variant="outline"
+            className="mt-[var(--spacing-sm)] text-[var(--text-primary)]"
+            onClick={loginFromFavoritesEmpty}
+          >
+            Entrar ou cadastrar
+          </Button>
+        </>
+      )}
+    </div>
+  );
+
+  const renderCard = (b) => {
+    const meta = BEACHES_META[b.beach];
+    const h = b.hours?.[currentHour];
+    return (
+      <BeachCard
+        key={b.beach}
+        name={b.beach}
+        state={meta?.state}
+        country={meta?.country}
+        height={h?.height}
+        condition={b.cond}
+        label={CONDITIONS[b.cond]?.label}
+        onClick={() => goToBeach(b.beach)}
+      />
+    );
   };
 
   return (
@@ -161,23 +273,23 @@ export default function HomeScreen() {
             )
             : filtered.length === 0
               ? <StateMessage icon={Search} description="Nenhuma praia encontrada." compact />
-              : filtered.map(b => {
-                const c = CONDITIONS[b.cond];
-                const meta = BEACHES_META[b.beach];
-                const h = b.hours?.[currentHour];
-                return (
-                  <BeachCard
-                    key={b.beach}
-                    name={b.beach}
-                    state={meta?.state}
-                    country={meta?.country}
-                    height={h?.height}
-                    condition={b.cond}
-                    label={c?.label}
-                    onClick={() => goToBeach(b.beach)}
-                  />
-                );
-              })
+              : showGalleries
+                ? (
+                  <div style={{ display: "flex", flexDirection: "column", gap: "var(--spacing-lg)" }}>
+                    <Gallery title="Favoritas">
+                      {favBeaches.length ? favBeaches.map(renderGalleryCard("favoritas")) : showFavoritesEmpty && favoritesEmpty}
+                    </Gallery>
+                    {recentBeaches.length > 0 && (
+                      <Gallery title="Vistas recentemente">
+                        {recentBeaches.map(renderGalleryCard("recentes"))}
+                      </Gallery>
+                    )}
+                    <Gallery title="Todas as praias">
+                      {filtered.map(renderCard)}
+                    </Gallery>
+                  </div>
+                )
+                : filtered.map(renderCard)
         }
       </div>
 
@@ -204,7 +316,7 @@ export default function HomeScreen() {
           openAuthModal('login');
         }}
         title="Entre ou crie sua conta"
-        description="É grátis. Guarde suas praias favoritas e acesse de qualquer lugar, quando quiser."
+        description="Pra ver suas favoritas, entra ou cria sua conta. É grátis."
         ctaLabel="Entrar ou cadastrar"
       />
     </div>

@@ -45,7 +45,7 @@ export default function FavoritesPage() {
 
   const loading = favLoading || beachLoading;
   const favBeaches = allBeaches.filter((b) => favorites.has(b.beach));
-  // Favoritos existem mas nenhum veio na resposta da API: trata como falha, não como lista vazia.
+  // Favoritas existem mas nenhuma veio na resposta da API: trata como falha, não como lista vazia.
   const missingAll = !loading && !beachError && favorites.size > 0 && favBeaches.length === 0;
   const hasError = favError || beachError || missingAll;
 
@@ -64,7 +64,7 @@ export default function FavoritesPage() {
     <div style={{ width: "100%", maxWidth: 680, margin: "0 auto", padding: "0 0 80px" }}>
       <Header
         variant="beach"
-        title="Favoritos"
+        title="Favoritas"
         onBack={() => navigate(-1)}
       />
 

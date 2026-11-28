@@ -17,6 +17,9 @@ import ResetPasswordPage from "@/pages/ResetPasswordPage";
 import FavoritesPage from "@/pages/FavoritesPage";
 import HowItWorksPage from "@/pages/HowItWorksPage";
 import { consumeAuthPending } from "@/lib/auth";
+import { applyPendingFavorites } from "@/lib/visitorMemory";
+import { FAVORITES_CHANGED } from "@/hooks/useFavorites";
+import GoogleOneTap from "@/components/GoogleOneTap";
 import { applyPendingAlerts, ALERTS_CHANGED } from "@/lib/alerts";
 
 function AuthRedirectHandler() {
@@ -29,6 +32,14 @@ function AuthRedirectHandler() {
     if (loading) return;
     if (user && !prevUserRef.current) {
       posthog?.identify(user.id);
+      // Praias que o visitante pediu para favoritar entram nas favoritas logo depois do login.
+      applyPendingFavorites(user.id)
+        .then((added) => {
+          if (!added) return;
+          window.dispatchEvent(new Event(FAVORITES_CHANGED));
+          posthog?.capture("pending_favorites_saved", { count: added });
+        })
+        .catch(() => {});
       // Alerta pedido antes do login ("Me avisa quando der Bom"): liga agora.
       applyPendingAlerts(user)
         .then((beaches) => {
@@ -65,6 +76,7 @@ export default function App() {
           <Toaster />
           <AuthModal />
           <AuthRedirectHandler />
+          <GoogleOneTap />
           <Routes>
             {/* Rotas públicas */}
             <Route path="/login" element={<LoginPage />} />

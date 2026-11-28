@@ -41,10 +41,13 @@ export function shortDateLabel(iso) {
   return `${PT_DAYS_SHORT[d.getDay()]}, ${d.getDate()}/${PT_MONTHS_SHORT[d.getMonth()]}`;
 }
 
+// Aceita hora decimal (ex.: 14.5 → "2:30pm"); horas cheias seguem sem minutos ("2pm").
 export function fmtHr(hr) {
-  if (hr === 0 || hr === 24) return "12am";
-  if (hr === 12) return "12pm";
-  return hr < 12 ? `${hr}am` : `${hr - 12}pm`;
+  const h = Math.floor(hr);
+  const m = Math.round((hr - h) * 60);
+  const suffix = h % 24 < 12 ? "am" : "pm";
+  const h12 = h % 12 === 0 ? 12 : h % 12;
+  return m ? `${h12}:${String(m).padStart(2, "0")}${suffix}` : `${h12}${suffix}`;
 }
 
 export function weekdayAndDateLabel(iso) {

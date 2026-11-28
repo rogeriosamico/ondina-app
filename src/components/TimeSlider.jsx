@@ -13,7 +13,7 @@ const TimeSlider = ({ value, onChange, className }) => {
       <Slider
         value={[value]}
         max={24}
-        step={1}
+        step={0.5}
         onValueChange={(vals) => onChange?.(vals[0])}
       />
       <div 
