@@ -1,15 +1,7 @@
 import { supabase } from "./supabase";
 
-// Alerta "me avisa quando der Bom" (beta): só os e-mails em VITE_ALERTS_BETA_EMAILS veem o botão.
+// Alerta "me avisa quando der Bom": aberto para todo mundo com conta.
 // O envio acontece no ondina-api (GET /alerts/run, Vercel Cron às 19h de Brasília).
-const BETA_EMAILS = (import.meta.env.VITE_ALERTS_BETA_EMAILS || "")
-  .split(",")
-  .map((e) => e.trim().toLowerCase())
-  .filter(Boolean);
-
-// Convite do alerta para visitante (leva ao login e liga o alerta depois). Desligado por
-// padrão: enquanto o envio for só do beta, ligar em produção prometeria algo que não chega.
-export const ALERTS_VISITOR_CTA = import.meta.env.VITE_ALERTS_VISITOR_CTA === "true";
 
 // Disparado quando alertas mudam fora do botão (ex.: alerta ligado logo depois do login).
 export const ALERTS_CHANGED = "ondina:alerts-changed";
@@ -22,13 +14,12 @@ export function addPendingAlert(beachName) {
   localStorage.setItem(PENDING_KEY, JSON.stringify([...new Set([...list, beachName])]));
 }
 
-// Liga os alertas pedidos antes do login. Só para o beta; os outros pedidos são descartados.
+// Liga os alertas pedidos antes do login.
 export async function applyPendingAlerts(user) {
   let list = [];
   try { list = JSON.parse(localStorage.getItem(PENDING_KEY)) || []; } catch { list = []; }
   if (!list.length) return [];
   localStorage.removeItem(PENDING_KEY);
-  if (!isAlertsBeta(user)) return [];
   const { error } = await supabase
     .from("alerts")
     .upsert(list.map((beach_name) => ({ user_id: user.id, beach_name })), {
@@ -37,10 +28,6 @@ export async function applyPendingAlerts(user) {
     });
   if (error) throw error;
   return list;
-}
-
-export function isAlertsBeta(user) {
-  return Boolean(user?.email) && BETA_EMAILS.includes(user.email.toLowerCase());
 }
 
 export async function hasAlert(userId, beachName) {

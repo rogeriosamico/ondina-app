@@ -7,34 +7,34 @@ import { Button } from "@/components/ui/button";
 import AuthGateModal from "@/components/AuthGateModal";
 import { useAuth } from "@/context/AuthContext";
 import {
-  isAlertsBeta, hasAlert, addAlert, removeAlert,
-  ALERTS_VISITOR_CTA, ALERTS_CHANGED, addPendingAlert,
+  hasAlert, addAlert, removeAlert,
+  ALERTS_CHANGED, addPendingAlert,
 } from "@/lib/alerts";
 
 const CAPTION = "E-mail às 7pm quando o dia seguinte estiver Bom.";
 
 // "Me avisa quando der Bom" na página da praia.
-// - Beta logado: liga/desliga o alerta.
-// - Visitante (com VITE_ALERTS_VISITOR_CTA): convida a entrar; o alerta liga sozinho depois do login.
+// - Logado: liga/desliga o alerta.
+// - Visitante: convida a entrar; o alerta liga sozinho depois do login.
 export default function AlertToggle({ beach }) {
   const { user, loading: authLoading, openAuthModal } = useAuth();
   const posthog = usePostHog();
   const location = useLocation();
-  const beta = isAlertsBeta(user);
-  const showVisitorCta = !authLoading && !user && ALERTS_VISITOR_CTA;
+  const loggedIn = Boolean(user);
+  const showVisitorCta = !authLoading && !user;
   const [on, setOn] = useState(null); // null = carregando
   const [busy, setBusy] = useState(false);
   const [gateOpen, setGateOpen] = useState(false);
   const [reload, setReload] = useState(0);
 
   useEffect(() => {
-    if (!beta) return;
+    if (!loggedIn) return;
     let cancelled = false;
     hasAlert(user.id, beach)
       .then((v) => { if (!cancelled) setOn(v); })
       .catch(() => { if (!cancelled) setOn(false); });
     return () => { cancelled = true; };
-  }, [beta, user?.id, beach, reload]);
+  }, [loggedIn, user?.id, beach, reload]);
 
   useEffect(() => {
     const onChange = () => setReload((r) => r + 1);
@@ -80,7 +80,7 @@ export default function AlertToggle({ beach }) {
     );
   }
 
-  if (!beta) return null;
+  if (!loggedIn) return null;
 
   async function handleClick() {
     const next = !on;
@@ -112,7 +112,7 @@ export default function AlertToggle({ beach }) {
         {on ? "Alerta ligado" : "Me avisa quando der Bom"}
       </Button>
       <span className="text-token-subtitle" style={{ color: "var(--text-secondary)", textAlign: "center" }}>
-        {on ? "Toca de novo pra desligar. " : ""}{CAPTION} Beta.
+        {on ? "Toca de novo pra desligar. " : ""}{CAPTION}
       </span>
     </div>
   );
