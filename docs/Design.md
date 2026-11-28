@@ -100,7 +100,7 @@ Convite para uma ação da conta (ex.: "Complete seu perfil"). Componente `src/c
 - **Sempre com fundo preto** (`--surface-secondary`) e texto claro (`--text-invert`; apoio com 80% de opacidade). Precisa chamar atenção sem usar cor de condição, que é só do veredito.
 - Título curto em bold, uma linha de apoio, **um** CTA (botão claro, `variant="secondary"`) e, quando faz sentido, um × para dispensar (volta depois de um tempo, guardado no navegador).
 - Fica no topo da tela, acima do conteúdo. No máximo um banner por tela.
-- Estado vazio **com convite** também é banner (ex.: galeria Favoritas vazia: "As praias que você favoritar aparecem aqui."). Estado vazio sem convite, como lista sem resultado, segue o `StateMessage`.
+- Estado vazio **com convite e CTA** também é banner (ex.: galeria Favoritas vazia para visitante, com "Entrar ou cadastrar"). Dica sem CTA (ex.: Favoritas vazia para quem já tem conta) fica num bloco tracejado discreto; lista sem resultado segue o `StateMessage`.
 
 ### DayCard
 

@@ -52,7 +52,7 @@ Na home, cada conceito é uma **galeria** com nome fixo, nesta ordem: `"Favorita
 | Lista | `"Favoritas"` | As praias favoritadas (galeria da home e item "Favoritas" do menu). |
 | Lembrança automática | `"Vistas recentemente"` | Últimas praias abertas, guardadas no navegador. A pessoa não faz nada. Não repete as favoritas. |
 | Galeria vazia (visitante) | `"As praias que você favoritar aparecem aqui."` + `"Entrar ou cadastrar"` | Favoritas sem nenhuma praia. |
-| Galeria vazia (logado) | `"As praias que você favoritar aparecem aqui."` + `"Abre uma praia e toca em ♥ Favoritar."` | Favoritas sem nenhuma praia. |
+| Galeria vazia (logado) | `"Abre uma praia e toca em ♥ Favoritar pra ela aparecer aqui."` | Favoritas sem nenhuma praia. |
 | Apoio na 2ª abertura | `"Abriu {Praia} de novo? Favorita pra ela aparecer em Favoritas, na home."` | Texto embaixo do botão, sem CTA próprio. |
 | Convite ao login | `"Pra favoritar, entra ou cria sua conta. É grátis."` | Mesmo texto em todos os convites de favoritar. |
 

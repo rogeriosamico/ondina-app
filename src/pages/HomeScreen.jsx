@@ -170,12 +170,20 @@ export default function HomeScreen() {
     );
   };
 
-  // Favoritas vazia é um convite: usa o Banner (fundo preto), como todo banner do app.
+  // Favoritas vazia: para visitante é convite ao login, então usa o Banner (fundo preto).
+  // Para quem já tem conta é só uma dica, num bloco tracejado discreto.
   const favoritesEmpty = user ? (
-    <Banner
-      title="As praias que você favoritar aparecem aqui."
-      description="Abre uma praia e toca em ♥ Favoritar."
-    />
+    <div
+      style={{
+        padding: "var(--spacing-md)",
+        border: "1.5px dashed var(--border-primary)",
+        borderRadius: "var(--radius-minimal)",
+      }}
+    >
+      <span className="text-token-body" style={{ color: "var(--text-secondary)" }}>
+        Abre uma praia e toca em ♥ Favoritar pra ela aparecer aqui.
+      </span>
+    </div>
   ) : (
     <Banner
       title="As praias que você favoritar aparecem aqui."
