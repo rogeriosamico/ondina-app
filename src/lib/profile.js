@@ -11,6 +11,18 @@ export const BOARD_OPTIONS = [
   { value: "unknown", label: "Ainda não sei" },
 ];
 
+// Nível no surf: 7 categorias, cada uma com um marco da evolução (pesquisa em escolas de surf:
+// Surf Maroc, Surf Simply, Lapoint). O tempo de surf é outra pergunta (EXPERIENCE_OPTIONS).
+export const LEVEL_OPTIONS = [
+  { value: "first_timer", label: "Estreante", description: "Nunca surfei ou tô nas primeiras aulas." },
+  { value: "beginner", label: "Iniciante", description: "Pego onda na espuma." },
+  { value: "progressing", label: "Em evolução", description: "Tô começando a pegar onda verde." },
+  { value: "intermediate", label: "Intermediário", description: "Passo a arrebentação e faço curvas." },
+  { value: "consistent", label: "Consistente", description: "Ligo as curvas e gero velocidade." },
+  { value: "advanced", label: "Avançado", description: "Faço manobras e encaro mar grande." },
+  { value: "expert", label: "Expert", description: "Surfo qualquer mar." },
+];
+
 export const EXPERIENCE_OPTIONS = [
   { value: "lt1", label: "Tô começando" },
   { value: "1to3", label: "1 a 3 anos" },

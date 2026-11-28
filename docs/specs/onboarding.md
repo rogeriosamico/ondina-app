@@ -98,7 +98,25 @@ Escolha **múltipla**, com um card por opção (linha inteira, altura de 56px, c
 
 **[validar]** as opções. Ficaram de fora SUP, bodysurf e foil.
 
-### 5. Tempo de surf
+### 5. Nível no surf
+
+**"Qual é o seu nível no surf?"**
+
+Escolha única. Cada card tem o nome em negrito e uma linha de apoio com o marco daquele nível (escala baseada em Surf Maroc, Surf Simply e Lapoint). Grava em `profiles.level` (`005_profiles_level.sql`).
+
+| Valor | Nome | Apoio |
+|---|---|---|
+| `first_timer` | Estreante | Nunca surfei ou tô nas primeiras aulas. |
+| `beginner` | Iniciante | Pego onda na espuma. |
+| `progressing` | Em evolução | Tô começando a pegar onda verde. |
+| `intermediate` | Intermediário | Passo a arrebentação e faço curvas. |
+| `consistent` | Consistente | Ligo as curvas e gero velocidade. |
+| `advanced` | Avançado | Faço manobras e encaro mar grande. |
+| `expert` | Expert | Surfo qualquer mar. |
+
+Nível e tempo são perguntas separadas de propósito: tempo de surf não diz o nível (quem surfa há 4 anos pode ser intermediário).
+
+### 6. Tempo de surf
 
 **"Há quanto tempo você surfa?"**
 
@@ -139,7 +157,7 @@ Escolha única, no mesmo componente de card do passo de prancha:
   - Foto no topo, fora das abas.
   - Abas no mesmo estilo de Dia/Semana, com a aba ativa na URL (`?aba=surf`):
     - **Perfil:** nome e e-mail (só leitura);
-    - **Surf:** "Prancha que você usa" (várias, mesma regra do onboarding) e tempo de surf.
+    - **Surf:** "Prancha que você usa" (várias), "Seu nível no surf" e "Há quanto tempo você surfa".
   - Um botão "Salvar" fixo no rodapé, que só aparece quando algo mudou. Salvar aqui também conta como onboarding concluído.
 
 ## Estados
@@ -161,7 +179,7 @@ Eventos novos no PostHog. Hoje o app não tem nenhum evento próprio, só autoca
 |---|---|
 | `onboarding_started` | `method` (google / email) |
 | `onboarding_step_completed` | `step` (1–5, na ordem exibida), `skipped` (bool) |
-| `onboarding_completed` | `favorites_count`, `boards`, `experience`, `has_custom_photo`, `skipped_steps` |
+| `onboarding_completed` | `favorites_count`, `boards`, `level`, `experience`, `has_custom_photo`, `skipped_steps` |
 | `onboarding_location` | `granted` (bool), `reason` (blocked / unavailable / timeout) quando negada |
 | `onboarding_skipped` | — (todos os passos pulados) |
 | `profile_banner_clicked` / `profile_banner_dismissed` | — |
@@ -180,7 +198,7 @@ Resumo para o plano técnico.
 
 - **SQL:** `supabase/migrations/001_profiles.sql` (rodar no SQL Editor do Supabase).
 - **Tabela `profiles`** (Supabase, com RLS em que cada usuário lê e escreve só a própria linha):
-  - `id` (= `auth.users.id`), `name`, `avatar_url`, `boards` (lista; `board` antigo sem uso), `experience`, `onboarded_at`, `skipped_at`, `updated_at`.
+  - `id` (= `auth.users.id`), `name`, `avatar_url`, `boards` (lista; `board` antigo sem uso), `level`, `experience`, `onboarded_at`, `skipped_at`, `updated_at`.
 - **Bucket `avatars`** (Supabase Storage): caminho `avatars/{user_id}.jpg`, leitura pública e escrita só pelo dono.
 - **Favoritas:** continuam em `favorites` (`user_id`, `beach_name`), usando `src/lib/favorites.js` e `src/hooks/useFavorites.js`.
 - **Mudanças só no `ondina-app` e no Supabase.** O `ondina-api` não muda.

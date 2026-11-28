@@ -42,8 +42,13 @@ export default function OptionList({ options, value, values = [], multiple = fal
               cursor: "pointer",
             }}
           >
-            {opt.label}
-            {selected && <Check size={20} aria-hidden="true" />}
+            <span style={{ display: "flex", flexDirection: "column", gap: 2, padding: opt.description ? "var(--spacing-sm) 0" : 0 }}>
+              {opt.label}
+              {opt.description && (
+                <span className="text-token-body" style={{ color: "var(--text-secondary)" }}>{opt.description}</span>
+              )}
+            </span>
+            {selected && <Check size={20} aria-hidden="true" style={{ flexShrink: 0 }} />}
           </button>
         );
       })}
