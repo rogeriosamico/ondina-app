@@ -100,7 +100,7 @@ export default function AlertsPage() {
 
       <div style={{ padding: "16px 16px 0" }}>
         <p className="text-token-body" style={{ color: "var(--text-secondary)", margin: "0 0 var(--spacing-md)" }}>
-          Te mando um e-mail às 7pm quando o dia seguinte estiver Bom nas praias com alerta ligado.
+          Te mando um e-mail às 7pm quando o dia seguinte estiver <strong>Bom</strong> nas praias com alerta ligado.
         </p>
 
         {error ? (

@@ -11,6 +11,8 @@ Labels e descrições imutáveis — não variar por contexto:
 | `marola` | Marola | Vai depender |
 | `flat` | Flat | Não vale a pena |
 
+**No meio de um texto**, o veredito vai em **negrito** (mesma cor do texto ao redor): "…quando o dia seguinte estiver **Bom**." Sem cor e sem badge no meio da frase. Não se aplica a botões, títulos, toasts e assunto de e-mail (já são negrito ou não aceitam formatação).
+
 ## Labels de seção e dados
 
 | Elemento | Label fixo |

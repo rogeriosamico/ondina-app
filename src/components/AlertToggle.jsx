@@ -11,7 +11,8 @@ import {
   ALERTS_CHANGED, addPendingAlert,
 } from "@/lib/alerts";
 
-const CAPTION = "E-mail às 7pm quando o dia seguinte estiver Bom.";
+// Veredito no meio do texto vai em negrito (docs/specs/content/terminology.md).
+const CAPTION = <>E-mail às 7pm quando o dia seguinte estiver <strong>Bom</strong>.</>;
 
 // "Me avisa quando der Bom" na página da praia.
 // - Logado: liga/desliga o alerta.
@@ -73,7 +74,7 @@ export default function AlertToggle({ beach }) {
             openAuthModal("login");
           }}
           title="Te aviso quando der Bom"
-          description={`Entra ou cria sua conta grátis e a gente te manda um e-mail às 7pm sempre que o dia seguinte estiver Bom em ${beach}.`}
+          description={<>Entra ou cria sua conta grátis e a gente te manda um e-mail às 7pm sempre que o dia seguinte estiver <strong>Bom</strong> em {beach}.</>}
           ctaLabel="Entrar e ligar o alerta"
         />
       </div>
