@@ -133,6 +133,17 @@ Escolha única, no mesmo componente de card do passo de prancha:
 
 "Concluir" grava `onboarded_at` e leva para o destino.
 
+## Tela final: "Tudo pronto"
+
+Depois de "Concluir" no último passo (quem pula o onboarding inteiro vai direto ao destino, sem essa tela).
+
+- Foto (72px) e o título **"Tudo pronto, {primeiro nome}!"** (sem nome: "Tudo pronto!"). Sem "Bem-vindo/a" (gênero) e sem "Parabéns".
+- Apoio: "Suas Favoritas já estão no topo da home. Olha como tá o mar hoje:".
+- Até 3 favoritas com o veredito de hoje (mesmo `BeachCard` da home), da melhor para a pior: Bom › Marola › Storm › Flat. Tocar num card abre a praia.
+- Botão fixo: **"Ver {Praia}"**, a favorita que está melhor hoje. Sem favoritas: apoio "Abre uma praia e toca em ♥ Favoritar pra ela aparecer no topo da home." e botão **"Ver as praias"** (home).
+- Sem barra de progresso nem "Pular". Se a previsão falhar, os cards somem e o apoio fica só "Suas Favoritas já estão no topo da home."
+- Evento: `onboarding_welcome_cta` (`target`: beach / home, `beach`, `from`: button / card).
+
 ## Visitante
 
 - O onboarding é só para quem tem conta. O convite ao login fica no Google One Tap, na galeria Favoritas vazia e no botão "Favoritar praia" (todos já em produção).

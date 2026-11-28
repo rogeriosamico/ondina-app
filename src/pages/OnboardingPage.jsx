@@ -10,6 +10,13 @@ import PhotoField from "@/components/profile/PhotoField";
 import BeachPicker from "@/components/profile/BeachPicker";
 import OptionList from "@/components/profile/OptionList";
 import LocationIllustration from "@/components/profile/LocationIllustration";
+import ProfileAvatar from "@/components/profile/ProfileAvatar";
+import BeachCard from "@/components/BeachCard";
+import { HomeCardSkeleton } from "@/components/Skeleton";
+import { BEACHES_META, CONDITIONS } from "@/lib/constants";
+import { fetchForecastAll } from "@/lib/api";
+import { getToday } from "@/lib/dates";
+import { getCachedList, saveCachedList } from "@/lib/listCache";
 import { useAuth } from "@/context/AuthContext";
 import { useProfile } from "@/context/ProfileContext";
 import { useFavorites } from "@/hooks/useFavorites";
@@ -64,6 +71,8 @@ function OnboardingFlow() {
   const [level, setLevel] = useState(() => profile?.level || null);
   const [experience, setExperience] = useState(() => profile?.experience || null);
   const [finishing, setFinishing] = useState(false);
+  // Tela final de boas-vindas (só para quem concluiu; quem pulou tudo vai direto ao destino).
+  const [welcome, setWelcome] = useState(false);
   const started = useRef(false);
 
   useEffect(() => {
@@ -130,6 +139,9 @@ function OnboardingFlow() {
         has_custom_photo: Boolean(avatarUrl),
         skipped_steps: skippedSteps.length,
       });
+      setFinishing(false);
+      setWelcome(true);
+      return;
     }
     navigate(dest, { replace: true });
   }
@@ -165,6 +177,17 @@ function OnboardingFlow() {
     || (current.key === "board" && boards.length === 0)
     || (current.key === "level" && !level)
     || (current.key === "experience" && !experience);
+
+  if (welcome) {
+    return (
+      <WelcomeScreen
+        name={name.trim().split(/\s+/)[0]}
+        avatar={avatarUrl || displayAvatar(null, user)}
+        favorites={favorites}
+        dest={dest}
+      />
+    );
+  }
 
   return (
     <div style={{ width: "100%", maxWidth: 680, margin: "0 auto", padding: "16px 16px 120px" }}>
@@ -280,6 +303,112 @@ function OnboardingFlow() {
               {isLast ? "Concluir" : "Continuar"}
             </Button>
           )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// Ordem de "melhor hoje" para escolher o destino do botão: Bom > Marola > Storm > Flat
+// (a mesma das melhores horas na página da praia: Storm não é "melhor pra surfar").
+const BEST_TODAY = { bom: 0, marola: 1, storm: 2, flat: 3 };
+
+// Tela final: saudação + veredito de hoje das favoritas + botão para a melhor delas.
+function WelcomeScreen({ name, avatar, favorites, dest }) {
+  const navigate = useNavigate();
+  const posthog = usePostHog();
+  const today = getToday();
+  const currentHour = new Date().getHours();
+  const [beaches, setBeaches] = useState(() => getCachedList(today));
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    if (favorites.size === 0) return;
+    const controller = new AbortController();
+    fetchForecastAll(today, controller.signal)
+      .then(({ beaches: list, total, loaded }) => {
+        setBeaches(list);
+        if (loaded === total) saveCachedList(today, list);
+      })
+      .catch((err) => { if (err.name !== "AbortError" && !getCachedList(today)) setFailed(true); });
+    return () => controller.abort();
+  }, [favorites.size, today]);
+
+  const favToday = (beaches ?? [])
+    .filter((b) => favorites.has(b.beach))
+    .sort((a, b) => (BEST_TODAY[a.cond] ?? 9) - (BEST_TODAY[b.cond] ?? 9))
+    .slice(0, 3);
+  const best = favToday[0];
+  const loading = favorites.size > 0 && !beaches && !failed;
+
+  const openBeach = (beach, from) => {
+    const slug = BEACHES_META[beach]?.slug;
+    posthog?.capture("onboarding_welcome_cta", { target: "beach", beach, from });
+    navigate(slug ? `/praia/${slug}` : "/", { replace: true });
+  };
+
+  const goHome = () => {
+    posthog?.capture("onboarding_welcome_cta", { target: "home" });
+    navigate(dest, { replace: true });
+  };
+
+  return (
+    <div style={{ width: "100%", maxWidth: 680, margin: "0 auto", padding: "40px 16px 120px" }}>
+      <ProfileAvatar src={avatar} name={name} size={72} />
+      <h1 className="text-token-title-sm" style={{ color: "var(--text-primary)", margin: "var(--spacing-md) 0 var(--spacing-xs)" }}>
+        {name ? `Tudo pronto, ${name}!` : "Tudo pronto!"}
+      </h1>
+      <p className="text-token-body" style={{ color: "var(--text-secondary)", margin: "0 0 var(--spacing-lg)" }}>
+        {favorites.size === 0
+          ? "Abre uma praia e toca em ♥ Favoritar pra ela aparecer no topo da home."
+          : failed
+            ? "Suas Favoritas já estão no topo da home."
+            : "Suas Favoritas já estão no topo da home. Olha como tá o mar hoje:"}
+      </p>
+
+      {favorites.size > 0 && !failed && (
+        <div style={{ display: "flex", flexDirection: "column", gap: "var(--spacing-sm)" }}>
+          {loading
+            ? [0, 1].map((i) => <HomeCardSkeleton key={i} />)
+            : favToday.map((b) => {
+              const meta = BEACHES_META[b.beach];
+              return (
+                <BeachCard
+                  key={b.beach}
+                  name={b.beach}
+                  state={meta?.state}
+                  country={meta?.country}
+                  height={b.hours?.[currentHour]?.height}
+                  condition={b.cond}
+                  label={CONDITIONS[b.cond]?.label}
+                  onClick={() => openBeach(b.beach, "card")}
+                />
+              );
+            })}
+        </div>
+      )}
+
+      <div
+        style={{
+          position: "fixed",
+          left: 0,
+          right: 0,
+          bottom: 0,
+          background: "var(--surface-primary)",
+          borderTop: "1px solid var(--border-primary)",
+          padding: "var(--spacing-md)",
+          paddingBottom: "max(var(--spacing-md), env(safe-area-inset-bottom))",
+        }}
+      >
+        <div style={{ maxWidth: 648, margin: "0 auto" }}>
+          <Button
+            size="xl"
+            className="w-full"
+            disabled={loading}
+            onClick={() => (best ? openBeach(best.beach, "button") : goHome())}
+          >
+            {best ? `Ver ${best.beach}` : "Ver as praias"}
+          </Button>
         </div>
       </div>
     </div>
