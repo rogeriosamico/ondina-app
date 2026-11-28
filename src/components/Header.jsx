@@ -22,18 +22,22 @@ const Header = ({
   onShare,
   // shared
   onBack,
-  onFavorites,
   className,
 }) => {
   const isBeach = variant === 'beach';
   const { user, openAuthModal } = useAuth();
   const navigate = useNavigate();
-  // "Alertas" sem login: mesmo comportamento de "Ver favoritas" (aviso → login → /alertas).
-  const [alertsGateOpen, setAlertsGateOpen] = useState(false);
+  // Favoritas e Alertas ficam no menu de todas as páginas. Sem login, abrem um aviso
+  // e, depois de entrar, levam à página pedida.
+  const GATED_PAGES = {
+    favoritas: { path: '/favoritos', description: 'Pra ver suas favoritas, entra ou cria sua conta. É grátis.' },
+    alertas: { path: '/alertas', description: 'Pra ver seus alertas, entra ou cria sua conta. É grátis.' },
+  };
+  const [gate, setGate] = useState(null); // 'favoritas' | 'alertas' | null
 
-  const openAlerts = () => {
-    if (user) navigate('/alertas');
-    else setAlertsGateOpen(true);
+  const openPage = (key) => {
+    if (user) navigate(GATED_PAGES[key].path);
+    else setGate(key);
   };
 
   const handleLogout = async () => {
@@ -43,8 +47,8 @@ const Header = ({
 
   const menuItems = [
     ...(!user ? [{ label: 'Entrar', icon: <LogIn size={16} />, onClick: () => openAuthModal('login') }] : []),
-    ...(onFavorites ? [{ label: 'Ver favoritas', icon: <Heart size={16} />, onClick: onFavorites }] : []),
-    { label: 'Alertas', icon: <Bell size={16} />, onClick: openAlerts },
+    { label: 'Favoritas', icon: <Heart size={16} />, onClick: () => openPage('favoritas') },
+    { label: 'Alertas', icon: <Bell size={16} />, onClick: () => openPage('alertas') },
     ...(onShare ? [{ label: 'Compartilhar', icon: <Share size={16} />, onClick: onShare }] : []),
     ...(user ? [{ label: 'Sair', icon: <LogOut size={16} />, onClick: handleLogout }] : []),
   ];
@@ -72,17 +76,17 @@ const Header = ({
     </DropdownMenu>
   );
 
-  const alertsGate = (
+  const pageGate = (
     <AuthGateModal
-      open={alertsGateOpen}
-      onClose={() => setAlertsGateOpen(false)}
+      open={Boolean(gate)}
+      onClose={() => setGate(null)}
       onConfirm={() => {
-        setAlertsGateOpen(false);
-        localStorage.setItem('authFrom', '/alertas');
+        localStorage.setItem('authFrom', GATED_PAGES[gate].path);
+        setGate(null);
         openAuthModal('login');
       }}
       title="Entre ou crie sua conta"
-      description="Pra ver seus alertas, entra ou cria sua conta. É grátis."
+      description={gate ? GATED_PAGES[gate].description : ''}
       ctaLabel="Entrar ou cadastrar"
     />
   );
@@ -111,7 +115,7 @@ const Header = ({
           </div>
 
           <Menu />
-          {alertsGate}
+          {pageGate}
         </div>
       </header>
     );
@@ -143,7 +147,7 @@ const Header = ({
         </div>
       )}
       <Menu />
-          {alertsGate}
+          {pageGate}
     </header>
   );
 };

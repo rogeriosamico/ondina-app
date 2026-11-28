@@ -47,7 +47,7 @@ Na home, cada conceito é uma **galeria** com nome fixo, nesta ordem: `"Favorita
 |---|---|---|
 | Ação | `"Favoritar praia"` (♥) | Único lugar para favoritar: o botão da página da praia. Sem conta, leva ao login. |
 | Estado | `"Praia favoritada"` | O botão depois de favoritar. |
-| Lista | `"Favoritas"` | As praias favoritadas (topo da home, menu "Ver favoritas"). |
+| Lista | `"Favoritas"` | As praias favoritadas (galeria da home e item "Favoritas" do menu). |
 | Lembrança automática | `"Vistas recentemente"` | Últimas praias abertas, guardadas no navegador. A pessoa não faz nada. Não repete as favoritas. |
 | Galeria vazia (visitante) | `"As praias que você favoritar aparecem aqui."` + `"Entrar ou cadastrar"` | Favoritas sem nenhuma praia. |
 | Galeria vazia (logado) | `"Abre uma praia e toca em ♥ Favoritar pra ela aparecer aqui."` | Favoritas sem nenhuma praia. |
@@ -55,4 +55,8 @@ Na home, cada conceito é uma **galeria** com nome fixo, nesta ordem: `"Favorita
 | Convite ao login | `"Pra favoritar, entra ou cria sua conta. É grátis."` | Mesmo texto em todos os convites de favoritar. |
 
 Modelo mental: o app lembra o que você viu (Vistas recentemente) e você escolhe o que fica (Favoritas).
+
+## Itens do menu
+
+Nome da página, sem verbo na frente: `"Favoritas"`, `"Alertas"`, `"Meu perfil"`. Não usar "Ver favoritas", "Meus alertas" etc. Favoritas e Alertas aparecem para todo mundo; sem login, abrem o aviso "Pra ver suas favoritas / seus alertas, entra ou cria sua conta. É grátis." e levam à página depois de entrar.
 

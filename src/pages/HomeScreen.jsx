@@ -3,7 +3,6 @@ import { useNavigate } from "react-router-dom";
 import { usePostHog } from "@posthog/react";
 import { Search, Calendar } from "lucide-react";
 import Header from "@/components/Header";
-import AuthGateModal from "@/components/AuthGateModal";
 import { useAuth } from "@/context/AuthContext";
 import { useFavorites } from "@/hooks/useFavorites";
 import { HomeCardSkeleton } from "@/components/Skeleton";
@@ -40,7 +39,6 @@ export default function HomeScreen() {
   const { favorites, loading: favLoading } = useFavorites();
   const posthog = usePostHog();
   const [recentNames] = useState(getRecentBeaches);
-  const [authGateOpen, setAuthGateOpen] = useState(false);
   const currentHour = new Date().getHours();
   const todayIso = getToday();
   const { status: geoStatus, coords, cityLabel } = useGeolocation();
@@ -210,13 +208,6 @@ export default function HomeScreen() {
       <Header
         variant={geoStatus === "granted" ? "location" : "default"}
         locationLabel={cityLabel}
-        onFavorites={() => {
-          if (user) {
-            navigate("/favoritos");
-          } else {
-            setAuthGateOpen(true);
-          }
-        }}
       />
 
       <div style={{ marginBottom: "var(--spacing-lg)" }}>
@@ -307,18 +298,6 @@ export default function HomeScreen() {
         </div>
       </div>
 
-      <AuthGateModal
-        open={authGateOpen}
-        onClose={() => setAuthGateOpen(false)}
-        onConfirm={() => {
-          setAuthGateOpen(false);
-          localStorage.setItem('authFrom', '/favoritos');
-          openAuthModal('login');
-        }}
-        title="Entre ou crie sua conta"
-        description="Pra ver suas favoritas, entra ou cria sua conta. É grátis."
-        ctaLabel="Entrar ou cadastrar"
-      />
     </div>
   );
 }

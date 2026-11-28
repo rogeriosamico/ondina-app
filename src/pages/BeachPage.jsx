@@ -93,11 +93,9 @@ export default function BeachPage() {
     setRepeatVisit(views >= FAVORITE_INVITE_MIN_VIEWS);
   }, [beach]);
   const [authGateOpen, setAuthGateOpen] = useState(false);
-  const [authGateIntent, setAuthGateIntent] = useState(null);
   const { favorites, loading: favLoading, toggle } = useFavorites({
     onUnauthenticated: () => {
       posthog?.capture("login_intent_shown", { trigger: "heart", beach });
-      setAuthGateIntent('favorite');
       setAuthGateOpen(true);
     }
   });
@@ -181,32 +179,17 @@ export default function BeachPage() {
     return () => controller.abort();
   }, [beach, view, weekStart, nextDaysRetry]);
 
-  const handleFavoritesAccess = () => {
-    if (user) {
-      navigate("/favoritos");
-    } else {
-      setAuthGateIntent('favoritos');
-      setAuthGateOpen(true);
-    }
-  }
-
   const handleAuthGateConfirm = () => {
     setAuthGateOpen(false);
-    if (authGateIntent === 'favoritos') {
-      localStorage.setItem('authFrom', '/favoritos');
-    } else {
-      localStorage.setItem('authFrom', location.pathname + (location.search || ''));
-      // A praia entra nas favoritas logo depois do login (AuthRedirectHandler).
-      addPendingFavorites([beach]);
-      posthog?.capture("login_intent_clicked", { trigger: "heart", beach });
-    }
-    setAuthGateIntent(null);
+    localStorage.setItem('authFrom', location.pathname + (location.search || ''));
+    // A praia entra nas favoritas logo depois do login (AuthRedirectHandler).
+    addPendingFavorites([beach]);
+    posthog?.capture("login_intent_clicked", { trigger: "heart", beach });
     openAuthModal('login');
   }
 
   const handleAuthGateClose = () => {
     setAuthGateOpen(false);
-    setAuthGateIntent(null);
   }
 
   const showRepeatHint = !authLoading && repeatVisit && !favLoading && !favorites.has(beach);
@@ -268,7 +251,6 @@ export default function BeachPage() {
         variant="beach"
         title={beach}
         onBack={() => navigate("/")}
-        onFavorites={handleFavoritesAccess}
         onShare={() => setShareOpen(true)}
       />
 
@@ -497,9 +479,7 @@ export default function BeachPage() {
         onClose={handleAuthGateClose}
         onConfirm={handleAuthGateConfirm}
         title="Entre ou crie sua conta"
-        description={authGateIntent === 'favoritos'
-          ? "Pra ver suas favoritas, entra ou cria sua conta. É grátis."
-          : "Pra favoritar, entra ou cria sua conta. É grátis."}
+        description="Pra favoritar, entra ou cria sua conta. É grátis."
         ctaLabel="Entrar ou cadastrar"
       />
 
