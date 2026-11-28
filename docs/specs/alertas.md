@@ -6,7 +6,7 @@
 
 - **Página da praia**, abaixo de "Favoritar praia": botão **"Me avisa quando der Bom"** (ícone de sino). Ligado, vira **"Alerta ligado"**. Apoio: "E-mail às 7pm quando o dia seguinte estiver Bom."
 - **Visitante:** vê o mesmo botão. O toque abre o convite "Te aviso quando der Bom" / "Entra ou cria sua conta grátis e a gente te manda um e-mail às 7pm sempre que o dia seguinte estiver Bom em {Praia}." / **"Entrar e ligar o alerta"**. Depois do login, o alerta liga sozinho (`pending_alerts` no navegador) com o toast "Alerta ligado em {Praia}. Te aviso quando der Bom."
-- **Página `/alertas`** (menu › "Alertas", só logado), no mesmo esquema da página Favoritas:
+- **Página `/alertas`** (menu › "Alertas"), no mesmo esquema da página Favoritas. Sem login, o item também aparece: abre o aviso "Pra ver seus alertas, entra ou cria sua conta. É grátis." e, depois do login, leva a `/alertas`.
   - lista todos os alertas da pessoa, ligados e desligados, na ordem em que foram criados;
   - cada linha: nome e "estado, país" (toque abre a praia), um **switch** para ligar/desligar e uma **lixeira** para excluir;
   - **desligar não tira da lista** (a linha fica apagada, com "· Desligado"), para a pessoa poder religar;
