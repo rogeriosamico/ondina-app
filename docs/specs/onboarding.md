@@ -139,6 +139,8 @@ Escolha única, no mesmo componente de card do passo de prancha:
 
 ## Regras visuais
 
+- **Listas de opções (cards selecionáveis):** quando há uma escolha feita, as opções não escolhidas ficam com 50% de opacidade (voltam ao passar o mouse). O nome da opção usa o mesmo tamanho do nome da praia no card (`text-headline`, bold).
+
 - **Seleção neutra:**
   - Card selecionado: borda de 2px em `--text-primary` e check à direita.
   - Card não selecionado: borda de 1px em `--border-primary`.
