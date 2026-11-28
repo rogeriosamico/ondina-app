@@ -137,7 +137,8 @@ Escolha única, no mesmo componente de card do passo de prancha:
 
 Primeira tela do `/bem-vindo`, antes do passo 1. Sem barra de progresso, sem voltar e sem "Pular" no topo.
 
-- Foto (72px) e o título **"Oi, {primeiro nome}! Bora deixar o Ondina do seu jeito?"** (sem nome: só a pergunta).
+- Conteúdo **centralizado** na tela (vertical e horizontal), em tamanho maior: foto (96px), título em `text-token-title` (32px) **"Oi, {primeiro nome}! Bora deixar o Ondina do seu jeito?"** (sem nome: **"Oi! Bora deixar o Ondina do seu jeito?"**) e apoio em 18px.
+- Sem foto e sem nome, o avatar mostra um ícone neutro de pessoa (nunca "?"). O começo do e-mail não é usado como nome.
 - Apoio: "A gente pergunta suas praias, sua prancha e seu nível no surf. Suas praias favoritas vão pro topo da home."
 - Botões fixos: **"Começar"** (vai para o passo 1) e **"Agora não"** (grava `skipped_at` e vai para o destino; o banner "Complete seu perfil" convida depois).
 - Eventos: `onboarding_intro_started`; `onboarding_skipped` com `at: "intro"`.

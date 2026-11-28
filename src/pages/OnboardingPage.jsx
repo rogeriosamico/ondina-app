@@ -471,12 +471,27 @@ function WelcomeScreen({ name, avatar, favorites, dest }) {
 // Tela inicial: convite para montar o perfil, com a opção de deixar para depois.
 function IntroScreen({ name, avatar, busy, onStart, onSkip }) {
   return (
-    <div style={{ width: "100%", maxWidth: 680, margin: "0 auto", padding: "40px 16px 180px" }}>
-      <ProfileAvatar src={avatar} name={name} size={72} />
-      <h1 className="text-token-title-sm" style={{ color: "var(--text-primary)", margin: "var(--spacing-md) 0 var(--spacing-xs)" }}>
-        {name ? `Oi, ${name}! Bora deixar o Ondina do seu jeito?` : "Bora deixar o Ondina do seu jeito?"}
+    <div
+      style={{
+        width: "100%",
+        maxWidth: 680,
+        margin: "0 auto",
+        // Altura da tela menos o rodapé fixo: o conteúdo fica centralizado no espaço visível.
+        minHeight: "calc(100dvh - 150px)",
+        padding: "40px 24px",
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "center",
+        textAlign: "center",
+        gap: "var(--spacing-md)",
+      }}
+    >
+      <ProfileAvatar src={avatar} name={name} size={96} />
+      <h1 className="text-token-title" style={{ color: "var(--text-primary)", margin: 0, maxWidth: 520 }}>
+        {name ? `Oi, ${name}! Bora deixar o Ondina do seu jeito?` : "Oi! Bora deixar o Ondina do seu jeito?"}
       </h1>
-      <p className="text-token-body" style={{ color: "var(--text-secondary)", margin: 0 }}>
+      <p className="text-token-headline" style={{ color: "var(--text-secondary)", margin: 0, maxWidth: 480, fontWeight: "var(--font-weight-regular)" }}>
         A gente pergunta suas praias, sua prancha e seu nível no surf. Suas praias favoritas vão pro topo da home.
       </p>
 
