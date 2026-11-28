@@ -20,13 +20,17 @@ import { useGeolocation } from "@/hooks/useGeolocation";
 import { haversineKm } from "@/lib/geo";
 import { normalize, matchesBeach } from "@/lib/search";
 import { getRecentBeaches } from "@/lib/visitorMemory";
-import BeachGallery from "@/components/BeachGallery";
 
-function SectionLabel({ children }) {
+// Galeria da home: título + lista vertical de cards, igual para Favoritas,
+// Vistas recentemente e Todas as praias.
+function Gallery({ title, children }) {
   return (
-    <h2 className="text-token-body-bold" style={{ color: "var(--text-secondary)", margin: 0 }}>
+    <section style={{ display: "flex", flexDirection: "column", gap: "var(--spacing-sm)" }}>
+      <h2 className="text-token-body-bold" style={{ color: "var(--text-secondary)", margin: 0 }}>
+        {title}
+      </h2>
       {children}
-    </h2>
+    </section>
   );
 }
 
@@ -129,19 +133,12 @@ export default function HomeScreen() {
     navigate(`/praia/${slug}${params}`);
   };
 
-  // Cards das galerias: o mesmo BeachCard da lista, com largura fixa para o carrossel.
-  // Favoritas é o maior destaque da página, então o card é maior (mais largo e mais alto).
-  // O espaçamento interno é o mesmo de todos os cards (o do BeachCard): só muda o tamanho.
-  const GALLERY_CARD_CLASS = {
-    favoritas: "shrink-0 snap-start w-[300px] min-h-[112px] flex flex-col justify-center",
-    recentes: "shrink-0 snap-start w-[260px]",
-  };
+  // Abre a praia a partir de uma galeria (mede qual galeria leva às praias).
   const renderGalleryCard = (gallery) => (b) => {
     const meta = BEACHES_META[b.beach];
     return (
       <BeachCard
         key={b.beach}
-        className={GALLERY_CARD_CLASS[gallery]}
         name={b.beach}
         state={meta?.state}
         country={meta?.country}
@@ -279,21 +276,17 @@ export default function HomeScreen() {
               : showGalleries
                 ? (
                   <div style={{ display: "flex", flexDirection: "column", gap: "var(--spacing-lg)" }}>
-                    <BeachGallery
-                      title="Favoritas"
-                      items={favBeaches}
-                      renderItem={renderGalleryCard("favoritas")}
-                      empty={showFavoritesEmpty ? favoritesEmpty : null}
-                    />
-                    <BeachGallery
-                      title="Vistas recentemente"
-                      items={recentBeaches}
-                      renderItem={renderGalleryCard("recentes")}
-                    />
-                    <section style={{ display: "flex", flexDirection: "column", gap: "var(--spacing-sm)" }}>
-                      <SectionLabel>Todas as praias</SectionLabel>
+                    <Gallery title="Favoritas">
+                      {favBeaches.length ? favBeaches.map(renderGalleryCard("favoritas")) : showFavoritesEmpty && favoritesEmpty}
+                    </Gallery>
+                    {recentBeaches.length > 0 && (
+                      <Gallery title="Vistas recentemente">
+                        {recentBeaches.map(renderGalleryCard("recentes"))}
+                      </Gallery>
+                    )}
+                    <Gallery title="Todas as praias">
                       {filtered.map(renderCard)}
-                    </section>
+                    </Gallery>
                   </div>
                 )
                 : filtered.map(renderCard)
