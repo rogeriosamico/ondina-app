@@ -1,7 +1,7 @@
 import { getFavorites, addFavorite } from "./favorites";
 
 // O que o app lembra no navegador, com ou sem conta: praias vistas e favoritas
-// pedidas antes do login. Ver docs/specs/login-intent.md.
+// pedidas antes do login. Ver docs/specs/home-galerias.md.
 
 const RECENT_KEY = "recent_beaches";
 const VIEWS_KEY = "beach_views";
