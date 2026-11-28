@@ -249,7 +249,7 @@ function OnboardingFlow() {
       )}
 
       {current.key === "level" && (
-        <OptionList label={current.title} options={LEVEL_OPTIONS} scale value={level} onChange={setLevel} />
+        <OptionList label={current.title} options={LEVEL_OPTIONS} value={level} onChange={setLevel} />
       )}
 
       {current.key === "experience" && (

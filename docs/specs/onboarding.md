@@ -102,7 +102,7 @@ Escolha **múltipla**, com um card por opção (linha inteira, altura de 56px, c
 
 **"Qual é o seu nível no surf?"**
 
-Escolha única. Cada card tem o nome em negrito e uma linha de apoio com o marco daquele nível (escala baseada em Surf Maroc, Surf Simply e Lapoint). À direita, uma **barra de 7 segmentos** preenchida até o nível (1 em Estreante, 7 em Expert), na mesma linguagem da "Força do swell", em P&B, para deixar óbvio que a escala sobe de cima para baixo. Grava em `profiles.level` (`005_profiles_level.sql`).
+Escolha única. Cada card tem o nome em negrito e uma linha de apoio com o marco daquele nível (escala baseada em Surf Maroc, Surf Simply e Lapoint). Grava em `profiles.level` (`005_profiles_level.sql`).
 
 | Valor | Nome | Apoio |
 |---|---|---|
@@ -138,8 +138,6 @@ Escolha única, no mesmo componente de card do passo de prancha:
 - O onboarding é só para quem tem conta. O convite ao login fica no Google One Tap, na galeria Favoritas vazia e no botão "Favoritar praia" (todos já em produção).
 
 ## Regras visuais
-
-- **Listas de opções (cards selecionáveis):** quando há uma escolha feita, as opções não escolhidas ficam com 50% de opacidade (voltam ao passar o mouse). O nome da opção usa o mesmo tamanho do nome da praia no card (`text-headline`, bold).
 
 - **Seleção neutra:**
   - Card selecionado: borda de 2px em `--text-primary` e check à direita.
