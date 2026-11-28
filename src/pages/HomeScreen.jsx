@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { usePostHog } from "@posthog/react";
-import { Search, Calendar, X } from "lucide-react";
+import { Search, Calendar } from "lucide-react";
 import Header from "@/components/Header";
 import { useAuth } from "@/context/AuthContext";
 import { useProfile } from "@/context/ProfileContext";
@@ -10,6 +10,7 @@ import { HomeCardSkeleton } from "@/components/Skeleton";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import BeachCard from "@/components/BeachCard";
+import Banner from "@/components/Banner";
 import StateMessage, { ErrorState } from "@/components/StateMessage";
 import DateFilterModal from "@/components/DateFilterModal";
 import { BEACHES, BEACHES_META, CONDITIONS, COND_DESCS, COND_ORDER } from "@/lib/constants";
@@ -230,43 +231,17 @@ export default function HomeScreen() {
       />
 
       {showProfileBanner && (
-        <div
-          style={{
-            display: "flex",
-            alignItems: "flex-start",
-            gap: "var(--spacing-sm)",
-            border: "1px solid var(--border-primary)",
-            borderRadius: "var(--radius-minimal)",
-            padding: "var(--spacing-md)",
-            marginBottom: "var(--spacing-md)",
+        <Banner
+          title="Complete seu perfil"
+          description="Escolhe suas favoritas e conta um pouco do seu surf."
+          ctaLabel="Completar"
+          onAction={() => {
+            posthog?.capture("profile_banner_clicked");
+            navigate("/bem-vindo", { state: { dest: "/" } });
           }}
-        >
-          <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: "var(--spacing-xs)" }}>
-            <span className="text-token-body-bold" style={{ color: "var(--text-primary)" }}>Complete seu perfil</span>
-            <span className="text-token-body" style={{ color: "var(--text-secondary)" }}>
-              Escolhe suas favoritas e conta um pouco do seu surf.
-            </span>
-            <Button
-              variant="outline"
-              className="self-start mt-[var(--spacing-sm)] text-[var(--text-primary)]"
-              onClick={() => {
-                posthog?.capture("profile_banner_clicked");
-                navigate("/bem-vindo", { state: { dest: "/" } });
-              }}
-            >
-              Completar
-            </Button>
-          </div>
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={dismissBanner}
-            aria-label="Dispensar"
-            className="h-[var(--touch-target)] w-[var(--touch-target)] -mt-[var(--spacing-sm)] -mr-[var(--spacing-sm)]"
-          >
-            <X size={18} />
-          </Button>
-        </div>
+          onDismiss={dismissBanner}
+          style={{ marginBottom: "var(--spacing-md)" }}
+        />
       )}
 
       <div style={{ marginBottom: "var(--spacing-lg)" }}>

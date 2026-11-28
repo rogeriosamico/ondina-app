@@ -91,7 +91,16 @@ Exibe um par label/valor com ícone opcional. Usado exclusivamente em grupo de q
 
 ### Tabs
 
-Alterna entre as visões "Dia" e "Semana" na BeachPage. Escopo restrito a essa alternância — não usar como tab genérica em outras telas sem revisão de design.
+Alterna entre as visões "Dia" e "Semana" na BeachPage. Também usado nas abas Perfil/Surf de Meu perfil (revisado com o design). Não usar como tab genérica em outras telas sem revisão.
+
+### Banner
+
+Convite para uma ação da conta (ex.: "Complete seu perfil"). Componente `src/components/Banner.jsx`.
+
+- **Sempre com fundo preto** (`--surface-secondary`) e texto claro (`--text-invert`; apoio com 80% de opacidade). Precisa chamar atenção sem usar cor de condição, que é só do veredito.
+- Título curto em bold, uma linha de apoio, **um** CTA (botão claro, `variant="secondary"`) e, quando faz sentido, um × para dispensar (volta depois de um tempo, guardado no navegador).
+- Fica no topo da tela, acima do conteúdo. No máximo um banner por tela.
+- Não usar para estados vazios: esses seguem o `StateMessage` ou o bloco tracejado da galeria Favoritas.
 
 ### DayCard
 
