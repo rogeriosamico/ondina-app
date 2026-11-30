@@ -55,7 +55,22 @@ export async function signInWithGoogleIdToken(token, nonce) {
   return result;
 }
 
+// Marca que a pessoa clicou em "Sair". Separa logout de verdade de sessão perdida
+// (refresh token recusado, armazenamento apagado pelo iOS), que vai para o PostHog.
+let manualSignOut = false;
+
+// Último usuário logado neste aparelho. Serve para perceber quando o login some sozinho.
+export const LAST_USER_KEY = "ondina:lastUser";
+
+export function consumeManualSignOut() {
+  const was = manualSignOut;
+  manualSignOut = false;
+  return was;
+}
+
 export async function signOut() {
+  manualSignOut = true;
+  localStorage.removeItem(LAST_USER_KEY);
   return supabase.auth.signOut();
 }
 
