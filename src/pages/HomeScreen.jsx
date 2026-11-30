@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { usePostHog } from "@posthog/react";
-import { Search, Calendar } from "lucide-react";
+import { Search, Calendar, SlidersHorizontal, X } from "lucide-react";
 import Header from "@/components/Header";
 import { useAuth } from "@/context/AuthContext";
 import { useProfile } from "@/context/ProfileContext";
@@ -13,6 +13,7 @@ import BeachCard from "@/components/BeachCard";
 import Banner from "@/components/Banner";
 import StateMessage, { ErrorState } from "@/components/StateMessage";
 import DateFilterModal from "@/components/DateFilterModal";
+import LocationFilterModal from "@/components/LocationFilterModal";
 import { BEACHES, BEACHES_META, CONDITIONS, COND_DESCS, COND_ORDER } from "@/lib/constants";
 import { fetchForecastAll } from "@/lib/api";
 import { getToday, parseDateLabel } from "@/lib/dates";
@@ -20,6 +21,13 @@ import { getCachedList, saveCachedList } from "@/lib/listCache";
 import { useGeolocation } from "@/hooks/useGeolocation";
 import { haversineKm } from "@/lib/geo";
 import { normalize, matchesBeach } from "@/lib/search";
+import {
+  matchesLocation,
+  hasLocationFilter,
+  locationFilterLabel,
+  sanitizeFilters,
+  EMPTY_FILTERS,
+} from "@/lib/locations";
 import { getRecentBeaches } from "@/lib/visitorMemory";
 
 const BANNER_DISMISSED_KEY = "profile_banner_dismissed_at";
@@ -60,6 +68,13 @@ export default function HomeScreen() {
     const saved = sessionStorage.getItem("selected_day");
     return saved && saved >= todayIso ? saved : todayIso;
   });
+  const [locationFilters, setLocationFilters] = useState(() => {
+    try {
+      return sanitizeFilters(JSON.parse(sessionStorage.getItem("location_filters")));
+    } catch {
+      return EMPTY_FILTERS;
+    }
+  });
   const [rawBeaches, setRawBeaches] = useState([]);
   const [listLoading, setListLoading] = useState(false);
   const [error, setError] = useState(false);
@@ -68,6 +83,10 @@ export default function HomeScreen() {
   useEffect(() => {
     sessionStorage.setItem("selected_day", selectedDay);
   }, [selectedDay]);
+
+  useEffect(() => {
+    sessionStorage.setItem("location_filters", JSON.stringify(locationFilters));
+  }, [locationFilters]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -109,11 +128,25 @@ export default function HomeScreen() {
   });
 
   const q = normalize(query.trim());
-  const filtered = q ? sortedBeaches.filter(b => matchesBeach(b.beach, q)) : sortedBeaches;
+  const hasFilters = hasLocationFilter(locationFilters);
+  const filtered = sortedBeaches.filter(b =>
+    (!q || matchesBeach(b.beach, q)) && matchesLocation(b.beach, locationFilters)
+  );
+
+  const applyLocationFilters = (next) => {
+    setLocationFilters(next);
+    posthog?.capture("location_filter_applied", {
+      country: next.country,
+      region: next.region,
+      city: next.city,
+      results: BEACHES.filter(b => matchesLocation(b, next)).length,
+    });
+  };
+  const clearLocationFilters = () => setLocationFilters(EMPTY_FILTERS);
 
   // Galerias da home (sem busca): Favoritas e Vistas recentemente em carrossel,
   // Todas as praias como lista. Recentes não repete as favoritas; Todas as praias é o catálogo completo.
-  const showGalleries = !q;
+  const showGalleries = !q && !hasFilters;
   const favBeaches = filtered.filter(b => favorites.has(b.beach));
   const byName = Object.fromEntries(filtered.map(b => [b.beach, b]));
   const recentBeaches = recentNames
@@ -257,17 +290,46 @@ export default function HomeScreen() {
             )}
           </div>
 
+          <LocationFilterModal
+            value={locationFilters}
+            onApply={applyLocationFilters}
+            trigger={
+              <Button
+                aria-label="Filtrar por local"
+                size="xl"
+                className="flex items-center gap-2 px-4"
+              >
+                <SlidersHorizontal className="w-4 h-4" />
+                <span className="hidden sm:inline">Filtro</span>
+              </Button>
+            }
+          />
+
           <DateFilterModal
             initialDate={selectedDay}
             onApply={day => setSelectedDay(day)}
             trigger={
-              <Button aria-label="Filtrar por data" size="xl" className="flex items-center gap-2">
+              <Button aria-label="Filtrar por data" variant="outline" size="xl" className="flex items-center gap-2 px-4 text-[var(--text-primary)]">
                 <Calendar className="w-4 h-4" />
-                Data
+                <span className="hidden sm:inline">Data</span>
               </Button>
             }
           />
         </div>
+        {hasFilters && (
+          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "var(--spacing-xs)", marginBottom: 10 }}>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={clearLocationFilters}
+              aria-label={`Tirar filtro ${locationFilterLabel(locationFilters)}`}
+              className="rounded-[var(--radius-rounded)] text-[var(--text-primary)] h-11 px-3 max-w-full"
+            >
+              <span className="truncate">{locationFilterLabel(locationFilters)}</span>
+              <X className="w-3.5 h-3.5" />
+            </Button>
+          </div>
+        )}
         <div style={{ fontSize: "var(--font-size-body)", color: "var(--text-secondary)" }}>
           Exibindo resultados para:{" "}
           <span style={{ color: "var(--text-primary)", fontWeight: "var(--font-weight-bold)" }}>
@@ -284,7 +346,14 @@ export default function HomeScreen() {
               <ErrorState onRetry={() => setRetryCount(c => c + 1)} />
             )
             : filtered.length === 0
-              ? <StateMessage icon={Search} description="Nenhuma praia encontrada." compact />
+              ? (
+                <StateMessage
+                  icon={Search}
+                  description="Nenhuma praia encontrada."
+                  action={hasFilters ? { label: "Limpar filtros", onClick: clearLocationFilters } : undefined}
+                  compact
+                />
+              )
               : showGalleries
                 ? (
                   <div style={{ display: "flex", flexDirection: "column", gap: "var(--spacing-lg)" }}>
