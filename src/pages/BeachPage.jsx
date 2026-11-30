@@ -376,7 +376,19 @@ export default function BeachPage() {
                   </div>
                 ) : tideData ? (
                   <div className="bg-[var(--surface-primary)] border border-[var(--border-primary)] rounded-[var(--radius-minimal)] p-[var(--spacing-md)] mt-4">
-                    <span className="text-subtitle font-token-regular text-[var(--text-secondary)] block mb-3">Maré</span>
+                    <div className="flex items-center justify-between mb-3">
+                      <span className="text-subtitle font-token-regular text-[var(--text-secondary)]">Maré</span>
+                      {bestRanges.length > 0 && (
+                        <span className="flex items-center gap-1 text-subtitle font-token-regular text-[var(--text-secondary)]">
+                          <span
+                            aria-hidden
+                            className="w-2 h-2 rounded-[1px] shrink-0"
+                            style={{ background: "var(--text-bom)" }}
+                          />
+                          Melhor hora
+                        </span>
+                      )}
+                    </div>
                     <TideChart tides={tideData?.tides} currentHour={scrubHour} bestRanges={bestRanges} />
                     <div className="mt-1">
                       <TimeSlider value={scrubHour} onChange={setScrubHour} />
