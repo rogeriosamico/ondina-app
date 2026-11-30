@@ -7,11 +7,14 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { usePostHog } from "@posthog/react";
+import { signInWithGoogleSmart } from "@/lib/googleIdentity";
 import { useAuth } from "@/context/AuthContext";
-import { signIn, signUp, signInWithGoogle, resetPassword } from "@/lib/auth";
+import { signIn, signUp, resetPassword } from "@/lib/auth";
 
 export default function AuthModal() {
   const { user, isAuthModalOpen, authModalView, closeAuthModal } = useAuth();
+  const posthog = usePostHog();
   const [view, setView] = useState(authModalView);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -60,8 +63,9 @@ export default function AuthModal() {
 
   async function handleGoogle() {
     setGoogleError("");
-    const { error } = await signInWithGoogle();
-    if (error) setGoogleError("Erro ao entrar com Google. Tente novamente.");
+    const fail = () => setGoogleError("Erro ao entrar com Google. Tente novamente.");
+    const { error } = await signInWithGoogleSmart({ posthog, onResult: ({ error }) => error && fail() });
+    if (error) fail();
   }
 
   async function handleRegister(e) {

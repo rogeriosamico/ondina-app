@@ -2,10 +2,13 @@ import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { signIn, signInWithGoogle } from "@/lib/auth";
+import { usePostHog } from "@posthog/react";
+import { signInWithGoogleSmart } from "@/lib/googleIdentity";
+import { signIn } from "@/lib/auth";
 
 export default function LoginPage() {
   const location = useLocation();
+  const posthog = usePostHog();
   const fromLocation = location.state?.from;
   const from = fromLocation ? `${fromLocation.pathname}${fromLocation.search ?? ""}` : "/";
   const [email, setEmail] = useState("");
@@ -30,8 +33,9 @@ export default function LoginPage() {
 
   async function handleGoogle() {
     setGoogleError("");
-    const { error } = await signInWithGoogle();
-    if (error) setGoogleError("Erro ao entrar com Google. Tente novamente.");
+    const fail = () => setGoogleError("Erro ao entrar com Google. Tente novamente.");
+    const { error } = await signInWithGoogleSmart({ posthog, onResult: ({ error }) => error && fail() });
+    if (error) fail();
   }
 
   return (
