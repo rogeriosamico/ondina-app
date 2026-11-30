@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { usePostHog } from "@posthog/react";
 import { signInWithGoogleSmart } from "@/lib/googleIdentity";
+import GoogleSignInButton from "@/components/GoogleSignInButton";
 import { signIn } from "@/lib/auth";
 
 export default function LoginPage() {
@@ -44,10 +45,12 @@ export default function LoginPage() {
         <h1 style={styles.title}>Ondina</h1>
         <p style={styles.subtitle}>Previsão de ondas para as melhores praias do Brasil.</p>
 
-        <Button variant="outline" onClick={handleGoogle} style={styles.btnGoogle}>
-          <GoogleIcon />
-          Entrar com Google
-        </Button>
+        <GoogleSignInButton onError={() => setGoogleError("Erro ao entrar com Google. Tente novamente.")}>
+          <Button variant="outline" onClick={handleGoogle} style={styles.btnGoogle}>
+            <GoogleIcon />
+            Entrar com Google
+          </Button>
+        </GoogleSignInButton>
         {googleError && <p style={styles.error}>{googleError}</p>}
 
         <div style={styles.divider}>

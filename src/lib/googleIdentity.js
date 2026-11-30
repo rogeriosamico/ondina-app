@@ -27,7 +27,7 @@ async function sha256Hex(text) {
 // Carrega o GIS e configura o callback que troca o token do Google por uma sessão do Supabase.
 // O nonce vai em hash para o Google e cru para o Supabase. Devolve false se o GIS não carregar.
 // onResult({ error }) é chamado depois da tentativa de login.
-export async function initGoogle({ onResult, useFedcm = true }) {
+export async function initGoogle({ onResult, useFedcm = true, useFedcmButton = false }) {
   if (!GOOGLE_CLIENT_ID) return false;
   try {
     await loadGis();
@@ -40,6 +40,8 @@ export async function initGoogle({ onResult, useFedcm = true }) {
     client_id: GOOGLE_CLIENT_ID,
     nonce: await sha256Hex(nonce),
     use_fedcm_for_prompt: useFedcm,
+    // Botão oficial: no Chrome (inclusive Android) abre a folha nativa do Google em vez de popup.
+    use_fedcm_for_button: useFedcmButton,
     itp_support: true,
     context: "signin",
     callback: async ({ credential }) => {
