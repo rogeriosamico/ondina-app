@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { usePostHog } from "@posthog/react";
 import { signInWithGoogleSmart } from "@/lib/googleIdentity";
+import GoogleSignInButton from "@/components/GoogleSignInButton";
 import { useAuth } from "@/context/AuthContext";
 import { signIn, signUp, resetPassword } from "@/lib/auth";
 
@@ -116,6 +117,7 @@ export default function AuthModal() {
             error={error} googleError={googleError} loading={loading}
             onSubmit={handleLogin}
             onGoogle={handleGoogle}
+            onGoogleError={() => setGoogleError("Erro ao entrar com Google. Tente novamente.")}
             onSwitchView={switchView}
           />
         )}
@@ -150,7 +152,7 @@ export default function AuthModal() {
   );
 }
 
-function LoginView({ email, setEmail, password, setPassword, error, googleError, loading, onSubmit, onGoogle, onSwitchView }) {
+function LoginView({ email, setEmail, password, setPassword, error, googleError, loading, onSubmit, onGoogle, onGoogleError, onSwitchView }) {
   return (
     <>
       <DialogHeader style={s.header}>
@@ -158,10 +160,12 @@ function LoginView({ email, setEmail, password, setPassword, error, googleError,
         <p style={s.subtitle}>Previsão de ondas para as melhores praias do Brasil.</p>
       </DialogHeader>
 
-      <Button variant="outline" onClick={onGoogle} style={s.btnGoogle}>
-        <GoogleIcon />
-        Entrar com Google
-      </Button>
+      <GoogleSignInButton onError={onGoogleError}>
+        <Button variant="outline" onClick={onGoogle} style={s.btnGoogle}>
+          <GoogleIcon />
+          Entrar com Google
+        </Button>
+      </GoogleSignInButton>
       {googleError && <p style={{ ...s.error, marginTop: "var(--spacing-sm)" }}>{googleError}</p>}
 
       <div style={s.divider}>
