@@ -17,6 +17,7 @@ export default function AuthModal() {
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [error, setError] = useState("");
+  const [googleError, setGoogleError] = useState("");
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
 
@@ -38,6 +39,7 @@ export default function AuthModal() {
     setPassword("");
     setConfirm("");
     setError("");
+    setGoogleError("");
     setLoading(false);
     setSuccess(false);
   }
@@ -57,9 +59,9 @@ export default function AuthModal() {
   }
 
   async function handleGoogle() {
-    setError("");
+    setGoogleError("");
     const { error } = await signInWithGoogle();
-    if (error) setError("Erro ao entrar com Google. Tente novamente.");
+    if (error) setGoogleError("Erro ao entrar com Google. Tente novamente.");
   }
 
   async function handleRegister(e) {
@@ -98,12 +100,16 @@ export default function AuthModal() {
 
   return (
     <Dialog open={isAuthModalOpen} onOpenChange={(open) => { if (!open) closeAuthModal(); }}>
-      <DialogContent className="max-w-[400px] p-6 gap-0">
+      <DialogContent
+        className="max-w-[400px] p-6 gap-0"
+        // Sem foco automático no e-mail: no mobile o teclado subia e cobria o modal.
+        onOpenAutoFocus={(e) => e.preventDefault()}
+      >
         {view === "login" && (
           <LoginView
             email={email} setEmail={setEmail}
             password={password} setPassword={setPassword}
-            error={error} loading={loading}
+            error={error} googleError={googleError} loading={loading}
             onSubmit={handleLogin}
             onGoogle={handleGoogle}
             onSwitchView={switchView}
@@ -140,7 +146,7 @@ export default function AuthModal() {
   );
 }
 
-function LoginView({ email, setEmail, password, setPassword, error, loading, onSubmit, onGoogle, onSwitchView }) {
+function LoginView({ email, setEmail, password, setPassword, error, googleError, loading, onSubmit, onGoogle, onSwitchView }) {
   return (
     <>
       <DialogHeader style={s.header}>
@@ -148,7 +154,19 @@ function LoginView({ email, setEmail, password, setPassword, error, loading, onS
         <p style={s.subtitle}>Previsão de ondas para as melhores praias do Brasil.</p>
       </DialogHeader>
 
-      <form onSubmit={onSubmit} style={s.form}>
+      <Button variant="outline" onClick={onGoogle} style={s.btnGoogle}>
+        <GoogleIcon />
+        Entrar com Google
+      </Button>
+      {googleError && <p style={{ ...s.error, marginTop: "var(--spacing-sm)" }}>{googleError}</p>}
+
+      <div style={s.divider}>
+        <span style={s.dividerLine} />
+        <span style={s.dividerText}>ou entre com e-mail</span>
+        <span style={s.dividerLine} />
+      </div>
+
+      <form onSubmit={onSubmit} style={s.formLogin}>
         <div style={s.field}>
           <label style={s.label}>E-mail</label>
           <Input type="email" placeholder="seu@email.com" value={email} onChange={e => setEmail(e.target.value)} required style={s.input} />
@@ -162,17 +180,6 @@ function LoginView({ email, setEmail, password, setPassword, error, loading, onS
           {loading ? "Entrando…" : "Entrar"}
         </Button>
       </form>
-
-      <div style={s.divider}>
-        <span style={s.dividerLine} />
-        <span style={s.dividerText}>ou</span>
-        <span style={s.dividerLine} />
-      </div>
-
-      <Button variant="outline" onClick={onGoogle} style={s.btnGoogle}>
-        <GoogleIcon />
-        Entrar com Google
-      </Button>
 
       <div style={s.links}>
         <button type="button" onClick={() => onSwitchView("forgot")} style={s.linkBtn}>Esqueci a senha</button>
@@ -309,6 +316,12 @@ const s = {
     flexDirection: "column",
     gap: "var(--spacing-md)",
     marginBottom: "var(--spacing-md)",
+  },
+  // No login o form vem por último; o espaço até os links fica com s.links.
+  formLogin: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "var(--spacing-md)",
   },
   field: {
     display: "flex",

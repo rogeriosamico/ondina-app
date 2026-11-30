@@ -11,6 +11,7 @@ export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [googleError, setGoogleError] = useState("");
   const [loading, setLoading] = useState(false);
 
   async function handleSubmit(e) {
@@ -28,9 +29,9 @@ export default function LoginPage() {
   }
 
   async function handleGoogle() {
-    setError("");
+    setGoogleError("");
     const { error } = await signInWithGoogle();
-    if (error) setError("Erro ao entrar com Google. Tente novamente.");
+    if (error) setGoogleError("Erro ao entrar com Google. Tente novamente.");
   }
 
   return (
@@ -38,6 +39,18 @@ export default function LoginPage() {
       <div style={styles.card}>
         <h1 style={styles.title}>Ondina</h1>
         <p style={styles.subtitle}>Previsão de ondas para as melhores praias do Brasil.</p>
+
+        <Button variant="outline" onClick={handleGoogle} style={styles.btnGoogle}>
+          <GoogleIcon />
+          Entrar com Google
+        </Button>
+        {googleError && <p style={styles.error}>{googleError}</p>}
+
+        <div style={styles.divider}>
+          <span style={styles.dividerLine} />
+          <span style={styles.dividerText}>ou entre com e-mail</span>
+          <span style={styles.dividerLine} />
+        </div>
 
         <form onSubmit={handleSubmit} style={styles.form}>
           <div style={styles.field}>
@@ -70,17 +83,6 @@ export default function LoginPage() {
             {loading ? "Entrando…" : "Entrar"}
           </Button>
         </form>
-
-        <div style={styles.divider}>
-          <span style={styles.dividerLine} />
-          <span style={styles.dividerText}>ou</span>
-          <span style={styles.dividerLine} />
-        </div>
-
-        <Button variant="outline" onClick={handleGoogle} style={styles.btnGoogle}>
-          <GoogleIcon />
-          Entrar com Google
-        </Button>
 
         <div style={styles.links}>
           <Link to="/forgot-password" style={styles.link}>Esqueci a senha</Link>
@@ -137,7 +139,6 @@ const styles = {
     display: "flex",
     flexDirection: "column",
     gap: "var(--spacing-md)",
-    marginTop: "var(--spacing-sm)",
   },
   field: {
     display: "flex",
@@ -189,6 +190,7 @@ const styles = {
     alignItems: "center",
     justifyContent: "center",
     gap: "var(--spacing-sm)",
+    marginTop: "var(--spacing-sm)",
   },
   links: {
     display: "flex",
