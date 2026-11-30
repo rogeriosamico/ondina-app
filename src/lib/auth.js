@@ -34,7 +34,9 @@ export async function signIn(email, password) {
   return result;
 }
 
-const APP_URL = import.meta.env.VITE_APP_URL || window.location.origin;
+// Volta do Google e link de "esqueci a senha": sempre para o endereço em que a pessoa está
+// (www.ondina.surf em produção). O domínio antigo da env VITE_APP_URL fazia um pulo extra.
+const APP_URL = window.location.origin;
 
 export async function signInWithGoogle() {
   markAuthPending();
