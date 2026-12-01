@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { usePostHog } from "@posthog/react";
-import { Search, Calendar, SlidersHorizontal, X } from "lucide-react";
+import { Search, SlidersHorizontal, X } from "lucide-react";
 import Header from "@/components/Header";
 import { useAuth } from "@/context/AuthContext";
 import { useProfile } from "@/context/ProfileContext";
@@ -12,8 +12,7 @@ import { Button } from "@/components/ui/button";
 import BeachCard from "@/components/BeachCard";
 import Banner from "@/components/Banner";
 import StateMessage, { ErrorState } from "@/components/StateMessage";
-import DateFilterModal from "@/components/DateFilterModal";
-import LocationFilterModal from "@/components/LocationFilterModal";
+import FiltersModal from "@/components/FiltersModal";
 import { BEACHES, BEACHES_META, CONDITIONS, COND_DESCS, COND_ORDER } from "@/lib/constants";
 import { fetchForecastAll } from "@/lib/api";
 import { getToday, parseDateLabel } from "@/lib/dates";
@@ -51,6 +50,23 @@ function Gallery({ title, children }) {
   );
 }
 
+// Chip de filtro ativo embaixo da busca: tocar tira o filtro.
+function FilterChip({ label, dot, onRemove }) {
+  return (
+    <Button
+      variant="outline"
+      size="sm"
+      onClick={onRemove}
+      aria-label={`Tirar filtro ${label}`}
+      className="rounded-[var(--radius-rounded)] text-[var(--text-primary)] h-11 px-3 max-w-full"
+    >
+      {dot && <span style={{ width: 7, height: 7, borderRadius: "50%", background: dot, flexShrink: 0 }} />}
+      <span className="truncate">{label}</span>
+      <X className="w-3.5 h-3.5" />
+    </Button>
+  );
+}
+
 export default function HomeScreen() {
   const navigate = useNavigate();
   const { user, openAuthModal } = useAuth();
@@ -75,6 +91,14 @@ export default function HomeScreen() {
       return EMPTY_FILTERS;
     }
   });
+  const [condFilters, setCondFilters] = useState(() => {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem("cond_filters"));
+      return Array.isArray(saved) ? saved.filter(c => c in CONDITIONS) : [];
+    } catch {
+      return [];
+    }
+  });
   const [rawBeaches, setRawBeaches] = useState([]);
   const [listLoading, setListLoading] = useState(false);
   const [error, setError] = useState(false);
@@ -87,6 +111,10 @@ export default function HomeScreen() {
   useEffect(() => {
     sessionStorage.setItem("location_filters", JSON.stringify(locationFilters));
   }, [locationFilters]);
+
+  useEffect(() => {
+    sessionStorage.setItem("cond_filters", JSON.stringify(condFilters));
+  }, [condFilters]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -128,21 +156,35 @@ export default function HomeScreen() {
   });
 
   const q = normalize(query.trim());
-  const hasFilters = hasLocationFilter(locationFilters);
+  const hasLocation = hasLocationFilter(locationFilters);
+  const hasFilters = hasLocation || condFilters.length > 0;
+  const activeFilterCount = (hasLocation ? 1 : 0) + condFilters.length + (selectedDay !== todayIso ? 1 : 0);
   const filtered = sortedBeaches.filter(b =>
-    (!q || matchesBeach(b.beach, q)) && matchesLocation(b.beach, locationFilters)
+    (!q || matchesBeach(b.beach, q)) &&
+    matchesLocation(b.beach, locationFilters) &&
+    (!condFilters.length || condFilters.includes(b.cond))
   );
 
-  const applyLocationFilters = (next) => {
-    setLocationFilters(next);
-    posthog?.capture("location_filter_applied", {
-      country: next.country,
-      region: next.region,
-      city: next.city,
-      results: BEACHES.filter(b => matchesLocation(b, next)).length,
+  const applyFilters = ({ day, conds, ...location }) => {
+    setSelectedDay(day);
+    setCondFilters(conds);
+    setLocationFilters(location);
+    posthog?.capture("filters_applied", {
+      day,
+      days_ahead: Math.round((new Date(day) - new Date(todayIso)) / 86400000),
+      conditions: conds,
+      country: location.country,
+      region: location.region,
+      city: location.city,
+      location_results: BEACHES.filter(b => matchesLocation(b, location)).length,
     });
   };
   const clearLocationFilters = () => setLocationFilters(EMPTY_FILTERS);
+  const removeCond = (key) => setCondFilters(cs => cs.filter(c => c !== key));
+  const clearFilters = () => {
+    setLocationFilters(EMPTY_FILTERS);
+    setCondFilters([]);
+  };
 
   // Galerias da home (sem busca): Favoritas e Vistas recentemente em carrossel,
   // Todas as praias como lista. Recentes não repete as favoritas; Todas as praias é o catálogo completo.
@@ -290,44 +332,37 @@ export default function HomeScreen() {
             )}
           </div>
 
-          <LocationFilterModal
-            value={locationFilters}
-            onApply={applyLocationFilters}
+          <FiltersModal
+            value={{ day: selectedDay, conds: condFilters, ...locationFilters }}
+            loadedDay={selectedDay}
+            loadedBeaches={rawBeaches}
+            onApply={applyFilters}
             trigger={
               <Button
-                aria-label="Filtrar por local"
+                aria-label={activeFilterCount ? `Filtros (${activeFilterCount} ativos)` : "Filtros"}
                 size="xl"
                 className="flex items-center gap-2 px-4"
               >
                 <SlidersHorizontal className="w-4 h-4" />
-                <span className="hidden sm:inline">Filtro</span>
-              </Button>
-            }
-          />
-
-          <DateFilterModal
-            initialDate={selectedDay}
-            onApply={day => setSelectedDay(day)}
-            trigger={
-              <Button aria-label="Filtrar por data" variant="outline" size="xl" className="flex items-center gap-2 px-4 text-[var(--text-primary)]">
-                <Calendar className="w-4 h-4" />
-                <span className="hidden sm:inline">Data</span>
+                <span className="hidden sm:inline">Filtros</span>
+                {activeFilterCount > 0 && <span>{activeFilterCount}</span>}
               </Button>
             }
           />
         </div>
         {hasFilters && (
           <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "var(--spacing-xs)", marginBottom: 10 }}>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={clearLocationFilters}
-              aria-label={`Tirar filtro ${locationFilterLabel(locationFilters)}`}
-              className="rounded-[var(--radius-rounded)] text-[var(--text-primary)] h-11 px-3 max-w-full"
-            >
-              <span className="truncate">{locationFilterLabel(locationFilters)}</span>
-              <X className="w-3.5 h-3.5" />
-            </Button>
+            {condFilters.map(key => (
+              <FilterChip
+                key={key}
+                label={CONDITIONS[key].label}
+                dot={CONDITIONS[key].color}
+                onRemove={() => removeCond(key)}
+              />
+            ))}
+            {hasLocation && (
+              <FilterChip label={locationFilterLabel(locationFilters)} onRemove={clearLocationFilters} />
+            )}
           </div>
         )}
         <div style={{ fontSize: "var(--font-size-body)", color: "var(--text-secondary)" }}>
@@ -350,7 +385,7 @@ export default function HomeScreen() {
                 <StateMessage
                   icon={Search}
                   description="Nenhuma praia encontrada."
-                  action={hasFilters ? { label: "Limpar filtros", onClick: clearLocationFilters } : undefined}
+                  action={hasFilters ? { label: "Limpar filtros", onClick: clearFilters } : undefined}
                   compact
                 />
               )
