@@ -102,13 +102,16 @@ Sitemap: https://www.ondina.surf/sitemap.xml
 - `.github/workflows/daily-deploy.yml` (novo)
 
 ## Critério de pronto / verificação
-- [ ] `curl -s https://www.ondina.surf/praia/itacare` (sem JS) mostra o título da praia, a description, o canonical e o texto da previsão de hoje.
-- [ ] `curl -s https://www.ondina.surf/` mostra links `<a href="/praia/...">` para todas as praias.
-- [ ] `curl -I https://ondina.surf/praia/itacare` devolve 301 para `www`.
-- [ ] `curl -I https://www.ondina.surf/nao-existe` devolve 404.
-- [ ] `/robots.txt` e `/sitemap.xml` respondem, e o sitemap tem 122 URLs.
-- [ ] Navegar dentro do app (home → praia → home) troca o `document.title`.
-- [ ] Usuário logado continua chegando em `/favoritos`, `/perfil` etc. com refresh na página.
-- [ ] Lighthouse SEO = 100 numa página de praia.
-- [ ] A inspeção de URL no GSC mostra o HTML com o texto da praia, e o sitemap fica "Sucesso".
-- [ ] O workflow diário rodou uma vez com sucesso.
+
+Concluída em 01/12/2026 (PRs #2 a #6). Sitemap com status Sucesso no Search Console, Bing com indexação pedida, Lighthouse SEO = 100.
+
+- [x] `curl -s https://www.ondina.surf/praia/itacare` (sem JS) mostra o título da praia, a description, o canonical e o texto da previsão de hoje.
+- [x] `curl -s https://www.ondina.surf/` mostra links `<a href="/praia/...">` para todas as praias.
+- [x] `curl -I https://ondina.surf/praia/itacare` devolve 301 para `www`.
+- [x] `curl -I https://www.ondina.surf/nao-existe` devolve 404.
+- [x] `/robots.txt` e `/sitemap.xml` respondem, e o sitemap tem 122 URLs.
+- [x] Navegar dentro do app (home → praia → home) troca o `document.title`.
+- [x] Usuário logado continua chegando em `/favoritos`, `/perfil` etc. com refresh na página.
+- [x] Lighthouse SEO = 100 numa página de praia.
+- [x] A inspeção de URL no GSC mostra o HTML com o texto da praia, e o sitemap fica "Sucesso".
+- [x] O workflow diário rodou uma vez com sucesso.
