@@ -42,7 +42,7 @@ export default function LoginPage() {
   return (
     <div style={styles.page}>
       <div style={styles.card}>
-        <h1 style={styles.title}>Ondina</h1>
+        <h1 style={styles.title}><Link to="/" aria-label="Ondina, ir para a home" style={{ color: "inherit", textDecoration: "none" }}>Ondina</Link></h1>
         <p style={styles.subtitle}>Previsão de ondas para as melhores praias do Brasil.</p>
 
         <GoogleSignInButton onError={() => setGoogleError("Erro ao entrar com Google. Tente novamente.")}>
