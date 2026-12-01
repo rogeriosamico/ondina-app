@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { cn } from "@/lib/utils";
 import { ChevronLeft, Share, MapPin, Heart, Bell, User, Menu as MenuIcon, LogOut, LogIn } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
@@ -34,6 +34,15 @@ const Header = ({
     alertas: { path: '/alertas', description: 'Pra ver seus alertas, entra ou cria sua conta. É grátis.' },
   };
   const [gate, setGate] = useState(null); // 'favoritas' | 'alertas' | null
+
+  // O nome "Ondina" leva para a home de qualquer página (ex.: 404).
+  const logo = (
+    <h1 className="text-token-title text-[var(--text-primary)] leading-normal">
+      <Link to="/" aria-label="Ondina, ir para a home" className="text-inherit no-underline">
+        Ondina
+      </Link>
+    </h1>
+  );
 
   const openPage = (key) => {
     if (user) navigate(GATED_PAGES[key].path);
@@ -131,9 +140,7 @@ const Header = ({
     >
       {variant === 'default' ? (
         <div className="flex items-center gap-2">
-          <h1 className="text-token-title text-[var(--text-primary)] leading-normal">
-            Ondina
-          </h1>
+          {logo}
         </div>
       ) : (
         // location variant
@@ -142,9 +149,7 @@ const Header = ({
             <MapPin size={14} />
             <span>{locationLabel || 'Localização ativa'}</span>
           </div>
-          <h1 className="text-token-title text-[var(--text-primary)] leading-normal">
-            Ondina
-          </h1>
+          {logo}
         </div>
       )}
       <Menu />
