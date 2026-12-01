@@ -27,7 +27,9 @@ import {
 const DIST = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../dist");
 const API_BASE = (process.env.VITE_API_BASE || "http://localhost:3000").replace(/\/$/, "");
 const DAYS = 3; // hoje + 2
-const TIMEOUT_MS = 30000;
+// Com cache frio ou no vento reserva (MET Norway) a API pode levar dezenas de segundos.
+const TIMEOUT_MS = 60000;
+const ATTEMPTS = 3;
 
 const esc = (s) => String(s)
   .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -60,20 +62,32 @@ const withRoot = (html, inner) => html.replace(/<div id="root"><\/div>/, `<div i
 
 // ── Dados ───────────────────────────────────────────────────────────────────
 
-async function fetchDay(date) {
+async function fetchOnce(date) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
   try {
     const res = await fetch(`${API_BASE}/forecast-all?date=${date}`, { signal: controller.signal });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const json = await res.json();
-    return Object.fromEntries((json.beaches ?? []).map((b) => [b.beach, b]));
-  } catch (err) {
-    console.warn(`[prerender] previsão de ${date} indisponível (${err.message}); segue sem ela`);
-    return {};
+    if (!json.beaches?.length) throw new Error("lista vazia");
+    return Object.fromEntries(json.beaches.map((b) => [b.beach, b]));
   } finally {
     clearTimeout(timer);
   }
+}
+
+async function fetchDay(date) {
+  for (let i = 1; i <= ATTEMPTS; i++) {
+    try {
+      return await fetchOnce(date);
+    } catch (err) {
+      const reason = err.name === "AbortError" ? `timeout de ${TIMEOUT_MS / 1000}s` : err.message;
+      console.warn(`[prerender] previsão de ${date}, tentativa ${i}/${ATTEMPTS}: ${reason}`);
+      if (i < ATTEMPTS) await new Promise((r) => setTimeout(r, 5000 * i));
+    }
+  }
+  console.warn(`[prerender] previsão de ${date} indisponível; páginas saem sem ela`);
+  return {};
 }
 
 // ── Conteúdo ────────────────────────────────────────────────────────────────
@@ -140,7 +154,9 @@ function sitemap(urls, lastmod) {
 const shell = await readFile(path.join(DIST, "index.html"), "utf8");
 const today = getToday();
 const dates = Array.from({ length: DAYS }, (_, i) => addDays(today, i));
-const days = await Promise.all(dates.map(async (date) => ({ date, data: await fetchDay(date) })));
+// Um dia por vez: em paralelo, as três listas frias disputam a mesma API e estouram o timeout.
+const days = [];
+for (const date of dates) days.push({ date, data: await fetchDay(date) });
 
 // Casca limpa para as rotas da SPA (login, favoritas...): sem texto pré-renderizado.
 await writeFile(path.join(DIST, "app.html"), shell.replace(/\s*<link rel="canonical"[^>]*>/, ""));
