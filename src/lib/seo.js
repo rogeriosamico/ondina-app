@@ -16,12 +16,21 @@ export function beachPlaceShort(name) {
   return meta.country === "Brasil" ? `${meta.city} (${meta.state})` : `${meta.city}, ${meta.country}`;
 }
 
+// Título com no máximo 60 caracteres em todas as praias: o Google corta acima disso e o
+// Bing acusa erro acima de 70. Por isso só a UF (ou o país); a cidade e o "hoje" vão na description.
 export function beachTitle(name) {
-  return `Previsão de ondas em ${name}, ${beachPlaceShort(name)} hoje | Ondina`;
+  const meta = BEACHES_META[name];
+  const where = meta.country === "Brasil" ? meta.state : meta.country;
+  return `Previsão de ondas em ${name}, ${where} | Ondina`;
 }
 
+const norm = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+// A cidade some quando o nome da praia já a contém ("São Miguel do Gostoso", "Praia Grande (Ubatuba)").
 export function beachDescription(name) {
-  return `Vale cair hoje em ${name}? Ondas, vento e maré com veredito simples, atualizado todo dia.`;
+  const city = BEACHES_META[name].city;
+  const where = norm(name).includes(norm(city)) ? name : `${name}, ${city}`;
+  return `Vale cair hoje em ${where}? Ondas, vento e maré com veredito simples, atualizado todo dia.`;
 }
 
 // Canonical sempre sem ?data=, para não indexar uma página por dia.
