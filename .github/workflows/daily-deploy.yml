@@ -1,0 +1,56 @@
+# Rebuild diário para SEO (docs/specs/seo/fase-1-fundacao-tecnica.md, item 1.2).
+# O build pré-renderiza a previsão de cada praia (scripts/prerender.js), então o texto
+# "hoje" e o lastmod do sitemap só ficam frescos se o site for reconstruído todo dia.
+# Depois do deploy, avisa Bing/Yandex/etc. pelo IndexNow (o Google não usa IndexNow; lá vale o sitemap).
+#
+# Precisa do secret VERCEL_DEPLOY_HOOK (Vercel → Settings → Git → Deploy Hooks, branch main).
+# Se o job ficar vermelho, o GitHub avisa por e-mail; o site segue no ar com o build anterior.
+name: Deploy diário (SEO)
+
+on:
+  schedule:
+    - cron: "0 8 * * *" # 05:00 BRT
+  workflow_dispatch:
+
+concurrency:
+  group: daily-deploy
+  cancel-in-progress: false
+
+env:
+  SITE: https://www.ondina.surf
+  INDEXNOW_KEY: 45d625e3b7c6d33a065953e037b57716
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Disparar deploy na Vercel
+        env:
+          HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+        run: |
+          test -n "$HOOK" || { echo "::error::Secret VERCEL_DEPLOY_HOOK não configurado"; exit 1; }
+          curl -fsS -X POST "$HOOK"
+
+      - name: Esperar o sitemap de hoje entrar no ar
+        run: |
+          today=$(TZ=America/Sao_Paulo date +%F)
+          for i in $(seq 1 30); do
+            if curl -fsS "$SITE/sitemap.xml?t=$(date +%s)" | grep -q "<lastmod>$today</lastmod>"; then
+              echo "Sitemap de $today no ar"; exit 0
+            fi
+            sleep 30
+          done
+          echo "::error::O deploy não publicou o sitemap de $today em 15 min"; exit 1
+
+      - name: Avisar o IndexNow
+        run: |
+          urls=$(curl -fsS "$SITE/sitemap.xml" | grep -o '<loc>[^<]*</loc>' | sed 's/<[^>]*>//g' | jq -R . | jq -s .)
+          jq -n --arg key "$INDEXNOW_KEY" --arg host "www.ondina.surf" --arg loc "$SITE/$INDEXNOW_KEY.txt" --argjson urls "$urls" \
+            '{host: $host, key: $key, keyLocation: $loc, urlList: $urls}' > body.json
+          echo "$(jq '.urlList | length' body.json) URLs"
+          code=$(curl -sS -o resp.txt -w "%{http_code}" -X POST https://api.indexnow.org/indexnow \
+            -H "Content-Type: application/json; charset=utf-8" --data @body.json)
+          cat resp.txt; echo "HTTP $code"
+          # 200 = aceito, 202 = aceito e a chave ainda vai ser validada
+          [ "$code" = "200" ] || [ "$code" = "202" ]
