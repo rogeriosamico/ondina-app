@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, useRef } from "react";
-import { useParams, useSearchParams, useNavigate, useLocation } from "react-router-dom";
+import { useParams, useSearchParams, useNavigate, useLocation, Navigate } from "react-router-dom";
 import { ChevronLeft, ChevronRight, Calendar, Info, MessageCircle, Send, Mail, ExternalLink, Check, Camera, Heart, ArrowUp, ArrowDown, Wind, Timer, Sun, Cloud, CloudRain, CloudLightning, Moon, CloudMoon, CloudMoonRain } from "lucide-react";
 import { useFavorites } from "@/hooks/useFavorites";
 import { useDocumentMeta } from "@/hooks/useDocumentMeta";
@@ -29,7 +29,7 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog";
-import { SLUG_TO_BEACH, CONDITIONS } from "@/lib/constants";
+import { SLUG_TO_BEACH, CONDITIONS, normalizeSlug } from "@/lib/constants";
 import { fetchForecast, fetchTide } from "@/lib/api";
 import { getToday, getMaxDay, addDays, isValidDate, parseDateLabel, shortDateLabel, fmtHr, shortRangeLabel } from "@/lib/dates";
 import { swellSegs } from "@/lib/swell";
@@ -208,7 +208,12 @@ export default function BeachPage() {
     ? (tideLevel > prevTideLevel ? 'up' : 'down')
     : null;
 
-  if (!beach) return <NotFound />;
+  if (!beach) {
+    // Endereço com maiúscula, acento ou espaço: manda pro endereço oficial da praia.
+    const fixed = normalizeSlug(slug);
+    if (fixed) return <Navigate to={`/praia/${fixed}${location.search}`} replace />;
+    return <NotFound />;
+  }
 
   const safeHour = Math.min(Math.floor(scrubHour), 23);
   const hourData = beachData?.hours?.[safeHour];
