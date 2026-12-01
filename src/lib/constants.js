@@ -146,6 +146,15 @@ export const SLUG_TO_BEACH = Object.fromEntries(
 
 export const BEACHES = Object.keys(BEACHES_META);
 
+// Slug digitado à mão ("Maresias", "maracaípe", "praia do forte") → slug oficial, ou null.
+export function normalizeSlug(raw) {
+  const slug = String(raw ?? "")
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase().trim()
+    .replace(/[\s_]+/g, "-");
+  return SLUG_TO_BEACH[slug] ? slug : null;
+}
+
 // Nome para exibir quando a cidade aparece logo abaixo (cards e lista de alertas).
 // O nome completo segue sendo o identificador (favoritas, alertas, API); aqui só some o
 // parêntese que repete a cidade: "Praia Grande (Arraial)" + "Arraial do Cabo" → "Praia Grande".
