@@ -143,7 +143,7 @@ const dates = Array.from({ length: DAYS }, (_, i) => addDays(today, i));
 const days = await Promise.all(dates.map(async (date) => ({ date, data: await fetchDay(date) })));
 
 // Casca limpa para as rotas da SPA (login, favoritas...): sem texto pré-renderizado.
-await writeFile(path.join(DIST, "app.html"), shell);
+await writeFile(path.join(DIST, "app.html"), shell.replace(/\s*<link rel="canonical"[^>]*>/, ""));
 await writeFile(
   path.join(DIST, "404.html"),
   withHead(shell, { title: "Página não encontrada | Ondina", description: HOME_DESCRIPTION, url: SITE_URL, noindex: true }),

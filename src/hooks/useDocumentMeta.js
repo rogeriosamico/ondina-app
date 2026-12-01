@@ -51,6 +51,12 @@ export function useDocumentMeta({ title, description, canonical, noindex = false
       setAttr(tag, "href", canonical, cleanups);
     }
     if (noindex) {
+      // Página fora do índice não aponta canonical para outra.
+      const canon = document.head.querySelector('link[rel="canonical"]');
+      if (canon) {
+        canon.remove();
+        cleanups.push(() => document.head.appendChild(canon));
+      }
       const tag = upsert('meta[name="robots"]', () => {
         const m = document.createElement("meta");
         m.name = "robots";

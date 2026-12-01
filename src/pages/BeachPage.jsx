@@ -208,7 +208,7 @@ export default function BeachPage() {
     ? (tideLevel > prevTideLevel ? 'up' : 'down')
     : null;
 
-  if (!beach) return null;
+  if (!beach) return <NotFound />;
 
   const safeHour = Math.min(Math.floor(scrubHour), 23);
   const hourData = beachData?.hours?.[safeHour];
@@ -241,8 +241,6 @@ export default function BeachPage() {
       // clipboard indisponível
     }
   };
-
-  if (!beach) return <NotFound />;
 
   return (
     <div style={{ width: "100%", maxWidth: 680, margin: "0 auto", padding: "0 0 80px" }}>
