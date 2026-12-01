@@ -20,6 +20,7 @@ import AlertsPage from "@/pages/AlertsPage";
 import HowItWorksPage from "@/pages/HowItWorksPage";
 import OnboardingPage from "@/pages/OnboardingPage";
 import ProfilePage from "@/pages/ProfilePage";
+import NotFound from "@/pages/NotFound";
 import { needsOnboarding } from "@/lib/profile";
 import { consumeAuthPending } from "@/lib/auth";
 import { applyPendingFavorites } from "@/lib/visitorMemory";
@@ -120,13 +121,15 @@ export default function App() {
             <Route path="/design-system" element={<DesignSystem />} />
             {/* Escondida: sem link no app, só por URL direta */}
             <Route path="/como-funciona" element={<HowItWorksPage />} />
-            <Route path="*" element={<HomeScreen />} />
 
             {/* Rotas protegidas */}
             <Route path="/favoritos" element={<PrivateRoute><FavoritesPage /></PrivateRoute>} />
             <Route path="/alertas" element={<PrivateRoute><AlertsPage /></PrivateRoute>} />
             <Route path="/bem-vindo" element={<PrivateRoute><OnboardingPage /></PrivateRoute>} />
             <Route path="/perfil" element={<PrivateRoute><ProfilePage /></PrivateRoute>} />
+
+            {/* Qualquer outra URL: 404 (a Vercel devolve dist/404.html com status 404) */}
+            <Route path="*" element={<NotFound />} />
           </Routes>
         </main>
         </ProfileProvider>

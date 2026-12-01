@@ -1,10 +1,11 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   ArrowUp, ArrowDown, Wind, Timer, Sun, Moon, Cloud, CloudMoon, CloudRain, CloudMoonRain,
   CloudLightning, ChevronDown,
 } from "lucide-react";
 import Header from "@/components/Header";
+import { useDocumentMeta } from "@/hooks/useDocumentMeta";
 import InfoBlock from "@/components/InfoBlock";
 import SwellPowerBar from "@/components/SwellPowerBar";
 import TideChart from "@/components/TideChart";
@@ -153,18 +154,7 @@ export default function HowItWorksPage() {
   const navigate = useNavigate();
   const [scrub, setScrub] = useState(8);
 
-  useEffect(() => {
-    const prevTitle = document.title;
-    document.title = "Como o Ondina lê o mar";
-    const meta = document.createElement("meta");
-    meta.name = "robots";
-    meta.content = "noindex, nofollow";
-    document.head.appendChild(meta);
-    return () => {
-      document.title = prevTitle;
-      meta.remove();
-    };
-  }, []);
+  useDocumentMeta({ title: "Como o Ondina lê o mar", noindex: true });
 
   return (
     <div className="hiw">

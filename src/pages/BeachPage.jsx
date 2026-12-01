@@ -2,6 +2,9 @@ import { useState, useEffect, useMemo, useRef } from "react";
 import { useParams, useSearchParams, useNavigate, useLocation } from "react-router-dom";
 import { ChevronLeft, ChevronRight, Calendar, Info, MessageCircle, Send, Mail, ExternalLink, Check, Camera, Heart, ArrowUp, ArrowDown, Wind, Timer, Sun, Cloud, CloudRain, CloudLightning, Moon, CloudMoon, CloudMoonRain } from "lucide-react";
 import { useFavorites } from "@/hooks/useFavorites";
+import { useDocumentMeta } from "@/hooks/useDocumentMeta";
+import NotFound from "@/pages/NotFound";
+import { beachTitle, beachDescription, beachCanonical } from "@/lib/seo";
 import { useAuth } from "@/context/AuthContext";
 import Header from "@/components/Header";
 import AuthGateModal from "@/components/AuthGateModal";
@@ -110,9 +113,10 @@ export default function BeachPage() {
     setCanScrollRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 1);
   };
 
-  useEffect(() => {
-    if (!beach) navigate("/", { replace: true });
-  }, [beach, navigate]);
+  // Canonical sem ?data=: só a página da praia é indexada, não um dia específico.
+  useDocumentMeta(beach
+    ? { title: beachTitle(beach), description: beachDescription(beach), canonical: beachCanonical(beach) }
+    : {});
 
   useEffect(() => {
     if (!beach) return;
@@ -204,7 +208,7 @@ export default function BeachPage() {
     ? (tideLevel > prevTideLevel ? 'up' : 'down')
     : null;
 
-  if (!beach) return null;
+  if (!beach) return <NotFound />;
 
   const safeHour = Math.min(Math.floor(scrubHour), 23);
   const hourData = beachData?.hours?.[safeHour];

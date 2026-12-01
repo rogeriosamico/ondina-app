@@ -1,5 +1,6 @@
 import React, { useState, useRef } from 'react';
 import { Badge } from "@/components/ui/badge";
+import { useDocumentMeta } from "@/hooks/useDocumentMeta";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from "@/components/ui/dropdown-menu";
@@ -41,6 +42,7 @@ function getCSSVar(name) {
 }
 
 const DesignSystem = () => {
+  useDocumentMeta({ title: "Design system | Ondina", noindex: true });
   const [activeTab, setActiveTab] = useState('fundamentos');
   const [activeSubTab, setActiveSubTab] = useState('cores');
   const [sidebarOpen, setSidebarOpen] = useState(true);

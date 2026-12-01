@@ -1,3 +1,14 @@
 {
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+  "rewrites": [
+    { "source": "/login", "destination": "/app.html" },
+    { "source": "/register", "destination": "/app.html" },
+    { "source": "/forgot-password", "destination": "/app.html" },
+    { "source": "/reset-password", "destination": "/app.html" },
+    { "source": "/favoritos", "destination": "/app.html" },
+    { "source": "/alertas", "destination": "/app.html" },
+    { "source": "/bem-vindo", "destination": "/app.html" },
+    { "source": "/perfil", "destination": "/app.html" },
+    { "source": "/como-funciona", "destination": "/app.html" },
+    { "source": "/design-system", "destination": "/app.html" }
+  ]
 }

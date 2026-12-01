@@ -1,0 +1,174 @@
+// Pré-render para SEO, rodado depois do `vite build` (ver docs/specs/seo/fase-1-fundacao-tecnica.md).
+//
+// A partir do dist/index.html gerado pelo Vite, grava:
+//   dist/index.html              home com title/description próprios e links para todas as praias
+//   dist/praia/<slug>/index.html uma por praia, com meta própria e o resumo da previsão
+//   dist/app.html                casca limpa, servida nas rotas da SPA sem página própria (vercel.json)
+//   dist/404.html                casca com noindex; a Vercel devolve com status 404
+//   dist/sitemap.xml             home + praias
+//
+// O texto vai dentro de #root e o React o substitui ao montar. Tem que ser o mesmo
+// conteúdo que o app mostra (nada de cloaking). Se a API falhar, as páginas saem sem o
+// bloco de previsão e o build segue: nunca quebra por causa disso.
+
+process.env.TZ = "America/Sao_Paulo"; // "hoje" é o dia no Brasil, não o do servidor de build
+
+import { readFile, writeFile, mkdir } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+import path from "node:path";
+import { BEACHES_META, CONDITIONS, COND_DESCS } from "../src/lib/constants.js";
+import { regionName } from "../src/lib/locations.js";
+import { getToday, addDays, parseDateLabel, fmtHr } from "../src/lib/dates.js";
+import {
+  SITE_URL, HOME_TITLE, HOME_DESCRIPTION,
+  beachTitle, beachDescription, beachCanonical, beachPlaceShort,
+} from "../src/lib/seo.js";
+
+const DIST = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../dist");
+const API_BASE = (process.env.VITE_API_BASE || "http://localhost:3000").replace(/\/$/, "");
+const DAYS = 3; // hoje + 2
+const TIMEOUT_MS = 30000;
+
+const esc = (s) => String(s)
+  .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+// ── Meta ────────────────────────────────────────────────────────────────────
+
+function setMeta(html, key, value) {
+  const re = new RegExp(`(<meta\\s+(?:name|property)="${key}"\\s+content=")[^"]*(")`);
+  if (!re.test(html)) throw new Error(`prerender: <meta ${key}> não encontrada no index.html`);
+  return html.replace(re, `$1${esc(value)}$2`);
+}
+
+function withHead(html, { title, description, url, noindex = false }) {
+  let out = html.replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`);
+  out = setMeta(out, "description", description);
+  out = setMeta(out, "og:url", url);
+  out = setMeta(out, "og:title", title);
+  out = setMeta(out, "og:description", description);
+  out = setMeta(out, "twitter:title", title);
+  out = setMeta(out, "twitter:description", description);
+  out = out.replace(/(<link rel="canonical" href=")[^"]*(")/, `$1${esc(url)}$2`);
+  if (noindex) {
+    out = out.replace(/\s*<link rel="canonical"[^>]*>/, "");
+    out = out.replace("</title>", `</title>\n  <meta name="robots" content="noindex" />`);
+  }
+  return out;
+}
+
+const withRoot = (html, inner) => html.replace(/<div id="root"><\/div>/, `<div id="root">${inner}</div>`);
+
+// ── Dados ───────────────────────────────────────────────────────────────────
+
+async function fetchDay(date) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  try {
+    const res = await fetch(`${API_BASE}/forecast-all?date=${date}`, { signal: controller.signal });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const json = await res.json();
+    return Object.fromEntries((json.beaches ?? []).map((b) => [b.beach, b]));
+  } catch (err) {
+    console.warn(`[prerender] previsão de ${date} indisponível (${err.message}); segue sem ela`);
+    return {};
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// ── Conteúdo ────────────────────────────────────────────────────────────────
+
+const WRAP = 'style="max-width:680px;margin:0 auto;padding:40px 16px 80px;font-family:system-ui,sans-serif;line-height:1.5"';
+
+// Uma linha por dia: veredito + os números de uma hora representativa (início da melhor
+// janela da API ou meio-dia), com os mesmos labels e formatos do app.
+function dayBlock(date, f) {
+  if (!f?.cond || !f.hours?.length) return "";
+  const cond = CONDITIONS[f.cond]?.label ?? f.cond;
+  const hour = f.bestStart ?? 12;
+  const h = f.hours[hour] ?? f.hours[12];
+  const parts = [];
+  if (h) {
+    parts.push(`Condições às ${fmtHr(h.hour)}: altura total ${h.height}m, período ${h.period}s, vento ${h.windDir} ${h.windSpeed} km/h.`);
+  }
+  const desc = COND_DESCS[f.cond] ?? "";
+  const descEnd = /[.!?]$/.test(desc) ? desc : `${desc}.`;
+  return `<section><h2>${esc(parseDateLabel(date))}: ${esc(cond)}</h2>`
+    + `<p><strong>${esc(cond)}</strong> — ${esc(descEnd)} ${esc(parts.join(" "))}</p></section>`;
+}
+
+function beachBody(name, days) {
+  const meta = BEACHES_META[name];
+  const region = regionName(meta.country, meta.state);
+  const blocks = days.map(({ date, data }) => dayBlock(date, data[name])).join("");
+  return `<div ${WRAP}>`
+    + `<p><a href="/">Ondina</a></p>`
+    + `<h1>Previsão de ondas em ${esc(name)}</h1>`
+    + `<p>${esc(meta.city)}, ${esc(region)}, ${esc(meta.country)}</p>`
+    + (blocks || `<p>A previsão de hoje aparece quando a página termina de carregar.</p>`)
+    + `<p><a href="/">Ver todas as praias</a></p>`
+    + `</div>`;
+}
+
+// Praias agrupadas por país → região, na ordem do BEACHES_META.
+function homeBody() {
+  const groups = new Map();
+  for (const [name, meta] of Object.entries(BEACHES_META)) {
+    const key = `${meta.country}|${meta.state}`;
+    if (!groups.has(key)) groups.set(key, { meta, names: [] });
+    groups.get(key).names.push(name);
+  }
+  const sections = [...groups.values()].map(({ meta, names }) => {
+    const label = meta.country === "Brasil" ? regionName(meta.country, meta.state) : `${regionName(meta.country, meta.state)}, ${meta.country}`;
+    const items = names.map((n) => `<li><a href="/praia/${BEACHES_META[n].slug}">${esc(n)}</a> — ${esc(beachPlaceShort(n))}</li>`).join("");
+    return `<h2>${esc(label)}</h2><ul>${items}</ul>`;
+  }).join("");
+  return `<div ${WRAP}>`
+    + `<h1>Previsão de ondas e surf hoje</h1>`
+    + `<p>Vale cair hoje? A gente lê ondas, vento e maré e dá um veredito simples para cada praia: Bom, Marola, Flat ou Storm.</p>`
+    + sections
+    + `</div>`;
+}
+
+function sitemap(urls, lastmod) {
+  const body = urls.map((u) => `  <url><loc>${esc(u)}</loc><lastmod>${lastmod}</lastmod></url>`).join("\n");
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</urlset>\n`;
+}
+
+// ── Main ────────────────────────────────────────────────────────────────────
+
+const shell = await readFile(path.join(DIST, "index.html"), "utf8");
+const today = getToday();
+const dates = Array.from({ length: DAYS }, (_, i) => addDays(today, i));
+const days = await Promise.all(dates.map(async (date) => ({ date, data: await fetchDay(date) })));
+
+// Casca limpa para as rotas da SPA (login, favoritas...): sem texto pré-renderizado.
+await writeFile(path.join(DIST, "app.html"), shell.replace(/\s*<link rel="canonical"[^>]*>/, ""));
+await writeFile(
+  path.join(DIST, "404.html"),
+  withHead(shell, { title: "Página não encontrada | Ondina", description: HOME_DESCRIPTION, url: SITE_URL, noindex: true }),
+);
+
+const homeUrl = `${SITE_URL}/`;
+await writeFile(
+  path.join(DIST, "index.html"),
+  withRoot(withHead(shell, { title: HOME_TITLE, description: HOME_DESCRIPTION, url: homeUrl }), homeBody()),
+);
+
+let withForecast = 0;
+for (const name of Object.keys(BEACHES_META)) {
+  const { slug } = BEACHES_META[name];
+  if (days.some((d) => d.data[name])) withForecast++;
+  const html = withRoot(
+    withHead(shell, { title: beachTitle(name), description: beachDescription(name), url: beachCanonical(name) }),
+    beachBody(name, days),
+  );
+  const dir = path.join(DIST, "praia", slug);
+  await mkdir(dir, { recursive: true });
+  await writeFile(path.join(dir, "index.html"), html);
+}
+
+const urls = [homeUrl, ...Object.keys(BEACHES_META).map(beachCanonical)];
+await writeFile(path.join(DIST, "sitemap.xml"), sitemap(urls, today));
+
+console.log(`[prerender] ${Object.keys(BEACHES_META).length} praias (${withForecast} com previsão), sitemap com ${urls.length} URLs`);

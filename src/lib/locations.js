@@ -1,4 +1,4 @@
-import { BEACHES_META } from "./constants";
+import { BEACHES_META } from "./constants.js";
 
 // Filtro de local da Home: país → região (estado, distrito, província…) → cidade, um de cada.
 // Tudo sai do BEACHES_META: praia num país novo aparece no filtro sem mexer aqui.
