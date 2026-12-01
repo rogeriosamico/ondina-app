@@ -87,6 +87,7 @@ export default function FavoritesPage() {
                 <BeachCard
                   key={b.beach}
                   name={b.beach}
+                  city={meta?.city}
                   state={meta?.state}
                   country={meta?.country}
                   height={h?.height}

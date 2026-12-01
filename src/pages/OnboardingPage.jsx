@@ -441,6 +441,7 @@ function WelcomeScreen({ name, avatar, favorites, dest }) {
                 <BeachCard
                   key={b.beach}
                   name={b.beach}
+                  city={meta?.city}
                   state={meta?.state}
                   country={meta?.country}
                   height={b.hours?.[currentHour]?.height}

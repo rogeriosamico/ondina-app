@@ -146,6 +146,24 @@ export const SLUG_TO_BEACH = Object.fromEntries(
 
 export const BEACHES = Object.keys(BEACHES_META);
 
+// Nome para exibir quando a cidade aparece logo abaixo (cards e lista de alertas).
+// O nome completo segue sendo o identificador (favoritas, alertas, API); aqui só some o
+// parêntese que repete a cidade: "Praia Grande (Arraial)" + "Arraial do Cabo" → "Praia Grande".
+// Parêntese que não é a cidade fica: "Barra da Tijuca (Pepê)".
+const norm = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+export function beachShortName(name) {
+  const m = name.match(/^(.*\S)\s*\(([^)]+)\)$/);
+  const city = BEACHES_META[name]?.city;
+  return m && city && norm(city).includes(norm(m[2])) ? m[1] : name;
+}
+
+// "Cidade, Estado, País", sem repetir partes iguais.
+export function beachPlaceLabel(name) {
+  const meta = BEACHES_META[name];
+  if (!meta) return "";
+  return [meta.city, meta.state, meta.country].filter((part, i, all) => part && all.indexOf(part) === i).join(", ");
+}
+
 export const CONDITIONS = {
   flat:  { label: "Flat",  color: "var(--text-flat)" },
   marola:{ label: "Marola",color: "var(--text-marola)" },

@@ -9,7 +9,7 @@ import { Switch } from "@/components/ui/switch";
 import { HomeCardSkeleton } from "@/components/Skeleton";
 import StateMessage, { ErrorState } from "@/components/StateMessage";
 import { useAuth } from "@/context/AuthContext";
-import { BEACHES_META } from "@/lib/constants";
+import { BEACHES_META, beachShortName, beachPlaceLabel } from "@/lib/constants";
 import {
   listAlerts, enableAlert, disableAlert, deleteAlert, restoreAlert, ALERTS_CHANGED,
 } from "@/lib/alerts";
@@ -145,10 +145,10 @@ export default function AlertsPage() {
                     }}
                   >
                     <span className="text-headline font-token-bold text-[var(--text-primary)] whitespace-nowrap overflow-hidden text-ellipsis">
-                      {beach}
+                      {beachShortName(beach)}
                     </span>
                     <span className="text-subtitle text-[var(--text-secondary)] mt-[var(--spacing-xs)]">
-                      {meta ? `${meta.state}, ${meta.country}` : ""}{a.enabled ? "" : " · Desligado"}
+                      {meta ? beachPlaceLabel(beach) : ""}{a.enabled ? "" : " · Desligado"}
                     </span>
                   </button>
                   <Switch
