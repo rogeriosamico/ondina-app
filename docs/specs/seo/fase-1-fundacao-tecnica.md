@@ -28,8 +28,8 @@ Fazer cada URL do Ondina devolver HTML real, com título, descrição e texto pr
 
 **Copy:** seguir `docs/specs/content/tone-of-voice.md`.
 - Home: `Ondina — Previsão de ondas e surf hoje nas praias do Brasil`
-- Praia: `Previsão de ondas em {Praia}, {Cidade} ({UF}) hoje | Ondina`
-- Description da praia: `Vale cair hoje em {Praia}? Ondas, vento e maré com veredito simples, atualizado todo dia.`
+- Praia: `Previsão de ondas em {Praia}, {UF} | Ondina` (máx. 60 caracteres; o formato com cidade e "hoje" passava de 70 e o Bing acusava "Title too long")
+- Description da praia: `Vale cair hoje em {Praia}, {Cidade}? Ondas, vento e maré com veredito simples, atualizado todo dia.` (a cidade some se o nome da praia já a contém)
 - Canonical sempre **sem** `?data=`.
 
 ### 1.4 Domínio único
