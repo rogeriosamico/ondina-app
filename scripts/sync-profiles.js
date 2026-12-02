@@ -16,3 +16,16 @@ await writeFile(
     + `export const BEACH_PROFILES = {\n${lines}\n};\n`,
 );
 console.log(`[sync-profiles] ${Object.keys(BEACH_PROFILES).length} perfis`);
+
+// Porto da tábua de maré de cada praia (usado pelas páginas /mare).
+const { getBeach } = require("../../ondina-api/data/beaches.js");
+const { BEACHES_META } = await import("../src/lib/constants.js");
+const harbors = Object.keys(BEACHES_META)
+  .filter((name) => getBeach(name)?.harbor)
+  .map((name) => `  ${JSON.stringify(name)}: ${JSON.stringify(getBeach(name).harbor)},`)
+  .join("\n");
+await writeFile(
+  new URL("../src/data/beachHarbors.js", import.meta.url),
+  `// Gerado por scripts/sync-profiles.js a partir de ondina-api/data/beaches.js. Não editar à mão.\n`
+    + `export const BEACH_HARBORS = {\n${harbors}\n};\n`,
+);

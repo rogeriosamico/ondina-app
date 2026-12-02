@@ -43,6 +43,8 @@ Multiplicar as portas de entrada vindas do Google com páginas que respondem o q
 - Título: `Tábua de maré {Cidade} hoje — horários de maré cheia e baixa | Ondina`.
 - É a página mais trabalhosa da fase, pode ir num PR separado.
 
+**Decisão na execução (12/2026):** páginas por cidade (`/mare/{cidade}`), só onde o porto da tábua fica a até 60 km. No lugar da lista de praias, um card com a melhor praia do dia  e um botão principal para a cidade (ou para a praia, se a cidade só tem uma).
+
 ### 2.5 Página pública de metodologia
 - Hoje `/como-funciona` está escondida com noindex e sem links.
 - Decidir com o usuário se reabre essa página ou se cria `/sobre`.

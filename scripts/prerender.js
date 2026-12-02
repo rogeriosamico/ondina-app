@@ -22,6 +22,10 @@ import { regionName } from "../src/lib/locations.js";
 import { beachAbout } from "../src/lib/beachAbout.js";
 import { HUBS, rankHub, hubHeading, hubTitle, hubDescription, hubCanonical } from "../src/lib/hubs.js";
 import { nearbyBeaches, hubsOfBeach, hubLinkLabel } from "../src/lib/nearby.js";
+import {
+  TIDE_PAGES, tideHeading, tideTitle, tideDescription, tideCanonical, tideLabel, tideMeters,
+  withTideType, bestBeachToday, ESTIMATE_NOTE,
+} from "../src/lib/tidePages.js";
 import { getToday, addDays, parseDateLabel, fmtHr } from "../src/lib/dates.js";
 import {
   SITE_URL, HOME_TITLE, HOME_DESCRIPTION,
@@ -213,6 +217,42 @@ function hubBody(hub, forecasts) {
     + `</div>`;
 }
 
+const TIDE_DAYS = 7;
+
+async function fetchTideDay(beach, date) {
+  try {
+    const res = await fetch(`${API_BASE}/tide?date=${date}&beach=${encodeURIComponent(beach)}`, { signal: AbortSignal.timeout(TIMEOUT_MS) });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const { tides, source } = await res.json();
+    return { date, source, tides: withTideType(tides) };
+  } catch (err) {
+    console.warn(`[prerender] maré de ${beach} em ${date}: ${err.message}`);
+    return null;
+  }
+}
+
+// Mesmo conteúdo da TidePage (a "próxima maré cheia" fica só no app: aqui envelheceria).
+function tideBody(page, days, forecasts) {
+  const table = (day) => (day.source !== "marinha" ? `<p>${ESTIMATE_NOTE}</p>` : "")
+    + `<ul>${day.tides.map((t) => `<li>${t.hour} — ${tideLabel(t)} — ${tideMeters(t.level)}</li>`).join("")}</ul>`;
+  const sections = days.map((d) => `<h2>${esc(parseDateLabel(d.date))}</h2>${table(d)}`);
+  const best = bestBeachToday(page, forecasts);
+  const surf = `<h2>Surf ${esc(page.surfIn)} hoje</h2>`
+    + (best
+      ? `<p><a href="/praia/${BEACHES_META[best].slug}">${esc(best)}</a>: ${CONDITIONS.bom.label}</p>`
+      : "<p>Nenhuma praia está com veredito Bom agora.</p>")
+    + `<p><a href="${page.cta.to}">${esc(page.cta.label)}</a></p>`
+    + (page.stateHub ? `<p><a href="${page.stateHub.path}">Todas as praias ${esc(page.stateHub.of)}</a></p>` : "");
+  return `<div ${WRAP}>`
+    + `<p><a href="/">Ondina</a></p>`
+    + `<h1>${esc(tideHeading(page))}</h1>`
+    + `<p>Referência: ${esc(page.harborName)}</p>`
+    + (sections[0] ?? `<p>A tábua aparece quando a página termina de carregar.</p>`)
+    + surf
+    + sections.slice(1).join("")
+    + `</div>`;
+}
+
 function sitemap(urls, lastmod) {
   const body = urls.map((u) => `  <url><loc>${esc(u)}</loc><lastmod>${lastmod}</lastmod></url>`).join("\n");
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</urlset>\n`;
@@ -263,7 +303,26 @@ for (const hub of HUBS) {
   await writeFile(path.join(dir, "index.html"), html);
 }
 
-const urls = [homeUrl, ...Object.keys(BEACHES_META).map(beachCanonical), ...HUBS.map(hubCanonical)];
+// Uma praia de referência por cidade; poucas de cada vez para não disputar a API.
+for (let i = 0; i < TIDE_PAGES.length; i += 5) {
+  await Promise.all(TIDE_PAGES.slice(i, i + 5).map(async (page) => {
+    const results = await Promise.all(
+      Array.from({ length: TIDE_DAYS }, (_, d) => fetchTideDay(page.beach, addDays(today, d))),
+    );
+    // Só dias seguidos a partir de hoje, para "hoje" nunca ser outro dia.
+    const gap = results.indexOf(null);
+    const tideDays = gap === -1 ? results : results.slice(0, gap);
+    const html = withRoot(
+      withHead(shell, { title: tideTitle(page), description: tideDescription(page), url: tideCanonical(page) }),
+      tideBody(page, tideDays, days[0].data),
+    );
+    const dir = path.join(DIST, page.path);
+    await mkdir(dir, { recursive: true });
+    await writeFile(path.join(dir, "index.html"), html);
+  }));
+}
+
+const urls = [homeUrl, ...Object.keys(BEACHES_META).map(beachCanonical), ...HUBS.map(hubCanonical), ...TIDE_PAGES.map(tideCanonical)];
 await writeFile(path.join(DIST, "sitemap.xml"), sitemap(urls, today));
 
-console.log(`[prerender] ${Object.keys(BEACHES_META).length} praias (${withForecast} com previsão), ${HUBS.length} estados/cidades, sitemap com ${urls.length} URLs`);
+console.log(`[prerender] ${Object.keys(BEACHES_META).length} praias (${withForecast} com previsão), ${HUBS.length} estados/cidades, ${TIDE_PAGES.length} marés, sitemap com ${urls.length} URLs`);
