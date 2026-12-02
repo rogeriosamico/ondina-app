@@ -10,6 +10,7 @@ import PrivateRoute from "@/components/PrivateRoute";
 import AuthModal from "@/components/AuthModal";
 import HomeScreen from "@/pages/HomeScreen";
 import BeachPage from "@/pages/BeachPage";
+import HubPage from "@/pages/HubPage";
 import DesignSystem from "@/pages/DesignSystem";
 import LoginPage from "@/pages/LoginPage";
 import RegisterPage from "@/pages/RegisterPage";
@@ -98,6 +99,11 @@ function AuthRedirectHandler() {
   return null;
 }
 
+function HubRoute() {
+  const { pathname } = useLocation();
+  return <HubPage key={pathname} />;
+}
+
 export default function App() {
   return (
     <BrowserRouter>
@@ -118,6 +124,9 @@ export default function App() {
             {/* Rotas públicas */}
             <Route path="/" element={<HomeScreen />} />
             <Route path="/praia/:slug" element={<BeachPage />} />
+            {/* key: trocar de estado ou cidade começa a página do zero */}
+            <Route path="/surf/:estado" element={<HubRoute />} />
+            <Route path="/surf/:estado/:cidade" element={<HubRoute />} />
             <Route path="/design-system" element={<DesignSystem />} />
             {/* Escondida: sem link no app, só por URL direta */}
             <Route path="/como-funciona" element={<HowItWorksPage />} />

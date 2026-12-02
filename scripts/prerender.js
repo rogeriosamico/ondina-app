@@ -3,9 +3,10 @@
 // A partir do dist/index.html gerado pelo Vite, grava:
 //   dist/index.html              home com title/description próprios e links para todas as praias
 //   dist/praia/<slug>/index.html uma por praia, com meta própria e o resumo da previsão
+//   dist/surf/<estado>[/<cidade>]/index.html   páginas de estado e cidade
 //   dist/app.html                casca limpa, servida nas rotas da SPA sem página própria (vercel.json)
 //   dist/404.html                casca com noindex; a Vercel devolve com status 404
-//   dist/sitemap.xml             home + praias
+//   dist/sitemap.xml             home + praias + estados e cidades
 //
 // O texto vai dentro de #root e o React o substitui ao montar. Tem que ser o mesmo
 // conteúdo que o app mostra (nada de cloaking). Se a API falhar, as páginas saem sem o
@@ -19,6 +20,7 @@ import path from "node:path";
 import { BEACHES_META, CONDITIONS, COND_DESCS } from "../src/lib/constants.js";
 import { regionName } from "../src/lib/locations.js";
 import { beachAbout } from "../src/lib/beachAbout.js";
+import { HUBS, rankHub, hubHeading, hubTitle, hubDescription, hubCanonical } from "../src/lib/hubs.js";
 import { getToday, addDays, parseDateLabel, fmtHr } from "../src/lib/dates.js";
 import {
   SITE_URL, HOME_TITLE, HOME_DESCRIPTION,
@@ -167,6 +169,27 @@ function homeBody() {
     + `</div>`;
 }
 
+// Mesmo conteúdo da HubPage.
+function hubBody(hub, forecasts) {
+  const { rows, summary } = rankHub(hub, forecasts);
+  const link = (href, text) => `<a href="${href}">${esc(text)}</a>`;
+  const trail = [link("/", "Brasil"), ...(hub.parent ? [link(hub.parent.path, hub.parent.name)] : []), esc(hub.name)].join(" › ");
+  const cities = hub.cities.length
+    ? `<h2>Cidades</h2><ul>${hub.cities.map((c) => `<li>${link(c.path, c.name)}</li>`).join("")}</ul>`
+    : "";
+  const beaches = rows.map(({ beach, forecast }) => {
+    const cond = CONDITIONS[forecast?.cond]?.label;
+    return `<li>${link(`/praia/${BEACHES_META[beach].slug}`, beach)} — ${esc(beachPlaceShort(beach))}${cond ? `: ${esc(cond)}` : ""}</li>`;
+  }).join("");
+  return `<div ${WRAP}>`
+    + `<p>${trail}</p>`
+    + `<h1>${esc(hubHeading(hub))}</h1>`
+    + `<p>${esc(summary ?? "A previsão de hoje aparece quando a página termina de carregar.")}</p>`
+    + cities
+    + `<h2>Veja as condições das praias</h2><ul>${beaches}</ul>`
+    + `</div>`;
+}
+
 function sitemap(urls, lastmod) {
   const body = urls.map((u) => `  <url><loc>${esc(u)}</loc><lastmod>${lastmod}</lastmod></url>`).join("\n");
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</urlset>\n`;
@@ -207,7 +230,17 @@ for (const name of Object.keys(BEACHES_META)) {
   await writeFile(path.join(dir, "index.html"), html);
 }
 
-const urls = [homeUrl, ...Object.keys(BEACHES_META).map(beachCanonical)];
+for (const hub of HUBS) {
+  const html = withRoot(
+    withHead(shell, { title: hubTitle(hub), description: hubDescription(hub), url: hubCanonical(hub) }),
+    hubBody(hub, days[0].data),
+  );
+  const dir = path.join(DIST, hub.path);
+  await mkdir(dir, { recursive: true });
+  await writeFile(path.join(dir, "index.html"), html);
+}
+
+const urls = [homeUrl, ...Object.keys(BEACHES_META).map(beachCanonical), ...HUBS.map(hubCanonical)];
 await writeFile(path.join(DIST, "sitemap.xml"), sitemap(urls, today));
 
-console.log(`[prerender] ${Object.keys(BEACHES_META).length} praias (${withForecast} com previsão), sitemap com ${urls.length} URLs`);
+console.log(`[prerender] ${Object.keys(BEACHES_META).length} praias (${withForecast} com previsão), ${HUBS.length} estados/cidades, sitemap com ${urls.length} URLs`);

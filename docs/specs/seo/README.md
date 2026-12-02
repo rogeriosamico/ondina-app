@@ -11,7 +11,7 @@ Ticket-pai no Asana: "Melhorar seo do google" (projeto Ondina). Cada fase é uma
 | Fase | Arquivo | O que resolve | Status |
 |---|---|---|---|
 | 1 | [fase-1-fundacao-tecnica.md](fase-1-fundacao-tecnica.md) | O Google e os LLMs passam a *enxergar* as páginas | feita (01/12/2026) |
-| 2 | [fase-2-paginas-programaticas.md](fase-2-paginas-programaticas.md) | Mais páginas que respondem buscas reais (estado, cidade, maré, FAQ) | em andamento: "Sobre a praia" + FAQ feitos; faltam hubs, links internos e maré |
+| 2 | [fase-2-paginas-programaticas.md](fase-2-paginas-programaticas.md) | Mais páginas que respondem buscas reais (estado, cidade, maré, FAQ) | em andamento: "Sobre a praia", FAQ e páginas de estado e cidade feitos; faltam links internos e maré |
 | 3 | [fase-3-dados-estruturados-e-compartilhamento.md](fase-3-dados-estruturados-e-compartilhamento.md) | Resultado rico no Google + preview bonito no WhatsApp | a fazer |
 | 4 | [fase-4-llms.md](fase-4-llms.md) | Ser citado e recomendado por LLMs | a fazer |
 | 5 | [fase-5-fora-do-site.md](fase-5-fora-do-site.md) | Autoridade: backlinks, Play Store, comunidades | a fazer |
