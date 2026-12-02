@@ -104,6 +104,12 @@ function HubRoute() {
   return <HubPage key={pathname} />;
 }
 
+// key: ir de uma praia para outra ("Praias perto") começa a página do zero.
+function BeachRoute() {
+  const { pathname } = useLocation();
+  return <BeachPage key={pathname} />;
+}
+
 export default function App() {
   return (
     <BrowserRouter>
@@ -123,7 +129,7 @@ export default function App() {
 
             {/* Rotas públicas */}
             <Route path="/" element={<HomeScreen />} />
-            <Route path="/praia/:slug" element={<BeachPage />} />
+            <Route path="/praia/:slug" element={<BeachRoute />} />
             {/* key: trocar de estado ou cidade começa a página do zero */}
             <Route path="/surf/:estado" element={<HubRoute />} />
             <Route path="/surf/:estado/:cidade" element={<HubRoute />} />

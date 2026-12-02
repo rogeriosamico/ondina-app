@@ -21,6 +21,7 @@ import { BEACHES_META, CONDITIONS, COND_DESCS } from "../src/lib/constants.js";
 import { regionName } from "../src/lib/locations.js";
 import { beachAbout } from "../src/lib/beachAbout.js";
 import { HUBS, rankHub, hubHeading, hubTitle, hubDescription, hubCanonical } from "../src/lib/hubs.js";
+import { nearbyBeaches, hubsOfBeach, hubLinkLabel } from "../src/lib/nearby.js";
 import { getToday, addDays, parseDateLabel, fmtHr } from "../src/lib/dates.js";
 import {
   SITE_URL, HOME_TITLE, HOME_DESCRIPTION,
@@ -147,6 +148,15 @@ function aboutBlock(name, todayCond) {
     + `<h2>Perguntas frequentes</h2>${faq}`;
 }
 
+// Mesmo conteúdo do componente BeachLinks.
+function linksBlock(name) {
+  const nearby = nearbyBeaches(name)
+    .map(({ name: n, meta }) => `<li><a href="/praia/${meta.slug}">${esc(n)}</a> — ${esc(beachPlaceShort(n))}</li>`).join("");
+  const hubs = hubsOfBeach(name)
+    .map((h) => `<li><a href="${h.path}">${esc(hubLinkLabel(h))}</a></li>`).join("");
+  return (nearby ? `<h2>Praias perto</h2><ul>${nearby}</ul>` : "") + (hubs ? `<ul>${hubs}</ul>` : "");
+}
+
 function beachBody(name, days) {
   const meta = BEACHES_META[name];
   const region = regionName(meta.country, meta.state);
@@ -157,6 +167,7 @@ function beachBody(name, days) {
     + `<p>${esc(meta.city)}, ${esc(region)}, ${esc(meta.country)}</p>`
     + (blocks || `<p>A previsão de hoje aparece quando a página termina de carregar.</p>`)
     + aboutBlock(name, days[0].data[name]?.cond)
+    + linksBlock(name)
     + `<p><a href="/">Ver todas as praias</a></p>`
     + `</div>`;
 }
