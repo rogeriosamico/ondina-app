@@ -21,6 +21,7 @@ import AlertsPage from "@/pages/AlertsPage";
 import HowItWorksPage from "@/pages/HowItWorksPage";
 import OnboardingPage from "@/pages/OnboardingPage";
 import ProfilePage from "@/pages/ProfilePage";
+import TidePage from "@/pages/TidePage";
 import NotFound from "@/pages/NotFound";
 import { needsOnboarding } from "@/lib/profile";
 import { consumeAuthPending } from "@/lib/auth";
@@ -110,6 +111,11 @@ function BeachRoute() {
   return <BeachPage key={pathname} />;
 }
 
+function TideRoute() {
+  const { pathname } = useLocation();
+  return <TidePage key={pathname} />;
+}
+
 export default function App() {
   return (
     <BrowserRouter>
@@ -133,6 +139,7 @@ export default function App() {
             {/* key: trocar de estado ou cidade começa a página do zero */}
             <Route path="/surf/:estado" element={<HubRoute />} />
             <Route path="/surf/:estado/:cidade" element={<HubRoute />} />
+            <Route path="/mare/:cidade" element={<TideRoute />} />
             <Route path="/design-system" element={<DesignSystem />} />
             {/* Escondida: sem link no app, só por URL direta */}
             <Route path="/como-funciona" element={<HowItWorksPage />} />
