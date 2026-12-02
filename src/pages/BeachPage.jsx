@@ -11,6 +11,7 @@ import AuthGateModal from "@/components/AuthGateModal";
 import { usePostHog } from "@posthog/react";
 import { recordBeachView, addPendingFavorites } from "@/lib/visitorMemory";
 import AlertToggle from "@/components/AlertToggle";
+import BeachAbout from "@/components/BeachAbout";
 import { BeachDetailSkeleton, DayCardSkeleton } from "@/components/Skeleton";
 import TideChart from "@/components/TideChart";
 import TimeSlider from "@/components/TimeSlider";
@@ -112,6 +113,17 @@ export default function BeachPage() {
     setCanScrollLeft(el.scrollLeft > 0);
     setCanScrollRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 1);
   };
+
+  // "Tem onda hoje?" fala sempre de hoje, mesmo com outro dia selecionado.
+  const [today, setToday] = useState(null); // { beach, cond }
+  useEffect(() => {
+    if (!beach) return;
+    const controller = new AbortController();
+    fetchForecast(beach, todayIso, controller.signal)
+      .then(f => setToday({ beach, cond: f?.cond }))
+      .catch(() => {});
+    return () => controller.abort();
+  }, [beach, todayIso]);
 
   // Canonical sem ?data=: só a página da praia é indexada, não um dia específico.
   useDocumentMeta(beach
@@ -482,6 +494,8 @@ export default function BeachPage() {
           <AlertToggle beach={beach} />
         </div>
       </div>}
+
+      <BeachAbout beach={beach} todayCond={today?.beach === beach ? today.cond : undefined} />
 
       <AuthGateModal
         open={authGateOpen}

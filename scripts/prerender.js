@@ -18,6 +18,7 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { BEACHES_META, CONDITIONS, COND_DESCS } from "../src/lib/constants.js";
 import { regionName } from "../src/lib/locations.js";
+import { beachAbout } from "../src/lib/beachAbout.js";
 import { getToday, addDays, parseDateLabel, fmtHr } from "../src/lib/dates.js";
 import {
   SITE_URL, HOME_TITLE, HOME_DESCRIPTION,
@@ -111,6 +112,16 @@ function dayBlock(date, f) {
     + `<p><strong>${esc(cond)}</strong> — ${esc(descEnd)} ${esc(parts.join(" "))}</p></section>`;
 }
 
+// Mesmo conteúdo do componente BeachAbout.
+function aboutBlock(name, todayCond) {
+  const content = beachAbout(name, todayCond);
+  if (!content) return "";
+  const note = content.note ? `<p>${esc(content.note)}</p>` : "";
+  const faq = content.faq.map(({ q, a }) => `<details><summary><h3>${esc(q)}</h3></summary><p>${esc(a)}</p></details>`).join("");
+  return `<h2>Sobre a praia</h2>${note}<p>${esc(content.about)}</p>`
+    + `<h2>Perguntas frequentes</h2>${faq}`;
+}
+
 function beachBody(name, days) {
   const meta = BEACHES_META[name];
   const region = regionName(meta.country, meta.state);
@@ -120,6 +131,7 @@ function beachBody(name, days) {
     + `<h1>Previsão de ondas em ${esc(name)}</h1>`
     + `<p>${esc(meta.city)}, ${esc(region)}, ${esc(meta.country)}</p>`
     + (blocks || `<p>A previsão de hoje aparece quando a página termina de carregar.</p>`)
+    + aboutBlock(name, days[0].data[name]?.cond)
     + `<p><a href="/">Ver todas as praias</a></p>`
     + `</div>`;
 }
