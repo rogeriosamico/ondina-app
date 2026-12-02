@@ -18,8 +18,10 @@ Multiplicar as portas de entrada vindas do Google com páginas que respondem o q
 - Enriquecimento manual: escolher as ~20 praias mais vistas (PostHog) e escrever de 2 a 3 frases reais sobre fundo, nível e crowd, aproveitando `BEACHES.md`.
 
 ### 2.2 Links internos
-- Página da praia: "Praias perto" (mesma cidade ou estado, até 6) + breadcrumb Brasil › Estado › Cidade › Praia, tudo com `<a href>` de verdade.
+- Página da praia: "Praias perto" (mesma cidade ou estado, até 3) + breadcrumb Brasil › Estado › Cidade › Praia, tudo com `<a href>` de verdade.
 - Home: links para os hubs de estado.
+
+**Decisão na execução (12/2026):** sem breadcrumb na página da praia (a trilha do resultado do Google fica para os dados estruturados da fase 3) e a home não muda. No fim da praia: "Praias perto" (3 por distância, mesmo país) e "Ver todas as praias de {Cidade/Estado}".
 
 ### 2.3 Hubs de estado e cidade
 - Rotas `/surf/{estado}` (ex.: `/surf/bahia`) e `/surf/{estado}/{cidade}` (ex.: `/surf/sao-paulo/ubatuba`).

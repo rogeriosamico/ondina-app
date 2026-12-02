@@ -12,6 +12,7 @@ import { usePostHog } from "@posthog/react";
 import { recordBeachView, addPendingFavorites } from "@/lib/visitorMemory";
 import AlertToggle from "@/components/AlertToggle";
 import BeachAbout from "@/components/BeachAbout";
+import BeachLinks from "@/components/BeachLinks";
 import { BeachDetailSkeleton, DayCardSkeleton } from "@/components/Skeleton";
 import TideChart from "@/components/TideChart";
 import TimeSlider from "@/components/TimeSlider";
@@ -496,6 +497,7 @@ export default function BeachPage() {
       </div>}
 
       <BeachAbout beach={beach} todayCond={today?.beach === beach ? today.cond : undefined} />
+      <BeachLinks beach={beach} />
 
       <AuthGateModal
         open={authGateOpen}
