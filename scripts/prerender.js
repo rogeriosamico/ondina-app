@@ -61,16 +61,28 @@ function withHead(html, { title, description, url, noindex = false }) {
   return out;
 }
 
-// Quem tem JavaScript vê só o logo enquanto o app carrega, e não o texto cru piscando. O texto
-// continua no HTML para quem lê sem JS. Se o app não montar em 8s, a capa sai e o texto aparece.
-// O React apaga tudo isso ao montar.
+// Quem tem JavaScript vê só a capa (logo, onda e "Carregando…") enquanto o app carrega, e não o
+// texto cru piscando. O texto da página continua no HTML para quem lê sem JS. O React apaga tudo
+// isso ao montar. A capa só sai antes se o app falhar ao baixar; rede lenta não conta. Por
+// garantia (app que baixa mas não monta), ela também sai depois de 60s.
+// Só CSS, porque aparece antes do app. Os textos da capa vêm de `content`, fora do HTML indexado.
+const WAVE = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='12'%3E"
+  + "%3Cpath d='M0 6Q8 0 16 6T32 6' fill='none' stroke='black' stroke-width='2'/%3E%3C/svg%3E\") 0 0/32px 12px repeat-x";
 const SPLASH = `<style>`
-  + `#splash{position:fixed;inset:0;z-index:1;display:flex;align-items:center;justify-content:center;`
-  + `background:var(--surface-primary,#fff);color:var(--text-primary,#222);font:700 32px var(--font-family,system-ui,sans-serif);`
-  + `animation:splash-out 0s linear 8s forwards}`
-  + `#splash::before{content:"Ondina"}`
+  + `#splash{position:fixed;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;`
+  + `background:var(--surface-primary,#fff);color:var(--text-primary,#222);font-family:var(--font-family,system-ui,sans-serif);`
+  + `animation:splash-out 0s linear 60s forwards}`
+  + `#splash::before{content:"Ondina";font-size:32px;font-weight:700;line-height:1}`
+  // Onda e texto só entram depois de 300ms: em conexão rápida, aparece só o logo.
+  + `#splash i{width:96px;height:12px;background:currentColor;-webkit-mask:${WAVE};mask:${WAVE};opacity:0;`
+  + `animation:splash-in .2s linear .3s forwards,splash-wave .8s linear infinite}`
+  + `#splash::after{content:"Carregando…";font-size:14px;color:var(--text-secondary,#666);opacity:0;animation:splash-in .2s linear .3s forwards}`
+  + `@keyframes splash-wave{to{-webkit-mask-position:32px 0;mask-position:32px 0}}`
+  + `@keyframes splash-in{to{opacity:1}}`
   + `@keyframes splash-out{to{visibility:hidden}}`
-  + `</style><noscript><style>#splash{display:none}</style></noscript><div id="splash" aria-hidden="true"></div>`;
+  + `@media (prefers-reduced-motion:reduce){#splash i{animation:splash-in .2s linear .3s forwards}}`
+  + `</style><noscript><style>#splash{display:none}</style></noscript><div id="splash" aria-hidden="true"><i></i></div>`
+  + `<script>addEventListener("error",function(e){if(e.target&&e.target.type==="module"){var s=document.getElementById("splash");s&&s.remove()}},true)</script>`;
 
 const withRoot = (html, inner) => html.replace(/<div id="root"><\/div>/, () => `<div id="root">${SPLASH}${inner}</div>`);
 
