@@ -59,7 +59,18 @@ function withHead(html, { title, description, url, noindex = false }) {
   return out;
 }
 
-const withRoot = (html, inner) => html.replace(/<div id="root"><\/div>/, `<div id="root">${inner}</div>`);
+// Quem tem JavaScript vê só o logo enquanto o app carrega, e não o texto cru piscando. O texto
+// continua no HTML para quem lê sem JS. Se o app não montar em 8s, a capa sai e o texto aparece.
+// O React apaga tudo isso ao montar.
+const SPLASH = `<style>`
+  + `#splash{position:fixed;inset:0;z-index:1;display:flex;align-items:center;justify-content:center;`
+  + `background:var(--surface-primary,#fff);color:var(--text-primary,#222);font:700 32px var(--font-family,system-ui,sans-serif);`
+  + `animation:splash-out 0s linear 8s forwards}`
+  + `#splash::before{content:"Ondina"}`
+  + `@keyframes splash-out{to{visibility:hidden}}`
+  + `</style><noscript><style>#splash{display:none}</style></noscript><div id="splash" aria-hidden="true"></div>`;
+
+const withRoot = (html, inner) => html.replace(/<div id="root"><\/div>/, () => `<div id="root">${SPLASH}${inner}</div>`);
 
 // ── Dados ───────────────────────────────────────────────────────────────────
 

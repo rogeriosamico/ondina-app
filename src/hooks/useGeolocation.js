@@ -92,7 +92,10 @@ export function useGeolocation() {
 
         setStatus("granted");
       },
-      () => {
+      (err) => {
+        // Falha passageira (aparelho sem sinal, tempo esgotado): segue com a última posição.
+        // Só esquece a posição salva quando a pessoa nega a permissão.
+        if (locationErrorKind(err) !== "blocked" && readCache()) return;
         localStorage.removeItem(GEO_COORDS_KEY);
         localStorage.removeItem(GEO_LABEL_KEY);
         setCoords(null);
