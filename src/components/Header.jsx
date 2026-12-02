@@ -17,6 +17,7 @@ import AuthGateModal from "@/components/AuthGateModal";
 const Header = ({
   variant = 'default',
   title,
+  titleAs = 'h1', // páginas com H1 próprio passam 'p'
   locationLabel,
   // beach variant
   onShare,
@@ -25,6 +26,7 @@ const Header = ({
   className,
 }) => {
   const isBeach = variant === 'beach';
+  const TitleTag = titleAs;
   const { user, openAuthModal } = useAuth();
   const navigate = useNavigate();
   // Favoritas e Alertas ficam no menu de todas as páginas. Sem login, abrem um aviso
@@ -116,12 +118,12 @@ const Header = ({
           </Button>
 
           <div className="flex items-center gap-1 flex-1 min-w-0 justify-center">
-            <h1
+            <TitleTag
               className="text-token-title text-[var(--text-primary)] whitespace-nowrap leading-normal overflow-hidden text-ellipsis"
               title={title}
             >
               {title || 'Nome da Praia'}
-            </h1>
+            </TitleTag>
           </div>
 
           <Menu />
