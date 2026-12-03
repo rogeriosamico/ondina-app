@@ -11,8 +11,7 @@ import AuthGateModal from "@/components/AuthGateModal";
 import { usePostHog } from "@posthog/react";
 import { recordBeachView, addPendingFavorites } from "@/lib/visitorMemory";
 import AlertToggle from "@/components/AlertToggle";
-import BeachAbout from "@/components/BeachAbout";
-import BeachLinks from "@/components/BeachLinks";
+import BeachInfoSheet from "@/components/BeachInfoSheet";
 import { BeachDetailSkeleton, DayCardSkeleton } from "@/components/Skeleton";
 import TideChart from "@/components/TideChart";
 import TimeSlider from "@/components/TimeSlider";
@@ -193,6 +192,13 @@ export default function BeachPage() {
     return () => controller.abort();
   }, [beach, view, weekStart, nextDaysRetry]);
 
+  // "Sobre a praia" aberto é uma entrada no histórico: o "voltar" do celular fecha o sheet.
+  const aboutOpen = Boolean(location.state?.about);
+  const openAbout = () => {
+    posthog?.capture("beach_info_opened", { beach });
+    navigate({ search: location.search }, { state: { about: true } });
+  };
+
   const handleAuthGateConfirm = () => {
     setAuthGateOpen(false);
     localStorage.setItem('authFrom', location.pathname + (location.search || ''));
@@ -267,6 +273,7 @@ export default function BeachPage() {
         title={beach}
         onBack={() => navigate("/")}
         onShare={() => setShareOpen(true)}
+        onAbout={openAbout}
       />
 
       <Tabs value={view} onValueChange={setView}>
@@ -496,8 +503,12 @@ export default function BeachPage() {
         </div>
       </div>}
 
-      <BeachAbout beach={beach} todayCond={today?.beach === beach ? today.cond : undefined} />
-      <BeachLinks beach={beach} />
+      <BeachInfoSheet
+        beach={beach}
+        todayCond={today?.beach === beach ? today.cond : undefined}
+        open={aboutOpen}
+        onClose={() => navigate(-1)}
+      />
 
       <AuthGateModal
         open={authGateOpen}
