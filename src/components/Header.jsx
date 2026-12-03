@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { cn } from "@/lib/utils";
-import { ChevronLeft, Share, MapPin, Heart, Bell, User, Menu as MenuIcon, LogOut, LogIn } from 'lucide-react';
+import { ChevronLeft, Share, MapPin, Heart, Bell, User, Menu as MenuIcon, LogOut, LogIn, BookOpen } from 'lucide-react';
 import { useNavigate, Link } from 'react-router-dom';
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -21,6 +21,7 @@ const Header = ({
   locationLabel,
   // beach variant
   onShare,
+  onAbout,
   // shared
   onBack,
   className,
@@ -57,6 +58,7 @@ const Header = ({
   };
 
   const menuItems = [
+    ...(onAbout ? [{ label: 'Sobre a praia', icon: <BookOpen size={16} />, onClick: onAbout }] : []),
     ...(!user ? [{ label: 'Entrar', icon: <LogIn size={16} />, onClick: () => openAuthModal('login') }] : []),
     { label: 'Favoritas', icon: <Heart size={16} />, onClick: () => openPage('favoritas') },
     { label: 'Alertas', icon: <Bell size={16} />, onClick: () => openPage('alertas') },

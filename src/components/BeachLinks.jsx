@@ -3,14 +3,14 @@ import { ChevronRight } from "lucide-react";
 import { nearbyBeaches, hubsOfBeach, hubLinkLabel } from "@/lib/nearby";
 import { beachPlaceShort } from "@/lib/seo";
 
-const ROW = "flex items-center justify-between gap-[var(--spacing-sm)] min-h-[var(--touch-target)] py-[var(--spacing-md)] border-b border-[var(--border-primary)] text-token-input-label text-[var(--text-primary)]";
+const ROW = "flex items-center justify-between gap-[var(--spacing-sm)] min-h-[var(--touch-target)] py-[var(--spacing-md)] border-b border-[var(--border-primary)] text-token-body text-[var(--text-primary)]";
 // A próxima página começa do topo, não do fim, onde estava o link.
 const toTop = () => window.scrollTo(0, 0);
 
 function Row({ to, title, subtitle }) {
   return (
     <li>
-      <Link to={to} onClick={toTop} className={ROW}>
+      <Link to={to} replace onClick={toTop} className={ROW}>
         <span className="flex flex-col">
           <span className="font-token-bold">{title}</span>
           {subtitle && <span className="text-token-body text-[var(--text-secondary)]">{subtitle}</span>}
@@ -27,10 +27,10 @@ export default function BeachLinks({ beach }) {
   if (!nearby.length && !hubs.length) return null;
 
   return (
-    <nav aria-label="Outras praias" style={{ margin: "40px 16px 0" }}>
+    <nav aria-label="Outras praias" style={{ marginTop: 40 }}>
       {nearby.length > 0 && (
         <>
-          <h2 className="text-token-title-sm text-[var(--text-primary)] mb-[var(--spacing-sm)]">Praias perto</h2>
+          <h2 className="text-token-headline text-[var(--text-primary)] mb-[var(--spacing-sm)]">Praias perto</h2>
           <ul>
             {nearby.map(({ name, meta }) => (
               <Row key={name} to={`/praia/${meta.slug}`} title={name} subtitle={beachPlaceShort(name)} />
