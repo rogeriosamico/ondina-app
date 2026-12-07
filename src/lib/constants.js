@@ -31,6 +31,7 @@ export const BEACHES_META = {
   "Intermares":            { state: "PB", city: "Cabedelo", country: "Brasil", slug: "intermares",             lat: -7.0466,  lng: -34.8413 },
   "Bessa":                 { state: "PB", city: "João Pessoa", country: "Brasil", slug: "bessa",                  lat: -7.0808,  lng: -34.8189 },
   "Praia de Campina":      { state: "PB", city: "Rio Tinto", country: "Brasil", slug: "praia-de-campina",       lat: -6.8098,  lng: -34.9140 },
+  "Ponta de Campina":      { state: "PB", city: "Cabedelo", country: "Brasil", slug: "ponta-de-campina",       lat: -7.0317,  lng: -34.8303 },
   "Barra de Camaratuba":   { state: "PB", city: "Mataraca", country: "Brasil", slug: "barra-de-camaratuba",    lat: -6.5938,  lng: -34.9662 },
   "Pedra do Sal":          { state: "PI", city: "Parnaíba", country: "Brasil", slug: "pedra-do-sal",           lat: -2.8059,  lng: -41.7282 },
 
@@ -88,6 +89,7 @@ export const BEACHES_META = {
   "Ilha do Mel":                { state: "PR", city: "Paranaguá", country: "Brasil", slug: "ilha-do-mel",                 lat: -25.5600,  lng: -48.3050 },
 
   "Praia Brava":                { state: "SC", city: "Itajaí", country: "Brasil", slug: "praia-brava",                 lat: -26.9450,  lng: -48.6320 },
+  "Gravatá":                    { state: "SC", city: "Navegantes", country: "Brasil", slug: "gravata",                 lat: -26.8419,  lng: -48.6312 },
   "Mariscal":                   { state: "SC", city: "Bombinhas", country: "Brasil", slug: "mariscal",                    lat: -27.1774,  lng: -48.4998 },
   "Joaquina":                   { state: "SC", city: "Florianópolis", country: "Brasil", slug: "joaquina",                    lat: -27.6343,  lng: -48.4544 },
   "Praia Mole":                 { state: "SC", city: "Florianópolis", country: "Brasil", slug: "praia-mole",                  lat: -27.6034,  lng: -48.4370 },
