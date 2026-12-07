@@ -3,7 +3,7 @@
 import { readFile } from "node:fs/promises";
 import { ImageResponse } from "@vercel/og";
 import { BEACHES_META, CONDITIONS, SLUG_TO_BEACH, beachShortName } from "../src/lib/constants.js";
-import { getToday, parseDateLabel } from "../src/lib/dates.js";
+import { getToday, parseDateLabel, fmtHr } from "../src/lib/dates.js";
 import { beachPlaceShort } from "../src/lib/seo.js";
 
 process.env.TZ = "America/Sao_Paulo"; // "hoje" é o dia no Brasil, não o do servidor
@@ -16,11 +16,27 @@ const MAX_AGE = 6 * 60 * 60;
 const BG = "#F7F7F7";
 const TEXT = "#282828";
 const TEXT_SECONDARY = "#6C6C6C";
+const BORDER = "#E7E7E7";
 const COND_COLORS = { flat: "#A05D19", marola: "#C1A200", bom: "#009751", storm: "#BA0000" };
+
+const COND_BG = {
+  flat: "rgba(160,93,25,0.1)", marola: "rgba(162,137,6,0.1)",
+  bom: "rgba(0,151,81,0.1)", storm: "rgba(186,0,0,0.1)",
+};
 
 const font = (weight) => readFile(new URL(`./_og/space-grotesk-latin-${weight}-normal.woff`, import.meta.url));
 
 const el = (style, children) => ({ type: "div", props: { style: { display: "flex", ...style }, children } });
+
+// Mesmo desenho do InfoBlock do app: rótulo pequeno, valor em negrito, borda fina.
+const infoBlock = (label, value, aside) =>
+  el({ flex: 1, flexDirection: "column", padding: "22px 28px", border: `2px solid ${BORDER}`, borderRadius: 20 }, [
+    el({ justifyContent: "space-between", fontSize: 28 }, [
+      el({ color: TEXT_SECONDARY }, label),
+      el({ fontWeight: 700 }, aside ?? ""),
+    ]),
+    el({ fontSize: 44, fontWeight: 700, marginTop: 6 }, value),
+  ]);
 
 // Não deixa o cache atravessar a meia-noite: a imagem diz "Hoje".
 function secondsToCache() {
@@ -55,27 +71,33 @@ export async function GET(request) {
     // Mesma hora representativa do pré-render: início da melhor janela, ou meio-dia.
     const hour = forecast.hours?.[forecast.bestStart ?? 12] ?? forecast.hours?.[12];
 
+    // Hierarquia do app: nome e veredito na mesma linha, depois as condições da hora.
     const title = beachShortName(name);
     const image = el(
-      { width: "100%", height: "100%", flexDirection: "column", justifyContent: "space-between", padding: 72, background: BG, color: TEXT, fontFamily: "Space Grotesk" },
+      { width: "100%", height: "100%", flexDirection: "column", justifyContent: "space-between", padding: "52px 64px 56px", background: BG, color: TEXT, fontFamily: "Space Grotesk" },
       [
-        el({ justifyContent: "space-between", alignItems: "center" }, [
-          el({ fontSize: 40, fontWeight: 700 }, "Ondina"),
-          el({ fontSize: 28, color: TEXT_SECONDARY }, parseDateLabel(today)),
+        el({ justifyContent: "space-between", alignItems: "center", paddingBottom: 24, borderBottom: `2px solid ${BORDER}`, fontSize: 30 }, [
+          el({ fontWeight: 700 }, "Ondina"),
+          el({ color: TEXT_SECONDARY }, parseDateLabel(today)),
         ]),
-        el({ flexDirection: "column" }, [
-          el({ fontSize: title.length > 18 ? 68 : 92, fontWeight: 700, lineHeight: 1.1 }, title),
-          el({ fontSize: 34, color: TEXT_SECONDARY, marginTop: 8 }, beachPlaceShort(name)),
+        // Nome à esquerda e veredito à direita, como no card de praia do app (Badge).
+        el({ justifyContent: "space-between", alignItems: "center", gap: 40 }, [
+          el({ flexDirection: "column", flex: 1 }, [
+            el({ fontSize: title.length > 18 ? 60 : 76, fontWeight: 700, lineHeight: 1.15 }, title),
+            el({ fontSize: 30, color: TEXT_SECONDARY }, beachPlaceShort(name)),
+          ]),
+          el({ flexShrink: 0, padding: "22px 44px", borderRadius: 20, fontSize: 60, fontWeight: 700, lineHeight: 1, color: COND_COLORS[forecast.cond], background: COND_BG[forecast.cond] }, cond.label),
         ]),
-        el({ justifyContent: "space-between", alignItems: "flex-end" }, [
-          el({ fontSize: 160, fontWeight: 700, lineHeight: 1, color: COND_COLORS[forecast.cond] }, cond.label),
-          hour
-            ? el({ flexDirection: "column", alignItems: "flex-end" }, [
-                el({ fontSize: 28, color: TEXT_SECONDARY }, "Altura total"),
-                el({ fontSize: 72, fontWeight: 700, lineHeight: 1.1 }, `${hour.height}m`),
-              ])
-            : el({}, ""),
-        ]),
+        hour
+          ? el({ flexDirection: "column" }, [
+              el({ fontSize: 30, fontWeight: 700, marginBottom: 16 }, `Condições às ${fmtHr(hour.hour)}`),
+              el({ gap: 20 }, [
+                infoBlock("Altura total", `${hour.height}m`),
+                infoBlock("Vento", `${hour.windSpeed} km/h`, hour.windDir),
+                infoBlock("Período", `${hour.swellPeriod ?? hour.period}s`),
+              ]),
+            ])
+          : el({}, ""),
       ],
     );
 
