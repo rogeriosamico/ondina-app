@@ -1,6 +1,7 @@
 import { useEffect } from "react";
+import { serializeJsonLd } from "@/lib/jsonLd";
 
-// Atualiza title, description, canonical e robots ao navegar dentro da SPA.
+// Atualiza title, description, canonical, dados estruturados e robots ao navegar dentro da SPA.
 // O HTML inicial de cada página já vem com essas tags do build (scripts/prerender.js);
 // aqui elas acompanham as trocas de rota. Ao sair da página, volta o que estava antes.
 function upsert(selector, create) {
@@ -26,9 +27,21 @@ function setAttr({ el, existed }, attr, value, cleanups) {
   });
 }
 
-export function useDocumentMeta({ title, description, canonical, noindex = false }) {
+export function useDocumentMeta({ title, description, canonical, jsonLd, noindex = false }) {
+  const jsonLdText = jsonLd ? serializeJsonLd(jsonLd) : null;
+
   useEffect(() => {
     const cleanups = [];
+    // O bloco que veio no HTML do build é da página de entrada: sai em qualquer troca de rota.
+    document.getElementById("jsonld")?.remove();
+    if (jsonLdText) {
+      const script = document.createElement("script");
+      script.type = "application/ld+json";
+      script.id = "jsonld";
+      script.textContent = jsonLdText;
+      document.head.appendChild(script);
+      cleanups.push(() => script.remove());
+    }
     if (title) {
       const prev = document.title;
       document.title = title;
@@ -65,5 +78,5 @@ export function useDocumentMeta({ title, description, canonical, noindex = false
       setAttr(tag, "content", "noindex, nofollow", cleanups);
     }
     return () => cleanups.reverse().forEach((fn) => fn());
-  }, [title, description, canonical, noindex]);
+  }, [title, description, canonical, jsonLdText, noindex]);
 }

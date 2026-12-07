@@ -11,6 +11,7 @@ import { HomeCardSkeleton } from "@/components/Skeleton";
 import { ErrorState } from "@/components/StateMessage";
 import NotFound from "@/pages/NotFound";
 import { useDocumentMeta } from "@/hooks/useDocumentMeta";
+import { hubJsonLd } from "@/lib/jsonLd";
 import { fetchForecastAll } from "@/lib/api";
 import { getCachedList, saveCachedList } from "@/lib/listCache";
 import { getToday } from "@/lib/dates";
@@ -27,7 +28,7 @@ export default function HubPage() {
   const [retry, setRetry] = useState(0);
 
   useDocumentMeta(hub
-    ? { title: hubTitle(hub), description: hubDescription(hub), canonical: hubCanonical(hub) }
+    ? { title: hubTitle(hub), description: hubDescription(hub), canonical: hubCanonical(hub), jsonLd: hubJsonLd(hub) }
     : {});
 
   useEffect(() => {

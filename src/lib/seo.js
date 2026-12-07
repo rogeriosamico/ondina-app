@@ -38,4 +38,9 @@ export function beachCanonical(name) {
   return `${SITE_URL}/praia/${BEACHES_META[name].slug}`;
 }
 
+// Imagem de preview com o veredito do dia (api/og.js).
+export function beachOgImage(name) {
+  return `${SITE_URL}/api/og?slug=${BEACHES_META[name].slug}`;
+}
+
 export const NOT_FOUND_TITLE = "Página não encontrada | Ondina";
