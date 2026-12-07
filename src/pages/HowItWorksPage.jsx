@@ -93,6 +93,13 @@ const EXAMPLE_TIDES = [
 ];
 const EXAMPLE_BEST = [{ start: 6, end: 10 }];
 
+const SIZE_ROWS = [
+  ["flat", "Flat", "abaixo de 0,55 m", "abaixo de 0,3 m"],
+  ["marola", "Marola", "0,55 a 0,75 m", "0,3 a 0,7 m"],
+  ["bom", "Bom", "0,75 a 1,8 m", "0,7 a 4 m"],
+  ["storm", "Storm", "1,8 m ou mais", "4 m ou mais"],
+];
+
 function Section({ id, n, title, children, breakBefore = true }) {
   return (
     <section id={id} className={`hiw-section${breakBefore ? " hiw-break" : ""}`}>
@@ -211,7 +218,7 @@ export default function HowItWorksPage() {
               ["flat", "Mar parado ou quase. Não tem onda com tamanho pra surfar."],
               ["marola", "Tem onda, mas pequena, bagunçada ou que não se sustenta. Dá pra brincar, principalmente de longboard, mas vá sem grandes expectativas."],
               ["bom", "Onda com tamanho e organização pra uma boa sessão. É o veredito que a gente torce pra ver."],
-              ["storm", "Muita energia no mar: ondas grandes e fortes, que podem ser perigosas. Storm não é \"melhor que Bom\" — é um aviso. Só pra quem tem experiência, e mesmo assim com cuidado."],
+              ["storm", "O mar passou do tamanho que aquela praia segura: tende a fechar e ficar pesado, e pode ser perigoso. Storm não é \"melhor que Bom\" — é um aviso. Só pra quem tem experiência, e mesmo assim com cuidado."],
             ].map(([c, text]) => (
               <div key={c} className="hiw-card" style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
                 <Badge variant={c} style={{ minWidth: 74, justifyContent: "center" }}>{CONDITIONS[c].label}</Badge>
@@ -280,7 +287,8 @@ export default function HowItWorksPage() {
             <Step n={2} title="Qual o tamanho?">
               <p>
                 O tamanho é o ponto de partida. Muito pequena: <strong>Flat</strong>. Pequena: <strong>Marola</strong>.
-                Média: <strong>Bom</strong>. Grande: <strong>Storm</strong>. Daqui pra frente, as outras perguntas sobem ou
+                Média: <strong>Bom</strong>. Maior do que a praia segura: <strong>Storm</strong>. O que é pequeno ou grande
+                muda de praia pra praia. Daqui pra frente, as outras perguntas sobem ou
                 descem esse veredito um degrau de cada vez.
               </p>
               <SizeGraphic />
@@ -298,10 +306,11 @@ export default function HowItWorksPage() {
             </Step>
             <Step n={4} title="Como tá o vento?">
               <p>
-                Comparamos de onde vem o vento com de onde vem a ondulação. Vento <strong>terral</strong> (soprando contra a
-                ondulação) segura a parede da onda e deixa o mar liso: sobe um degrau, até Bom. Vento <strong>maral</strong>{" "}
-                (soprando junto com a ondulação) bagunça tudo: desce um degrau, ou dois se estiver forte. Vento
-                <strong> lateral</strong> não mexe no veredito.
+                Cada praia está virada pra um lado, então o mesmo vento ajuda numa e atrapalha na outra. Vento{" "}
+                <strong>terral</strong> (soprando da terra pro mar, naquela praia) segura a parede da onda e deixa o mar liso:
+                sobe um degrau, até Bom, mesmo com o mar de período curto. Vento <strong>maral</strong> (soprando do mar pra
+                praia) bagunça tudo: desce um degrau, ou dois se estiver forte. Vento <strong> lateral</strong> não mexe no
+                veredito.
               </p>
               <p>
                 Um detalhe pensado pro longboard: maral fraquinho tira um degrau, mas nunca deixa abaixo de Marola.
@@ -349,17 +358,17 @@ export default function HowItWorksPage() {
           <Curious>
             <p><strong>Energia da ondulação:</strong> altura² × período × 100, em kJ. A que tiver mais energia é a dominante.</p>
             <p><strong>Segunda ondulação:</strong> é ignorada se o período for menor que 6s (mar picado) ou se a dominante tiver pelo menos o dobro de energia. Caso contrário, as alturas são combinadas numa média ponderada pela energia — e só contam se aumentarem a altura.</p>
+            <p><strong>Tamanho:</strong> cada praia tem os seus limites. Dois exemplos:</p>
             <table>
-              <thead><tr><th>Altura</th><th>Ponto de partida</th></tr></thead>
+              <thead><tr><th>Ponto de partida</th><th>Madeiro (RN)</th><th>Itacoatiara (RJ)</th></tr></thead>
               <tbody>
-                <tr><td>abaixo de 0,3 m</td><td><CondDot cond="flat" /> Flat</td></tr>
-                <tr><td>0,3 a 0,7 m</td><td><CondDot cond="marola" /> Marola</td></tr>
-                <tr><td>0,7 a 1,4 m</td><td><CondDot cond="bom" /> Bom</td></tr>
-                <tr><td>1,4 m ou mais</td><td><CondDot cond="storm" /> Storm</td></tr>
+                {SIZE_ROWS.map(([cond, label, ...cells]) => (
+                  <tr key={cond}><td><CondDot cond={cond} /> {label}</td>{cells.map((c, i) => <td key={i}>{c}</td>)}</tr>
+                ))}
               </tbody>
             </table>
             <p><strong>Período:</strong> 8s ou mais transforma Marola em Bom. Abaixo de 6s, Bom vira Marola.</p>
-            <p><strong>Vento:</strong> maral quando a direção do vento fica a menos de 45° da direção da ondulação; terral quando fica a mais de 135°; lateral entre os dois.</p>
+            <p><strong>Vento:</strong> cada praia tem a sua direção de terral. Terral é o vento a menos de 45° dela; maral, a mais de 135°; lateral entre os dois. O terral sobe o degrau mesmo com período curto.</p>
             <table>
               <thead><tr><th>Vento</th><th>Efeito</th></tr></thead>
               <tbody>
@@ -463,7 +472,7 @@ export default function HowItWorksPage() {
               <p>
                 Velocidade em km/h e a sigla de <strong>onde o vento vem</strong>: N (norte), NE (nordeste), E (leste),
                 SE (sudeste), S (sul), SO (sudoeste), O (oeste), NO (noroeste). "NE" quer dizer vento soprando
-                <em> do</em> nordeste. Se ele é terral ou maral depende da direção da ondulação naquela hora. O veredito já
+                <em> do</em> nordeste. Se ele é terral ou maral depende de para onde a praia está virada. O veredito já
                 faz essa conta por você.
               </p>
             </IconRow>

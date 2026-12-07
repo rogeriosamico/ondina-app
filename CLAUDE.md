@@ -9,6 +9,10 @@ Whenever working on this project, read the following files before doing anything
 - [docs/Design.md](docs/Design.md) — design system reference
 - [docs/claude-design-guide.md](docs/claude-design-guide.md) — design guidelines for Claude
 
+## Praia nova ou perfil alterado
+
+Antes de editar, ler a seção "Como cadastrar uma nova praia com perfil" do [../BEACHES.md](../BEACHES.md) e cumprir **todos** os passos para cada praia, mesmo em pedido curto: coordenada conferida, páginas de surf abertas (não só busca), **vento terral** (`offshoreDirs`), **tamanho da onda** (`heights`), ficha em `../ondina-api/docs/fichas-praias.md` com a origem de cada valor e `npm run check:beaches` sem erro na API. Praia sem isso não está cadastrada.
+
 ## Analytics
 
 - [docs/analytics/USER_BEHAVIOR.md](docs/analytics/USER_BEHAVIOR.md) — o que sabemos do comportamento dos usuários (PostHog). Consultar antes de priorizar features; atualizar com `/ondina-insights`.
