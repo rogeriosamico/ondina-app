@@ -29,8 +29,9 @@ import {
 import { getToday, addDays, parseDateLabel, fmtHr } from "../src/lib/dates.js";
 import {
   SITE_URL, HOME_TITLE, HOME_DESCRIPTION,
-  beachTitle, beachDescription, beachCanonical, beachPlaceShort,
+  beachTitle, beachDescription, beachCanonical, beachPlaceShort, beachOgImage,
 } from "../src/lib/seo.js";
+import { homeJsonLd, beachJsonLd, hubJsonLd, serializeJsonLd } from "../src/lib/jsonLd.js";
 
 const DIST = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../dist");
 const API_BASE = (process.env.VITE_API_BASE || "http://localhost:3000").replace(/\/$/, "");
@@ -50,7 +51,7 @@ function setMeta(html, key, value) {
   return html.replace(re, `$1${esc(value)}$2`);
 }
 
-function withHead(html, { title, description, url, noindex = false }) {
+function withHead(html, { title, description, url, image, jsonLd, noindex = false }) {
   let out = html.replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`);
   out = setMeta(out, "description", description);
   out = setMeta(out, "og:url", url);
@@ -59,6 +60,14 @@ function withHead(html, { title, description, url, noindex = false }) {
   out = setMeta(out, "twitter:title", title);
   out = setMeta(out, "twitter:description", description);
   out = out.replace(/(<link rel="canonical" href=")[^"]*(")/, `$1${esc(url)}$2`);
+  if (image) {
+    out = setMeta(out, "og:image", image);
+    out = setMeta(out, "twitter:image", image);
+  }
+  if (jsonLd) {
+    const script = `<script type="application/ld+json" id="jsonld">${serializeJsonLd(jsonLd)}</script>`;
+    out = out.replace("</head>", () => `  ${script}\n</head>`);
+  }
   if (noindex) {
     out = out.replace(/\s*<link rel="canonical"[^>]*>/, "");
     out = out.replace("</title>", `</title>\n  <meta name="robots" content="noindex" />`);
@@ -277,7 +286,7 @@ await writeFile(
 const homeUrl = `${SITE_URL}/`;
 await writeFile(
   path.join(DIST, "index.html"),
-  withRoot(withHead(shell, { title: HOME_TITLE, description: HOME_DESCRIPTION, url: homeUrl }), homeBody()),
+  withRoot(withHead(shell, { title: HOME_TITLE, description: HOME_DESCRIPTION, url: homeUrl, jsonLd: homeJsonLd() }), homeBody()),
 );
 
 let withForecast = 0;
@@ -285,7 +294,10 @@ for (const name of Object.keys(BEACHES_META)) {
   const { slug } = BEACHES_META[name];
   if (days.some((d) => d.data[name])) withForecast++;
   const html = withRoot(
-    withHead(shell, { title: beachTitle(name), description: beachDescription(name), url: beachCanonical(name) }),
+    withHead(shell, {
+      title: beachTitle(name), description: beachDescription(name), url: beachCanonical(name),
+      image: beachOgImage(name), jsonLd: beachJsonLd(name, { todayCond: days[0].data[name]?.cond, modified: today }),
+    }),
     beachBody(name, days),
   );
   const dir = path.join(DIST, "praia", slug);
@@ -295,7 +307,7 @@ for (const name of Object.keys(BEACHES_META)) {
 
 for (const hub of HUBS) {
   const html = withRoot(
-    withHead(shell, { title: hubTitle(hub), description: hubDescription(hub), url: hubCanonical(hub) }),
+    withHead(shell, { title: hubTitle(hub), description: hubDescription(hub), url: hubCanonical(hub), jsonLd: hubJsonLd(hub) }),
     hubBody(hub, days[0].data),
   );
   const dir = path.join(DIST, hub.path);

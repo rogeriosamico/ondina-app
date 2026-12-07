@@ -27,8 +27,8 @@ export default defineConfig([
     },
   },
   {
-    // Scripts de build rodam no Node
-    files: ['scripts/**/*.js'],
+    // Scripts de build e funções da Vercel rodam no Node
+    files: ['scripts/**/*.js', 'api/**/*.js'],
     languageOptions: { globals: globals.node },
   },
 ])

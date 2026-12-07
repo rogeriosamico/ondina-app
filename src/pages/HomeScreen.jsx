@@ -19,6 +19,7 @@ import { getToday, parseDateLabel } from "@/lib/dates";
 import { getCachedList, saveCachedList } from "@/lib/listCache";
 import { useGeolocation } from "@/hooks/useGeolocation";
 import { useDocumentMeta } from "@/hooks/useDocumentMeta";
+import { homeJsonLd } from "@/lib/jsonLd";
 import { HOME_TITLE, HOME_DESCRIPTION, SITE_URL } from "@/lib/seo";
 import { haversineKm } from "@/lib/geo";
 import { normalize, matchesBeach } from "@/lib/search";
@@ -71,7 +72,7 @@ function FilterChip({ label, dot, onRemove }) {
 
 export default function HomeScreen() {
   const navigate = useNavigate();
-  useDocumentMeta({ title: HOME_TITLE, description: HOME_DESCRIPTION, canonical: `${SITE_URL}/` });
+  useDocumentMeta({ title: HOME_TITLE, description: HOME_DESCRIPTION, canonical: `${SITE_URL}/`, jsonLd: homeJsonLd() });
   const { user, openAuthModal } = useAuth();
   const { profile, status: profileStatus } = useProfile();
   const [bannerHidden, setBannerHidden] = useState(bannerSnoozed);

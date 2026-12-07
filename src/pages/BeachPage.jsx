@@ -3,6 +3,7 @@ import { useParams, useSearchParams, useNavigate, useLocation, Navigate } from "
 import { ChevronLeft, ChevronRight, Calendar, Info, MessageCircle, Send, Mail, ExternalLink, Check, Camera, Heart, ArrowUp, ArrowDown, Wind, Timer, Sun, Cloud, CloudRain, CloudLightning, Moon, CloudMoon, CloudMoonRain } from "lucide-react";
 import { useFavorites } from "@/hooks/useFavorites";
 import { useDocumentMeta } from "@/hooks/useDocumentMeta";
+import { beachJsonLd } from "@/lib/jsonLd";
 import NotFound from "@/pages/NotFound";
 import { beachTitle, beachDescription, beachCanonical } from "@/lib/seo";
 import { useAuth } from "@/context/AuthContext";
@@ -127,7 +128,8 @@ export default function BeachPage() {
 
   // Canonical sem ?data=: só a página da praia é indexada, não um dia específico.
   useDocumentMeta(beach
-    ? { title: beachTitle(beach), description: beachDescription(beach), canonical: beachCanonical(beach) }
+    ? { title: beachTitle(beach), description: beachDescription(beach), canonical: beachCanonical(beach),
+        jsonLd: beachJsonLd(beach, { todayCond: today?.beach === beach ? today.cond : undefined }) }
     : {});
 
   useEffect(() => {
@@ -241,7 +243,10 @@ export default function BeachPage() {
 
   const shareUrl = window.location.href;
 
+  const trackShare = (channel) => posthog?.capture("beach_shared", { beach, channel });
+
   const handleInstagramShare = async () => {
+    trackShare("instagram");
     if (navigator.share) {
       try {
         await navigator.share({ title: 'Ondina', url: shareUrl });
@@ -257,6 +262,7 @@ export default function BeachPage() {
   };
 
   const handleCopyLink = async () => {
+    trackShare("copy");
     try {
       await navigator.clipboard.writeText(shareUrl);
       setCopyConfirmed(true);
@@ -554,7 +560,7 @@ export default function BeachPage() {
               ].map(({ id, label, icon, href, target, onClick }) => (
                 href
                   ? (
-                    <a key={id} href={href} target={target} rel={target ? 'noopener noreferrer' : undefined} className="shrink-0">
+                    <a key={id} href={href} onClick={() => trackShare(id)} target={target} rel={target ? 'noopener noreferrer' : undefined} className="shrink-0">
                       <Button variant="outline" className="h-[var(--touch-target)] gap-2 whitespace-nowrap">
                         {icon}{label}
                       </Button>
