@@ -35,6 +35,7 @@ import { SLUG_TO_BEACH, CONDITIONS, normalizeSlug } from "@/lib/constants";
 import { fetchForecast, fetchTide } from "@/lib/api";
 import { getToday, getMaxDay, addDays, isValidDate, parseDateLabel, shortDateLabel, fmtHr, shortRangeLabel } from "@/lib/dates";
 import { swellSegs } from "@/lib/swell";
+import { todaySummary } from "@/lib/todaySummary";
 import { parseTidePts, interpolateTideLevel, getBestHourRanges } from "@/lib/tides";
 
 function weatherIcon(code, isDay = true) {
@@ -240,6 +241,7 @@ export default function BeachPage() {
   const hourData = beachData?.hours?.[safeHour];
   const dayCond = beachData?.cond;
   const condColor = dayCond ? CONDITIONS[dayCond]?.color : "var(--text-secondary)";
+  const summary = pageDay === todayIso ? todaySummary(beach, beachData) : null;
 
   const shareUrl = window.location.href;
 
@@ -362,6 +364,12 @@ export default function BeachPage() {
             ) : beachData && hourData ? (
 
               <div>
+
+                {summary && (
+                  <p className="text-token-body text-[var(--text-primary)] mb-[var(--spacing-md)]">
+                    {summary.before}<strong>{summary.verdict}</strong>{summary.after}
+                  </p>
+                )}
 
                 <div style={{ marginBottom: "var(--spacing-md)" }}>
                   <span className="text-headline font-token-bold text-[var(--text-primary)]">

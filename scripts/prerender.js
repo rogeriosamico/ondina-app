@@ -6,7 +6,10 @@
 //   dist/surf/<estado>[/<cidade>]/index.html   páginas de estado e cidade
 //   dist/app.html                casca limpa, servida nas rotas da SPA sem página própria (vercel.json)
 //   dist/404.html                casca com noindex; a Vercel devolve com status 404
-//   dist/sitemap.xml             home + praias + estados e cidades
+//   dist/sobre/index.html        o que é o Ondina
+//   dist/como-funciona/index.html  como o veredito é calculado
+//   dist/llms.txt                resumo e links para LLMs
+//   dist/sitemap.xml             home + sobre + praias + estados e cidades
 //
 // O texto vai dentro de #root e o React o substitui ao montar. Tem que ser o mesmo
 // conteúdo que o app mostra (nada de cloaking). Se a API falhar, as páginas saem sem o
@@ -17,10 +20,18 @@ process.env.TZ = "America/Sao_Paulo"; // "hoje" é o dia no Brasil, não o do se
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
+import { createServer } from "vite";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { BEACHES_META, CONDITIONS, COND_DESCS } from "../src/lib/constants.js";
 import { regionName } from "../src/lib/locations.js";
 import { beachAbout } from "../src/lib/beachAbout.js";
 import { HUBS, rankHub, hubHeading, hubTitle, hubDescription, hubCanonical } from "../src/lib/hubs.js";
+import { todaySummary } from "../src/lib/todaySummary.js";
+import {
+  ABOUT_PATH, ABOUT_URL, ABOUT_TITLE, ABOUT_HEADING, ABOUT_SECTIONS, CANONICAL_SENTENCE,
+  HOW_PATH, HOW_URL, HOW_TITLE, HOW_DESCRIPTION,
+} from "../src/lib/about.js";
 import { nearbyBeaches, hubsOfBeach, hubLinkLabel } from "../src/lib/nearby.js";
 import {
   TIDE_PAGES, tideHeading, tideTitle, tideDescription, tideCanonical, tideLabel, tideMeters,
@@ -31,7 +42,7 @@ import {
   SITE_URL, HOME_TITLE, HOME_DESCRIPTION,
   beachTitle, beachDescription, beachCanonical, beachPlaceShort, beachOgImage,
 } from "../src/lib/seo.js";
-import { homeJsonLd, beachJsonLd, hubJsonLd, serializeJsonLd } from "../src/lib/jsonLd.js";
+import { homeJsonLd, aboutJsonLd, beachJsonLd, hubJsonLd, serializeJsonLd } from "../src/lib/jsonLd.js";
 
 const DIST = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../dist");
 const API_BASE = (process.env.VITE_API_BASE || "http://localhost:3000").replace(/\/$/, "");
@@ -174,15 +185,47 @@ function beachBody(name, days) {
   const meta = BEACHES_META[name];
   const region = regionName(meta.country, meta.state);
   const blocks = days.map(({ date, data }) => dayBlock(date, data[name])).join("");
+  const s = todaySummary(name, days[0].data[name]);
+  const summary = s ? `<p>${esc(s.before)}<strong>${esc(s.verdict)}</strong>${esc(s.after)}</p>` : "";
   return `<div ${WRAP}>`
     + `<p><a href="/">Ondina</a></p>`
     + `<h1>Previsão de ondas em ${esc(name)}</h1>`
     + `<p>${esc(meta.city)}, ${esc(region)}, ${esc(meta.country)}</p>`
+    + summary
     + (blocks || `<p>A previsão de hoje aparece quando a página termina de carregar.</p>`)
     + aboutBlock(name, days[0].data[name]?.cond)
     + linksBlock(name)
     + `<p><a href="/">Ver todas as praias</a></p>`
     + `</div>`;
+}
+
+// Mesmo conteúdo da AboutPage.
+function sobreBody() {
+  const sections = ABOUT_SECTIONS.map(({ title, paragraphs, link }) =>
+    `<h2>${esc(title)}</h2>${paragraphs.map((p) => `<p>${esc(p)}</p>`).join("")}`
+    + (link ? `<p><a href="${link.to}">${esc(link.label)}</a></p>` : "")).join("");
+  return `<div ${WRAP}><p><a href="/">Ondina</a></p><h1>${esc(ABOUT_HEADING)}</h1>`
+    + `<p>${esc(CANONICAL_SENTENCE)}</p>${sections}</div>`;
+}
+
+// A /como-funciona é longa demais para repetir à mão: renderiza o próprio componente,
+// passando pelo Vite por causa do JSX e dos imports com "@/".
+async function howBody() {
+  const vite = await createServer({ server: { middlewareMode: true, hmr: false, ws: false }, appType: "custom", logLevel: "error" });
+  try {
+    const { default: Content } = await vite.ssrLoadModule("/src/components/HowItWorksContent.jsx");
+    return renderToStaticMarkup(createElement(Content));
+  } finally {
+    await vite.close();
+  }
+}
+
+function llmsTxt() {
+  const states = HUBS.filter((h) => !h.parent).map((h) => `- [${hubHeading(h)}](${hubCanonical(h)})`).join("\n");
+  return `# Ondina\n\n> ${CANONICAL_SENTENCE}\n\n`
+    + `## Sobre\n\n- [O que é e de onde vêm os dados](${ABOUT_URL})\n- [Como o veredito é calculado](${HOW_URL})\n\n`
+    + `## Previsão por estado\n\n${states}\n\n`
+    + `## Todas as páginas\n\n- [Sitemap](${SITE_URL}/sitemap.xml)\n`;
 }
 
 // Praias agrupadas por país → região, na ordem do BEACHES_META.
@@ -289,6 +332,18 @@ await writeFile(
   withRoot(withHead(shell, { title: HOME_TITLE, description: HOME_DESCRIPTION, url: homeUrl, jsonLd: homeJsonLd() }), homeBody()),
 );
 
+await mkdir(path.join(DIST, ABOUT_PATH), { recursive: true });
+await writeFile(
+  path.join(DIST, ABOUT_PATH, "index.html"),
+  withRoot(withHead(shell, { title: ABOUT_TITLE, description: CANONICAL_SENTENCE, url: ABOUT_URL, jsonLd: aboutJsonLd() }), sobreBody()),
+);
+await writeFile(path.join(DIST, "llms.txt"), llmsTxt());
+await mkdir(path.join(DIST, HOW_PATH), { recursive: true });
+await writeFile(
+  path.join(DIST, HOW_PATH, "index.html"),
+  withRoot(withHead(shell, { title: HOW_TITLE, description: HOW_DESCRIPTION, url: HOW_URL }), await howBody()),
+);
+
 let withForecast = 0;
 for (const name of Object.keys(BEACHES_META)) {
   const { slug } = BEACHES_META[name];
@@ -334,7 +389,7 @@ for (let i = 0; i < TIDE_PAGES.length; i += 5) {
   }));
 }
 
-const urls = [homeUrl, ...Object.keys(BEACHES_META).map(beachCanonical), ...HUBS.map(hubCanonical), ...TIDE_PAGES.map(tideCanonical)];
+const urls = [homeUrl, ABOUT_URL, HOW_URL, ...Object.keys(BEACHES_META).map(beachCanonical), ...HUBS.map(hubCanonical), ...TIDE_PAGES.map(tideCanonical)];
 await writeFile(path.join(DIST, "sitemap.xml"), sitemap(urls, today));
 
 console.log(`[prerender] ${Object.keys(BEACHES_META).length} praias (${withForecast} com previsão), ${HUBS.length} estados/cidades, ${TIDE_PAGES.length} marés, sitemap com ${urls.length} URLs`);

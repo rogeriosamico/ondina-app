@@ -156,7 +156,7 @@ export function WindGraphic() {
     </div>
   );
   return (
-    <Figure note="O Ondina compara a direção do vento com a direção da ondulação.">
+    <Figure note="O Ondina compara a direção do vento com o lado pra onde a praia está virada.">
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))", gap: 8 }}>
         {panel("Terral", "contra a onda: sobe um degrau", "bom", <Arrow x1={120} y1={24} x2={50} y2={24} />, clean)}
         {panel("Maral", "junto com a onda: desce um ou dois", "flat", <Arrow x1={40} y1={24} x2={110} y2={24} />, messy)}

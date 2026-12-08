@@ -22,6 +22,7 @@ import HowItWorksPage from "@/pages/HowItWorksPage";
 import OnboardingPage from "@/pages/OnboardingPage";
 import ProfilePage from "@/pages/ProfilePage";
 import TidePage from "@/pages/TidePage";
+import AboutPage from "@/pages/AboutPage";
 import NotFound from "@/pages/NotFound";
 import { needsOnboarding } from "@/lib/profile";
 import { consumeAuthPending } from "@/lib/auth";
@@ -140,6 +141,7 @@ export default function App() {
             <Route path="/surf/:estado" element={<HubRoute />} />
             <Route path="/surf/:estado/:cidade" element={<HubRoute />} />
             <Route path="/mare/:cidade" element={<TideRoute />} />
+            <Route path="/sobre" element={<AboutPage />} />
             <Route path="/design-system" element={<DesignSystem />} />
             {/* Escondida: sem link no app, só por URL direta */}
             <Route path="/como-funciona" element={<HowItWorksPage />} />

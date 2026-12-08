@@ -8,7 +8,6 @@
     { "source": "/alertas", "destination": "/app.html" },
     { "source": "/bem-vindo", "destination": "/app.html" },
     { "source": "/perfil", "destination": "/app.html" },
-    { "source": "/como-funciona", "destination": "/app.html" },
     { "source": "/design-system", "destination": "/app.html" }
   ]
 }
