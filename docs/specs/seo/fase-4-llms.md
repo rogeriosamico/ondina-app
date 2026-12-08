@@ -10,6 +10,11 @@
 
 `llms.txt` não faz diferença mensurável hoje. Entra aqui porque é barato, sem expectativa.
 
+## Decisões na execução (08/12/2026)
+- `/sobre` **sem link visível** no app (decisão do usuário): só URL, sitemap e llms.txt.
+- `/como-funciona` passa a ser indexada e pré-renderizada; o único link no app está na `/sobre`.
+- `/sobre` sem contato e sem "quem faz".
+
 ## Itens
 
 ### 4.1 Página `/sobre` que define a entidade

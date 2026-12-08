@@ -55,6 +55,18 @@ Registrar aqui só o que foi decidido de fato, com data e o dado que motivou.
 - **Sem UTM:** o LinkedIn só aparece pelo referrer, e o navegador interno do app manda tráfego como "direto".
 - **Tráfego interno:** o filtro de contas de teste (coorte 307233) não exclui quase nada em produção. Se o time usa o app em produção, os recorrentes de PE podem ser vocês.
 
+## Visitas vindas de LLMs (SEO fase 4)
+
+Medir: sessões com `$referring_domain` em `chatgpt.com`, `chat.openai.com`, `perplexity.ai`, `claude.ai`, `gemini.google.com`, `copilot.microsoft.com`. Insight no PostHog ainda não criado.
+
+Checagem mensal manual (o Ondina aparece? em que posição?):
+
+| Data | Pergunta | ChatGPT | Claude | Perplexity | Gemini |
+|---|---|---|---|---|---|
+| | qual o melhor app de previsão de ondas no Brasil? | | | | |
+| | previsão de surf em Itacaré hoje | | | | |
+| | onde ver previsão de ondas em Ubatuba | | | | |
+
 ## Histórico de leituras
 
 | Data | Período | Usuários | Snapshot |

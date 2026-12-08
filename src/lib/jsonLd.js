@@ -4,6 +4,7 @@
 // A página da praia não leva BreadcrumbList porque ela não mostra breadcrumb.
 import { BEACHES_META } from "./constants.js";
 import { beachAbout } from "./beachAbout.js";
+import { ABOUT_URL, ABOUT_TITLE, CANONICAL_SENTENCE } from "./about.js";
 import { hubHeading, hubDescription, hubCanonical } from "./hubs.js";
 import { SITE_URL, HOME_DESCRIPTION, beachTitle, beachDescription, beachCanonical } from "./seo.js";
 
@@ -22,6 +23,13 @@ export function homeJsonLd() {
       offers: { "@type": "Offer", price: 0, priceCurrency: "BRL" },
     },
   );
+}
+
+export function aboutJsonLd() {
+  return graph({
+    "@type": "AboutPage", "@id": ABOUT_URL, url: ABOUT_URL, name: ABOUT_TITLE, description: CANONICAL_SENTENCE,
+    inLanguage: "pt-BR", isPartOf: { "@id": SITE_ID }, about: { "@id": ORG_ID },
+  });
 }
 
 // `modified` (data do build) só vai no HTML estático; `todayCond` é o veredito de hoje.
