@@ -81,7 +81,7 @@ export default function HomeScreen() {
   const [recentNames] = useState(getRecentBeaches);
   const currentHour = new Date().getHours();
   const todayIso = getToday();
-  const { status: geoStatus, coords, cityLabel } = useGeolocation();
+  const { status: geoStatus, coords, cityLabel, refresh: refreshLocation } = useGeolocation();
 
   const [query, setQuery] = useState("");
   const [selectedDay, setSelectedDay] = useState(() => {
@@ -296,6 +296,7 @@ export default function HomeScreen() {
       <Header
         variant={geoStatus === "granted" ? "location" : "default"}
         locationLabel={cityLabel}
+        onLocationClick={refreshLocation}
       />
 
       {showProfileBanner && (
