@@ -19,6 +19,7 @@ const Header = ({
   title,
   titleAs = 'h1', // páginas com H1 próprio passam 'p'
   locationLabel,
+  onLocationClick, // toque na localização (atualiza a posição)
   // beach variant
   onShare,
   onAbout,
@@ -149,10 +150,21 @@ const Header = ({
       ) : (
         // location variant
         <div className="flex flex-col gap-[var(--spacing-xs)]">
-          <div className="flex items-center gap-1 text-token-subtitle text-[var(--text-secondary)]">
-            <MapPin size={14} />
-            <span>{locationLabel || 'Localização ativa'}</span>
-          </div>
+          {onLocationClick ? (
+            <button
+              type="button"
+              onClick={onLocationClick}
+              className="flex items-center gap-1 text-token-subtitle text-[var(--text-secondary)] self-start"
+            >
+              <MapPin size={14} />
+              <span>{locationLabel || 'Localização ativa'}</span>
+            </button>
+          ) : (
+            <div className="flex items-center gap-1 text-token-subtitle text-[var(--text-secondary)]">
+              <MapPin size={14} />
+              <span>{locationLabel || 'Localização ativa'}</span>
+            </div>
+          )}
           {logo}
         </div>
       )}

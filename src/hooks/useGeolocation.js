@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { reverseGeocode } from "@/lib/geo";
 
 const GEO_COORDS_KEY = "geo_coords";
@@ -17,7 +17,7 @@ export function requestLocation() {
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         const coords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-        localStorage.setItem(GEO_COORDS_KEY, JSON.stringify(coords));
+        saveCoords(coords);
         // O nome da cidade é só para o header da home; não precisa esperar.
         reverseGeocode(coords.lat, coords.lng).then((label) => {
           if (label) localStorage.setItem(GEO_LABEL_KEY, label);
@@ -67,43 +67,78 @@ function readCache() {
   }
 }
 
+const GEO_TS_KEY = "geo_ts";
+const REFRESH_AFTER_MS = 6 * 60 * 60 * 1000;
+
+function saveCoords(coords) {
+  localStorage.setItem(GEO_COORDS_KEY, JSON.stringify(coords));
+  localStorage.setItem(GEO_TS_KEY, String(Date.now()));
+}
+
+function isStale() {
+  const ts = Number(localStorage.getItem(GEO_TS_KEY));
+  return !ts || Date.now() - ts > REFRESH_AFTER_MS;
+}
+
+function clearCache() {
+  localStorage.removeItem(GEO_COORDS_KEY);
+  localStorage.removeItem(GEO_LABEL_KEY);
+  localStorage.removeItem(GEO_TS_KEY);
+}
+
+// Com posição salva, não chama a API ao abrir: no PWA o navegador pergunta de novo
+// a cada abertura. Só atualiza em segundo plano se a permissão já estiver concedida
+// (sem modal); fora isso, usa a última posição. A pessoa pode atualizar com refresh().
 export function useGeolocation() {
   const [coords, setCoords] = useState(() => readCache());
   const [cityLabel, setCityLabel] = useState(() => localStorage.getItem(GEO_LABEL_KEY));
   const [status, setStatus] = useState(() => readCache() ? "granted" : "pending");
+
+  const fetchPosition = useCallback(() => {
+    if (!navigator.geolocation) return;
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        const { latitude: lat, longitude: lng } = pos.coords;
+        const newCoords = { lat, lng };
+        setCoords(newCoords);
+        saveCoords(newCoords);
+        setStatus("granted");
+
+        const label = await reverseGeocode(lat, lng);
+        setCityLabel(label);
+        if (label) localStorage.setItem(GEO_LABEL_KEY, label);
+      },
+      (err) => {
+        // Falha passageira: segue com a última posição. Só esquece quando negada.
+        if (locationErrorKind(err) !== "blocked" && readCache()) return;
+        clearCache();
+        setCoords(null);
+        setCityLabel(null);
+        setStatus("denied");
+      },
+    );
+  }, []);
 
   useEffect(() => {
     if (!navigator.geolocation) {
       if (!readCache()) setStatus("denied");
       return;
     }
+    if (!readCache()) { fetchPosition(); return; }
 
-    navigator.geolocation.getCurrentPosition(
-      async (pos) => {
-        const lat = pos.coords.latitude;
-        const lng = pos.coords.longitude;
-        const newCoords = { lat, lng };
-        setCoords(newCoords);
-        localStorage.setItem(GEO_COORDS_KEY, JSON.stringify(newCoords));
-
-        const label = await reverseGeocode(lat, lng);
-        setCityLabel(label);
-        if (label) localStorage.setItem(GEO_LABEL_KEY, label);
-
-        setStatus("granted");
-      },
-      (err) => {
-        // Falha passageira (aparelho sem sinal, tempo esgotado): segue com a última posição.
-        // Só esquece a posição salva quando a pessoa nega a permissão.
-        if (locationErrorKind(err) !== "blocked" && readCache()) return;
-        localStorage.removeItem(GEO_COORDS_KEY);
-        localStorage.removeItem(GEO_LABEL_KEY);
+    // Tem cache: só mexe se a permissão for conhecida.
+    if (!navigator.permissions?.query) return;
+    navigator.permissions.query({ name: "geolocation" }).then((s) => {
+      if (s.state === "denied") {
+        clearCache();
         setCoords(null);
         setCityLabel(null);
         setStatus("denied");
+      } else if (s.state === "granted" && isStale()) {
+        fetchPosition();
       }
-    );
-  }, []);
+    }).catch(() => {});
+  }, [fetchPosition]);
 
-  return { status, coords, cityLabel };
+  return { status, coords, cityLabel, refresh: fetchPosition };
 }
