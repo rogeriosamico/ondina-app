@@ -366,7 +366,8 @@ export default function BeachPage() {
               <div>
 
                 {summary && (
-                  <p className="text-token-body text-[var(--text-primary)] mb-[var(--spacing-md)]">
+                  // Só para leitores de tela e rastreadores (SEO/LLMs): o texto igual vai no HTML pré-renderizado.
+                  <p className="sr-only">
                     {summary.before}<strong>{summary.verdict}</strong>{summary.after}
                   </p>
                 )}

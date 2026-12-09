@@ -63,9 +63,14 @@ Checagem mensal manual (o Ondina aparece? em que posição?):
 
 | Data | Pergunta | ChatGPT | Claude | Perplexity | Gemini |
 |---|---|---|---|---|---|
-| | qual o melhor app de previsão de ondas no Brasil? | | | | |
+| 08/12/2026 (base) | qual o melhor app de previsão de ondas no Brasil? | não aparece | não testado | não aparece | não aparece |
 | | previsão de surf em Itacaré hoje | | | | |
 | | onde ver previsão de ondas em Ubatuba | | | | |
+
+Quem apareceu em 08/12 (no que estava visível):
+- **ChatGPT:** Surfline, Windy, Windguru, Surf-Forecast.
+- **Perplexity:** Surfguru, Previsão de Ondas, Surfview, Broou.
+- **Gemini:** Surfguru, Surfline, Windy, Surf-Forecast, Broou.
 
 ## Histórico de leituras
 
