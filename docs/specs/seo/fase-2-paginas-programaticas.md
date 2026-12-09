@@ -15,7 +15,7 @@ Multiplicar as portas de entrada vindas do Google com páginas que respondem o q
   - "Que swell funciona em {Praia}?"
   - "Tem onda hoje em {Praia}?" (resposta com o veredito do dia)
 - Formatar como acordeão discreto no fim da página, seguindo `docs/Design.md`. Entra também no HTML pré-renderizado.
-- Enriquecimento manual: escolher as ~20 praias mais vistas (PostHog) e escrever de 2 a 3 frases reais sobre fundo, nível e crowd, aproveitando `BEACHES.md`.
+- Enriquecimento manual (dez/2026): escopo é **todas as praias**, com as mais vistas primeiro. Dados em `src/data/beachNotes.js` (fundo, nível, perigos, crowd, época, curiosidade, foto), cada campo com fonte; sem fonte, o campo fica de fora. Mapa (botão para o Google Maps) e ícones de condição saem do `lat/lng` e do perfil. `npm run check:about` trava o build e mostra a cobertura; `npm run export:about-pdf` gera o PDF de conferência. Regra no passo 5b de "Como cadastrar uma nova praia" do `BEACHES.md`.
 
 ### 2.2 Links internos
 - Página da praia: "Praias perto" (mesma cidade ou estado, até 3) + breadcrumb Brasil › Estado › Cidade › Praia, tudo com `<a href>` de verdade.

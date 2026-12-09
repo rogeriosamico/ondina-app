@@ -167,9 +167,19 @@ function aboutBlock(name, todayCond) {
   const content = beachAbout(name, todayCond);
   if (!content) return "";
   const note = content.note ? `<p>${esc(content.note)}</p>` : "";
+  const ph = content.photo;
+  const photo = ph
+    ? `<figure><img src="${esc(ph.file)}" width="${ph.width}" height="${ph.height}" alt="${esc(ph.alt)}" loading="lazy"/>`
+      + `<figcaption>Foto: ${esc(ph.author)}, <a href="${esc(ph.licenseUrl)}" target="_blank" rel="noopener noreferrer">${esc(ph.license)}</a>, via <a href="${esc(ph.sourceUrl)}" target="_blank" rel="noopener noreferrer">Wikimedia Commons</a></figcaption></figure>`
+    : "";
+  const conds = `<ul>${content.conditions.map(({ label, value }) => `<li><strong>${esc(label)}:</strong> ${esc(value)}</li>`).join("")}</ul>`;
+  const facts = content.facts.length
+    ? `<dl>${content.facts.map(({ label, value }) => `<div><dt>${esc(label)}: </dt><dd>${esc(value)}</dd></div>`).join("")}</dl>` : "";
+  const trivia = content.trivia ? `<p>${esc(content.trivia)}</p>` : "";
+  const map = `<p><a href="${esc(content.mapUrl)}" target="_blank" rel="noopener noreferrer">Abrir no Google Maps</a></p>`;
   const faq = content.faq.map(({ q, a }) => `<details><summary><h3>${esc(q)}</h3></summary><p>${esc(a)}</p></details>`).join("");
-  return `<h2>Sobre a praia</h2>${note}<p>${esc(content.about)}</p>`
-    + `<h2>Perguntas frequentes</h2>${faq}`;
+  return `<h2>Sobre a praia</h2>${photo}${note}<p>${esc(content.about)}</p>${conds}${facts}${trivia}${map}`
+    + `<hr/><h2>Perguntas frequentes</h2>${faq}`;
 }
 
 // Mesmo conteúdo do componente BeachLinks.

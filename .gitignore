@@ -5,3 +5,6 @@ dist-ssr
 *.local
 .env
 .vite
+
+# PDF e HTML de conferência do "Sobre a praia" (npm run export:about-pdf)
+docs/review/
