@@ -37,11 +37,16 @@ Arquivos:
 
 ## Queries (HogQL)
 
-Base de filtro (reusar em todas; domínio de produção confirmado em 2026-11-27):
+Base de filtro (reusar em **todas**, inclusive em subqueries; domínio de produção confirmado em 2026-11-27):
 ```sql
 timestamp >= toDateTime('{desde}') AND timestamp < toDateTime('{ate}')
 AND properties.$host = 'www.ondina.surf'
+AND coalesce(properties.$virt_traffic_type, 'Regular') != 'Bot'
+AND person_id NOT IN COHORT 307233          -- time (Samico e Eldon): coorte "Internal / Test users"
+AND coalesce(properties.internal_user, false) != true   -- aparelho do time, mesmo sem login
 ```
+
+**Uso do time nunca entra na amostra.** A coorte 307233 é dinâmica pela propriedade de pessoa `$internal_or_test_user = true`. O app marca isso sozinho (`src/lib/internalUsers.js`): quem entra com uma conta do time marca a pessoa e o aparelho, e o aparelho continua marcado depois de sair da conta. Desde 14/12 os dois perfis do time estão marcados no PostHog. Se aparecer alguém com uso diário, logado e no PWA, que não esteja na coorte, perguntar ao usuário antes de concluir qualquer coisa. Conta nova do time: acrescentar o id do Supabase em `INTERNAL_USER_IDS`. Em typed queries, usar `filterTestAccounts: true`.
 
 **Atenção (enquanto não corrigirem o pageview SPA):** `$pageview` só registra o primeiro carregamento. Para medir alcance de páginas e praias, use **qualquer evento** com o `$pathname`: `event IN ('$pageview','$autocapture','$web_vitals','$pageleave')`. Os cliques da página de praia se identificam melhor pelo `aria-label`: `extract(elements_chain, 'attr__aria-label="([^"]+)"')` (Próximo dia, Dia anterior, Voltar, Adicionar aos favoritos, Próxima semana…). Quando houver um pico de tráfego, calcule também a **coorte do pico** (quem teve o 1º evento naquele dia → quantos voltaram em dias seguintes) e analise horário e dia da semana **sem** o dia do pico.
 

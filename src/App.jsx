@@ -30,6 +30,7 @@ import { applyPendingFavorites } from "@/lib/visitorMemory";
 import { FAVORITES_CHANGED } from "@/hooks/useFavorites";
 import GoogleOneTap from "@/components/GoogleOneTap";
 import { applyPendingAlerts, ALERTS_CHANGED } from "@/lib/alerts";
+import { isInternalUser, isInternalDevice, markInternal } from "@/lib/internalUsers";
 
 const AUTH_PAGES = ["/login", "/register"];
 
@@ -43,10 +44,16 @@ function AuthRedirectHandler() {
   // Login de verdade aguardando o perfil carregar para decidir o destino (onboarding ou não).
   const [pendingLogin, setPendingLogin] = useState(false);
 
+  // Aparelho do time: marca o uso como interno desde a abertura, mesmo sem login.
+  useEffect(() => {
+    if (posthog && isInternalDevice()) markInternal(posthog);
+  }, [posthog]);
+
   useEffect(() => {
     if (loading) return;
     if (user && !prevUserRef.current) {
       posthog?.identify(user.id);
+      if (isInternalUser(user.id)) markInternal(posthog);
       // Praias que o visitante pediu para favoritar entram nas favoritas logo depois do login.
       applyPendingFavorites(user.id)
         .then((added) => {
@@ -72,7 +79,11 @@ function AuthRedirectHandler() {
         setPendingLogin(true);
       }
     }
-    if (!user && prevUserRef.current) posthog?.reset();
+    if (!user && prevUserRef.current) {
+      posthog?.reset();
+      // O reset cria uma pessoa anônima nova: no aparelho do time, ela também é interna.
+      if (isInternalDevice()) markInternal(posthog);
+    }
     prevUserRef.current = user;
   }, [user, loading]);
 
