@@ -2,43 +2,50 @@
 
 Documento vivo, atualizado pela skill `/ondina-insights` a partir do PostHog. Os números brutos de cada leitura ficam em [snapshots/](snapshots/). Aqui fica o que eles **significam** para o produto.
 
-> Última leitura: **2026-11-27** ([snapshot](snapshots/2026-11-27.md)). Período: 28/10 → 27/11, comparado com os 30 dias anteriores.
+> Última leitura: **2026-12-14** ([snapshot](snapshots/2026-12-14.md)). Período: 30/11 → 14/12 (15 dias), comparado com os 15 dias anteriores. É a primeira leitura com pageview por rota e eventos próprios.
 
 ## Retrato atual
 
 **Dados**
-- **465 usuários** em 30 dias, contra 53 no período anterior. Quase tudo veio de um dia: **25/11, com 391 usuários**, com tráfego do LinkedIn (127 com referência explícita; boa parte dos 335 "diretos" deve ser o navegador interno do app). Fora do pico, a base é de **~2 a 8 usuários por dia**.
-- **Retenção quase nula:** 95% dos usuários (513/539) vieram um único dia. Do pico, **8 de 384 voltaram** (2%). Há um núcleo de ~25 pessoas recorrentes, e 4 delas usaram o app em 8 ou mais dias.
-- **63% chegam a abrir uma praia** (291 de 465). Quem abre costuma ver **uma só** (244 de 318).
-- **Praias mais abertas por pessoas diferentes:** Baía Formosa (68) e Nazaré (45). **Mais usadas de forma recorrente:** Paiva (26 pessoas, 240 sessões) e Itapuama (14 pessoas, 103 sessões).
-- **Na página da praia**, a aba **Semana** é o clique mais comum (131 usuários). A navegação dia a dia é intensa: 33 pessoas clicaram 602 vezes em "Próximo dia", e é ali que se concentram os rage clicks (12 usuários).
-- **Dispositivos:** mobile ≈ desktop (225 × 239 usuários), puxado pelo público do LinkedIn em desktop.
-- **Conta e favoritos:** quase sem uso. "Favoritar praia" teve 10 usuários, "Entrar" 7 e `/favoritos` 1.
+- **150 pessoas de fora em 15 dias**, 91% delas novas. O volume vem em picos: em 02/12 chegaram 59 pessoas novas, com tráfego do LinkedIn. Na última semana (08–14/12) foram 24, cerca de 3 por dia. Nos 15 dias anteriores, sem contar o pico de 25/11, tinham sido 47.
+- **O time pesa:** 2 pessoas logadas, no PWA instalado, abriram o app em 15 e 13 dos 15 dias e somam 34% das sessões. A coorte de contas de teste do PostHog está vazia, então nenhum filtro as tira. Os números desta seção são só de quem é de fora.
+- **Retorno segue baixo:** 11 de 150 (7%) voltaram em outro dia, e nenhuma pessoa de fora usou o app em 4 dias ou mais. Do pico de 02/12 voltaram 2 de 59. Dos que chegaram em outros dias da mesma semana, 7 de 59. Da coorte de 25/11, 6 de 384 apareceram de novo.
+- **Menos gente abre praia:** 45% (68 de 150), contra 63% na leitura anterior. As sessões que não abrem praia duram 8 s (mediana) e 87% delas acabam sem nenhum clique. As que abrem duram 29 s, e 10 das 11 pessoas que voltaram tinham aberto uma praia.
+- **Pernambuco é o maior público** (40 pessoas), seguido de São Paulo (34). As praias mais abertas acompanham: Paiva (12), Itapuama e Ribeira d'Ilhas (7 cada), Maracaípe e Porto de Galinhas (5 cada). Baía Formosa caiu de 68 para 4. Quem abre praia costuma ver uma só (55 de 67).
+- **Na página da praia**, a aba **Semana** continua o clique mais comum (17 pessoas, contra 6 em Dia). O "Sobre a praia", que foi para o menu em 03/12, foi aberto por 1 pessoa de fora.
+- **Na home**, a **busca** foi usada por 13 pessoas e os **filtros** por 8.
+- **Conta quase não converte:** o One Tap do Google foi oferecido a 149 pessoas e 2 entraram por ele. O convite das favoritas vazias apareceu para 135 e teve 2 cliques. Ao todo, 3 pessoas de fora entraram na conta, 1 concluiu o onboarding e 1 ligou alerta.
+- **Login no PWA estável:** nenhuma perda de sessão (`auth_session_lost`) em 15 dias, e 74 renovações de token.
+- **A busca orgânica começou:** cerca de 5 pessoas vieram do Google, 2 delas direto em `/praia/itapuama`. Nenhuma visita veio de LLMs, e ninguém de fora abriu `/surf/*`, `/mare/*` ou `/como-funciona`.
+- **Dispositivos:** 57% mobile (85 × 65), com iPhone/Safari na frente (60 pessoas).
+- **Horário:** o maior bloco é à noite, das 19h às 23h (32% das sessões, pico às 22h). No fim de semana há 5 sessões por dia, contra 9 nos dias úteis.
 
 **Leitura**
-- O pico foi aquisição sem ativação recorrente: as pessoas olharam e não voltaram.
-- Baía Formosa e Nazaré no topo devem ser efeito de **posição e curiosidade**. Baía Formosa é a primeira do catálogo quando o app não tem a localização do usuário, e Nazaré é a praia famosa. Isso não indica demanda real.
-- O núcleo recorrente é de **Pernambuco** (Paiva, Itapuama, Intermares, Madeiro). Pode incluir o próprio time, já que o filtro de contas de teste quase não exclui nada em produção. Vale confirmar.
+- O app continua dependendo de picos de divulgação, e quem chega por eles quase não volta. Quem chega fora dos picos volta mais, mas é pouca gente. Ainda não há uma fonte constante de pessoas novas.
+- A home perde metade das visitas em segundos. Há três explicações possíveis: a lista já responde (a condição aparece no card), a pessoa não surfa (público do LinkedIn) ou algo atrapalha na chegada (o One Tap aparece para quase todos). Os dados não separam essas causas, mas os replays podem.
+- Login, favoritas e alertas ainda não funcionam como gancho de retorno para quem é de fora. Quem tenta entrar consegue; o problema é que quase ninguém tenta.
+- Baía Formosa no topo parecia efeito de posição, e os dados novos reforçam isso: as praias abertas agora acompanham onde as pessoas estão, com PE na frente.
 
 ## Hipóteses
 
 Cada hipótese tem um status que muda conforme os dados: **aberta**, **reforçada**, **enfraquecida** ou **descartada**.
 
-| # | Hipótese | Como medir | Status | Evidência (2026-11-27) |
+| # | Hipótese | Como medir | Status | Evidência (14/12; entre parênteses, a de 27/11) |
 |---|----------|------------|--------|-----------|
-| H1 | A maioria abre o app de manhã cedo, antes de decidir se vai surfar | sessões por hora (SP) | **enfraquecida** | 05–07h tem só 45 de 588 sessões fora do pico. A hora com mais sessões é 12h, seguida de 11h, 8h e 19h. O uso se espalha pelo dia. |
-| H2 | Pouca gente vai além de 1–2 praias: o usuário tem "sua praia" | praias distintas por usuário | **reforçada** | 244 de 318 que abriram praia viram só 1. Os recorrentes voltam muito à mesma (Paiva: 240 sessões de 26 pessoas). |
-| H3 | Usuários voltam várias vezes por semana (uso recorrente) | dias ativos por usuário | **enfraquecida** | 95% só um dia, e 2% da coorte do pico voltou. A recorrência existe só num núcleo de ~25 pessoas. |
-| H4 | O uso é majoritariamente mobile | `$device_type` | **enfraquecida** (com ressalva) | 225 mobile × 239 desktop, distorcido pelo LinkedIn. Medir de novo sem o pico. |
-| H5 | Login/cadastro é barreira: poucos chegam a usar favoritos | cliques em Favoritar/Entrar → `/favoritos` | aberta | Pouquíssimos tentam: 10 clicaram em favoritar e 7 em entrar. Ainda não dá para separar "barreira" de "não interessa". |
-| H6 | O fim de semana concentra o uso | sessões por dia da semana | **enfraquecida** | Quinta é o dia com mais sessões (108). Sábado e domingo ficam na média (71 e 76). |
-| H7 | O usuário quer **planejar a semana**, não só ver hoje *(nova)* | cliques na aba Semana e em Próximo dia | aberta (sinal forte) | 131 usuários clicaram em Semana, mais que em Dia (57). 33 avançaram dia a dia, em média 18 cliques cada. |
+| H1 | A maioria abre o app de manhã cedo, antes de decidir se vai surfar | sessões por hora (SP) | **enfraquecida** (mantém) | Das 05h às 07h saem só 11% das sessões de fora (12 de 111, sem 02/12). O maior bloco é 19–23h (32%), com pico às 22h. (27/11: 05–07h com 8%; pico às 12h.) |
+| H2 | Pouca gente vai além de 1–2 praias: o usuário tem "sua praia" | praias distintas por usuário | **reforçada** (mantém) | 55 de 67 que abriram praia viram só uma. (27/11: 244 de 318.) |
+| H3 | Usuários voltam várias vezes por semana (uso recorrente) | dias ativos por usuário | **enfraquecida** (mantém) | 7% das pessoas de fora voltaram em outro dia, e nenhuma em 4 dias ou mais. Só o time usa todo dia. (27/11: 95% vieram um dia só.) |
+| H4 | O uso é majoritariamente mobile | `$device_type` | **reforçada** (sinal fraco) | 57% mobile (85 × 65), mesmo com o pico do LinkedIn puxando desktop. iPhone/Safari é o maior grupo (60). (27/11: 48% mobile.) |
+| H5 | Login/cadastro é barreira: poucos chegam a usar favoritos | ofertas e convites de login → `one_tap_login`, `$identify` | **enfraquecida** (sinal fraco) | Quase ninguém tenta: o One Tap foi oferecido a 149 pessoas e 2 entraram; o convite das favoritas vazias teve 2 cliques em 135 exibições. Quem clicou entrou. O freio parece ser a falta de motivo para entrar, não o login. (27/11: 10 clicaram em favoritar e 7 em entrar.) |
+| H6 | O fim de semana concentra o uso | sessões por dia da semana | **enfraquecida** (mantém) | No fim de semana houve 5 sessões por dia, contra 9 nos dias úteis (sem 02/12). (27/11: quinta era o dia mais forte.) |
+| H7 | O usuário quer **planejar a semana**, não só ver hoje | cliques na aba Semana e em Próximo dia | **reforçada** | 17 pessoas clicaram em Semana, contra 6 em Dia. O pico de uso à noite combina com olhar a previsão do dia seguinte. (27/11: 131 × 57.) |
+| H8 | Quem chega por pico de divulgação não volta; quem chega fora dos picos volta mais *(nova)* | retorno por coorte de chegada | aberta | Voltaram 2 de 59 do pico de 02/12 (3%) e 7 de 59 dos outros dias da mesma semana (12%). Do pico de 25/11, 6 de 384 (1,6%). |
 
 ## Sinais para decisão
 
-1. **O pico do LinkedIn não reteve.** Vimos 384 pessoas novas, das quais 8 voltaram, e só 10 favoritaram. Isso sugere que não existe um gancho para voltar: sem conta, nada lembra o usuário de abrir o app de novo. Próximo passo: decidir um mecanismo de retorno (favoritar sem login, instalar como PWA, alerta de "condição boa na sua praia") e, no próximo post, usar UTM para medir quem volta.
-2. **A navegação dia a dia gera fricção.** "Próximo dia" e "Dia anterior" recebem 730 cliques e concentram os rage clicks (12 usuários). Isso sugere carregamento lento por dia, um limite da previsão que não fica claro, ou simplesmente muitos toques para ver vários dias. Próximo passo: assistir aos replays dessas sessões no PostHog (replay está ligado, retenção de 30 dias). Junto com H7, vale avaliar se a visão Semana deveria ser a principal.
-3. **O tracking esconde a jornada.** Vimos que 598 de 633 pageviews são da home, e as praias só aparecem por métodos indiretos. Isso sugere que qualquer análise de funil hoje é aproximada. Próximo passo: ajuste de uma linha no `PostHogProvider` (`capture_pageview: 'history_change'`), mais eventos de favoritar e troca de dia. Baixo custo, e libera funis reais na próxima leitura.
+1. **A home perde metade das visitas em 8 segundos.** Vimos 95 de 178 sessões de fora terminarem sem abrir praia, com mediana de 8 s e 87% sem nenhum clique. Quem abre praia fica 29 s e é quem volta (10 de 11). Isso sugere que a primeira tela não leva a pessoa até a praia dela: ou a lista já responde, ou não fisga, ou algo atrapalha na chegada, como o One Tap. Próximo passo: assistir a 10 replays de sessões mobile que ficaram só na home (replay ligado, retenção de 30 dias) antes de mexer na tela.
+2. **Conta, favoritas e alertas ainda não trazem ninguém de volta.** Vimos 2 logins pelo One Tap em 149 ofertas, 2 cliques em 135 convites e 1 alerta ligado por alguém de fora, com retorno de 7%. Isso sugere que exigir conta para favoritar e criar alerta trava o gancho de retorno que a leitura anterior pedia. Próximo passo: decidir se favoritar passa a funcionar sem login (guardado no aparelho, com convite para a conta depois) e, no próximo post, usar UTM para medir quem volta.
+3. **"Sobre a praia" quase não é aberto.** Vimos 1 pessoa de fora abri-lo em 15 dias (8 aberturas no total, de 2 pessoas), desde que ele foi para o menu em 03/12. Isso sugere que o conteúdo enriquecido em andamento vai alcançar pouca gente dentro do app enquanto ficar no menu. Próximo passo: decidir se ele existe para o Google (e segue no menu) ou para quem usa o app (e ganha um lugar visível na página da praia), e medir de novo.
 
 ## Decisões tomadas
 
@@ -46,18 +53,21 @@ Registrar aqui só o que foi decidido de fato, com data e o dado que motivou.
 
 | Data | Decisão | Motivada por |
 |------|---------|--------------|
+| 2026-12-14 | O uso do time (Samico e Eldon) nunca entra na amostra. Os dois perfis foram marcados como internos no PostHog, e o app passa a marcar sozinho quem entra com uma conta do time, inclusive o aparelho depois de sair da conta. | As 2 pessoas de uso diário somavam 34% das sessões, e a coorte de contas de teste estava vazia. |
 
 ## Lacunas de tracking
 
-- **Pageview em navegação SPA (confirmado em 2026-11-27):** 598 de 633 pageviews vêm da `/`, e as praias quase não geram `$pageview`. **Corrigido no código em 2026-11-27** (`capture_pageview: 'history_change'` em `src/main.jsx`), valendo a partir do deploy. Dados anteriores continuam subestimados: para eles, o alcance de páginas é medido por qualquer evento com o `$pathname` (autocapture, web vitals, pageleave). Na próxima leitura, conferir que os pageviews de `/praia/*` passaram a aparecer e anotar a data do deploy aqui.
-- **Sem eventos próprios:** favoritar, troca de dia/semana, filtro de data e TimeSlider só aparecem pelo texto ou `aria-label` do autocapture.
-- **Sem `identify` após login:** não dá para ligar o comportamento anônimo ao usuário logado nem medir o cadastro.
-- **Sem UTM:** o LinkedIn só aparece pelo referrer, e o navegador interno do app manda tráfego como "direto".
-- **Tráfego interno:** o filtro de contas de teste (coorte 307233) não exclui quase nada em produção. Se o time usa o app em produção, os recorrentes de PE podem ser vocês.
+- **Pageview em navegação SPA: resolvido.** O deploy foi em 27/11, e as páginas de praia já geram pageview (246 no período). Dados anteriores a 27/11 continuam subestimados: para eles, o alcance de páginas é medido por qualquer evento com o `$pathname` (autocapture, web vitals, pageleave).
+- **Eventos próprios: resolvido em parte.** Há mais de 30 eventos em produção desde 30/11 (login, onboarding, alertas, filtros, galerias, compartilhamento). Ainda faltam: a **busca** (o que foi buscado e se achou), a **troca de dia e de semana** (ainda pelo `aria-label`), o **clique no card da lista principal** da home (só pelo autocapture) e se o **One Tap apareceu de fato** (`one_tap_prompted` registra o pedido; no Safari do iPhone ele pode nem aparecer).
+- **`identify` após login: resolvido.** 4 pessoas foram identificadas no período.
+- **Sem UTM:** o pico de 02/12 aparece quase todo como "direto", porque o navegador interno do LinkedIn não manda referrer. Usar UTM nos próximos posts.
+- **Tráfego interno: resolvido em 14/12.** Os 2 perfis do time estão marcados com `$internal_or_test_user`, que define a coorte "Internal / Test users" (307233). O app marca sozinho quem entra com uma conta do time (`src/lib/internalUsers.js`) e mantém o aparelho marcado depois de sair da conta. Fica de fora só o uso do time num navegador onde nunca entrou na conta.
 
 ## Visitas vindas de LLMs (SEO fase 4)
 
 Medir: sessões com `$referring_domain` em `chatgpt.com`, `chat.openai.com`, `perplexity.ai`, `claude.ai`, `gemini.google.com`, `copilot.microsoft.com`. Insight no PostHog ainda não criado.
+
+**Leitura de 14/12 (30/11 → 14/12):** nenhuma sessão veio de LLM. Do Google vieram cerca de 5 pessoas, 2 delas direto em `/praia/itapuama`.
 
 Checagem mensal manual (o Ondina aparece? em que posição?):
 
@@ -77,3 +87,4 @@ Quem apareceu em 08/12 (no que estava visível):
 | Data | Período | Usuários | Snapshot |
 |------|---------|----------|----------|
 | 2026-11-27 | 28/10 → 27/11 | 465 (ant.: 53) | [2026-11-27](snapshots/2026-11-27.md) |
+| 2026-12-14 | 30/11 → 14/12 (15 dias) | 152, sendo 150 de fora (ant.: 425; 47 sem 25/11) | [2026-12-14](snapshots/2026-12-14.md) |
