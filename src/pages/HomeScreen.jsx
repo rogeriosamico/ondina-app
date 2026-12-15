@@ -16,7 +16,7 @@ import FiltersModal from "@/components/FiltersModal";
 import { BEACHES, BEACHES_META, CONDITIONS, COND_DESCS, COND_ORDER } from "@/lib/constants";
 import { fetchForecastAll } from "@/lib/api";
 import { getToday, parseDateLabel } from "@/lib/dates";
-import { getCachedList, saveCachedList } from "@/lib/listCache";
+import { getStaleList, saveCachedList } from "@/lib/listCache";
 import { useGeolocation } from "@/hooks/useGeolocation";
 import { useDocumentMeta } from "@/hooks/useDocumentMeta";
 import { homeJsonLd } from "@/lib/jsonLd";
@@ -79,7 +79,6 @@ export default function HomeScreen() {
   const { favorites, loading: favLoading } = useFavorites();
   const posthog = usePostHog();
   const [recentNames] = useState(getRecentBeaches);
-  const currentHour = new Date().getHours();
   const todayIso = getToday();
   const { status: geoStatus, coords, cityLabel, refresh: refreshLocation } = useGeolocation();
 
@@ -123,7 +122,7 @@ export default function HomeScreen() {
   useEffect(() => {
     const controller = new AbortController();
 
-    const cached = getCachedList(selectedDay);
+    const cached = getStaleList(selectedDay);
     if (cached) {
       setRawBeaches(cached);
       setListLoading(false);
@@ -137,12 +136,12 @@ export default function HomeScreen() {
       .then(({ beaches, total, loaded }) => {
         setRawBeaches(beaches);
         setListLoading(false);
-        if (loaded === total) saveCachedList(selectedDay, beaches);
+        saveCachedList(selectedDay, beaches, { complete: loaded === total });
       })
       .catch(err => {
         if (err.name === "AbortError") return;
         setListLoading(false);
-        if (!getCachedList(selectedDay)) setError(true);
+        if (!getStaleList(selectedDay)) setError(true);
       });
 
     return () => controller.abort();
@@ -275,7 +274,6 @@ export default function HomeScreen() {
 
   const renderCard = (b) => {
     const meta = BEACHES_META[b.beach];
-    const h = b.hours?.[currentHour];
     return (
       <BeachCard
         key={b.beach}
@@ -283,7 +281,6 @@ export default function HomeScreen() {
         city={meta?.city}
         state={meta?.state}
         country={meta?.country}
-        height={h?.height}
         condition={b.cond}
         label={CONDITIONS[b.cond]?.label}
         onClick={() => goToBeach(b.beach)}

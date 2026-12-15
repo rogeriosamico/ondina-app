@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { BrowserRouter, Routes, Route, useNavigate, useLocation } from "react-router-dom";
 import { usePostHog } from "@posthog/react";
 import { AuthProvider } from "@/context/AuthContext";
@@ -9,21 +9,8 @@ import { toast } from "sonner";
 import PrivateRoute from "@/components/PrivateRoute";
 import AuthModal from "@/components/AuthModal";
 import HomeScreen from "@/pages/HomeScreen";
-import BeachPage from "@/pages/BeachPage";
-import HubPage from "@/pages/HubPage";
-import DesignSystem from "@/pages/DesignSystem";
-import LoginPage from "@/pages/LoginPage";
-import RegisterPage from "@/pages/RegisterPage";
-import ForgotPasswordPage from "@/pages/ForgotPasswordPage";
-import ResetPasswordPage from "@/pages/ResetPasswordPage";
-import FavoritesPage from "@/pages/FavoritesPage";
-import AlertsPage from "@/pages/AlertsPage";
-import HowItWorksPage from "@/pages/HowItWorksPage";
-import OnboardingPage from "@/pages/OnboardingPage";
-import ProfilePage from "@/pages/ProfilePage";
-import TidePage from "@/pages/TidePage";
-import AboutPage from "@/pages/AboutPage";
 import NotFound from "@/pages/NotFound";
+import PageLoading from "@/components/PageLoading";
 import { needsOnboarding } from "@/lib/profile";
 import { consumeAuthPending } from "@/lib/auth";
 import { applyPendingFavorites } from "@/lib/visitorMemory";
@@ -31,6 +18,12 @@ import { FAVORITES_CHANGED } from "@/hooks/useFavorites";
 import GoogleOneTap from "@/components/GoogleOneTap";
 import { applyPendingAlerts, ALERTS_CHANGED } from "@/lib/alerts";
 import { isInternalUser, isInternalDevice, markInternal } from "@/lib/internalUsers";
+// Só a Home vem no pacote inicial; as outras páginas (e o que só elas usam, como o gráfico
+// de maré) baixam quando a rota abre. Ver src/lib/routeChunks.jsx.
+import {
+  BeachPage, HubPage, DesignSystem, LoginPage, RegisterPage, ForgotPasswordPage, ResetPasswordPage,
+  FavoritesPage, AlertsPage, HowItWorksPage, OnboardingPage, ProfilePage, TidePage, AboutPage,
+} from "@/lib/routeChunks";
 
 const AUTH_PAGES = ["/login", "/register"];
 
@@ -138,6 +131,9 @@ export default function App() {
           <AuthModal />
           <AuthRedirectHandler />
           <GoogleOneTap />
+          {/* Navegação dentro do app usa transição (react-router v7): a tela atual fica até a
+              próxima baixar. A capa só aparece se não houver o que manter na tela. */}
+          <Suspense fallback={<PageLoading />}>
           <Routes>
             {/* Rotas públicas */}
             <Route path="/login" element={<LoginPage />} />
@@ -166,6 +162,7 @@ export default function App() {
             {/* Qualquer outra URL: 404 (a Vercel devolve dist/404.html com status 404) */}
             <Route path="*" element={<NotFound />} />
           </Routes>
+          </Suspense>
         </main>
         </ProfileProvider>
       </AuthProvider>

@@ -14,7 +14,7 @@ import { recordBeachView, addPendingFavorites } from "@/lib/visitorMemory";
 import AlertToggle from "@/components/AlertToggle";
 import BeachInfoSheet from "@/components/BeachInfoSheet";
 import { BeachDetailSkeleton, DayCardSkeleton } from "@/components/Skeleton";
-import TideChart from "@/components/TideChart";
+import TideChart from "@/components/TideChartLazy";
 import TimeSlider from "@/components/TimeSlider";
 import SwellPowerBar from "@/components/SwellPowerBar";
 import InfoBlock from "@/components/InfoBlock";

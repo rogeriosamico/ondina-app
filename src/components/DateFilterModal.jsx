@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { lazy, Suspense, useEffect, useState } from 'react';
 import { format, parseISO, isSameDay } from 'date-fns';
 import { ptBR } from "date-fns/locale";
 import {
@@ -8,7 +8,12 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Calendar } from "@/components/ui/calendar";
+import { loadChunk } from "@/lib/loadChunk";
+
+// O calendário (react-day-picker) só baixa quando os Filtros abrem: este componente vive
+// dentro do modal de Filtros, e o efeito abaixo começa o download antes do toque em "Data".
+const loadCalendar = () => loadChunk(() => import("@/components/ui/calendar"));
+const Calendar = lazy(() => loadCalendar().then((m) => ({ default: m.Calendar })));
 import { Button } from "@/components/ui/button";
 
 /**
@@ -20,6 +25,9 @@ import { Button } from "@/components/ui/button";
  */
 export default function DateFilterModal({ initialDate, onApply, trigger }) {
   const [open, setOpen] = useState(false);
+
+  // Adianta o download; se falhar, fica quieto (o Suspense tenta de novo ao abrir a data).
+  useEffect(() => { import("@/components/ui/calendar").catch(() => {}); }, []);
   
   // Converter ISO string para Date para o react-day-picker
   const initialDateObj = initialDate ? parseISO(initialDate) : new Date();
@@ -69,6 +77,7 @@ export default function DateFilterModal({ initialDate, onApply, trigger }) {
 
           {/* Calendário */}
           <div className="w-full relative">
+            <Suspense fallback={<div className="w-full min-h-[360px]" aria-hidden="true" />}>
             <Calendar 
               mode="single"
               locale={ptBR}
@@ -98,6 +107,7 @@ export default function DateFilterModal({ initialDate, onApply, trigger }) {
                 disabled: "text-[var(--text-secondary)] opacity-50",
               }}
             />
+            </Suspense>
           </div>
 
           {/* Info Texto */}

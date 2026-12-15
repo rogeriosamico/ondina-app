@@ -39,8 +39,10 @@ async function request(url, { signal, retries = 1 } = {}) {
   }
 }
 
+// Só nome e veredito de cada praia (~5 KB): é o que as listas usam. As 24 horas de cada
+// praia vêm do /forecast, na página da praia.
 export function fetchForecastAll(date, signal) {
-  return request(`${API_BASE}/forecast-all?date=${date}`, { signal });
+  return request(`${API_BASE}/forecast-all?date=${date}&fields=summary`, { signal });
 }
 
 export function fetchForecast(beach, date, signal) {
