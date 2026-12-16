@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useLocation, useNavigate, Link } from "react-router-dom";
 import { ChevronDown } from "lucide-react";
 import Header from "@/components/Header";
-import TideChart from "@/components/TideChart";
+import TideChart from "@/components/TideChartLazy";
 import NotFound from "@/pages/NotFound";
 import { ErrorState } from "@/components/StateMessage";
 import { Card } from "@/components/ui/card";

@@ -8,22 +8,21 @@ import StateMessage, { ErrorState } from "@/components/StateMessage";
 import { useFavorites } from "@/hooks/useFavorites";
 import { BEACHES_META, CONDITIONS } from "@/lib/constants";
 import { fetchForecastAll } from "@/lib/api";
-import { getCachedList, saveCachedList } from "@/lib/listCache";
+import { getStaleList, saveCachedList } from "@/lib/listCache";
 import { getToday } from "@/lib/dates";
 
 export default function FavoritesPage() {
   const navigate = useNavigate();
   const { favorites, loading: favLoading, error: favError, reload: reloadFavorites } = useFavorites();
-  const [allBeaches, setAllBeaches] = useState(() => getCachedList(getToday()) ?? []);
+  const [allBeaches, setAllBeaches] = useState(() => getStaleList(getToday()) ?? []);
   const [beachLoading, setBeachLoading] = useState(true);
   const [beachError, setBeachError] = useState(false);
   const [retryCount, setRetryCount] = useState(0);
-  const currentHour = new Date().getHours();
   const todayIso = getToday();
 
   useEffect(() => {
     const controller = new AbortController();
-    const cached = getCachedList(todayIso);
+    const cached = getStaleList(todayIso);
     if (cached) setAllBeaches(cached);
     setBeachLoading(!cached);
     setBeachError(false);
@@ -32,12 +31,12 @@ export default function FavoritesPage() {
       .then(({ beaches, total, loaded }) => {
         setAllBeaches(beaches);
         setBeachLoading(false);
-        if (loaded === total) saveCachedList(todayIso, beaches);
+        saveCachedList(todayIso, beaches, { complete: loaded === total });
       })
       .catch((err) => {
         if (err.name === "AbortError") return;
         setBeachLoading(false);
-        if (!getCachedList(todayIso)) setBeachError(true);
+        if (!getStaleList(todayIso)) setBeachError(true);
       });
 
     return () => controller.abort();
@@ -82,7 +81,6 @@ export default function FavoritesPage() {
             {favBeaches.map((b) => {
               const c = CONDITIONS[b.cond];
               const meta = BEACHES_META[b.beach];
-              const h = b.hours?.[currentHour];
               return (
                 <BeachCard
                   key={b.beach}
@@ -90,7 +88,6 @@ export default function FavoritesPage() {
                   city={meta?.city}
                   state={meta?.state}
                   country={meta?.country}
-                  height={h?.height}
                   condition={b.cond}
                   label={c?.label}
                   onClick={() => goToBeach(b.beach)}

@@ -5,7 +5,7 @@ import {
 } from "lucide-react";
 import InfoBlock from "@/components/InfoBlock";
 import SwellPowerBar from "@/components/SwellPowerBar";
-import TideChart from "@/components/TideChart";
+import TideChart from "@/components/TideChartLazy";
 import TimeSlider from "@/components/TimeSlider";
 import { Badge } from "@/components/ui/badge";
 import { CONDITIONS, COND_DESCS, SW_LABELS } from "@/lib/constants";

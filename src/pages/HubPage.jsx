@@ -13,7 +13,7 @@ import NotFound from "@/pages/NotFound";
 import { useDocumentMeta } from "@/hooks/useDocumentMeta";
 import { hubJsonLd } from "@/lib/jsonLd";
 import { fetchForecastAll } from "@/lib/api";
-import { getCachedList, saveCachedList } from "@/lib/listCache";
+import { getStaleList, saveCachedList } from "@/lib/listCache";
 import { getToday } from "@/lib/dates";
 import { BEACHES_META, CONDITIONS } from "@/lib/constants";
 import { getHub, rankHub, hubHeading, hubTitle, hubDescription, hubCanonical } from "@/lib/hubs";
@@ -23,7 +23,7 @@ export default function HubPage() {
   const navigate = useNavigate();
   const hub = getHub(pathname);
   const today = getToday();
-  const [list, setList] = useState(() => getCachedList(today));
+  const [list, setList] = useState(() => getStaleList(today));
   const [error, setError] = useState(false);
   const [retry, setRetry] = useState(0);
 
@@ -37,7 +37,7 @@ export default function HubPage() {
       .then(({ beaches, total, loaded }) => {
         setList(beaches);
         setError(false);
-        if (loaded === total) saveCachedList(today, beaches);
+        saveCachedList(today, beaches, { complete: loaded === total });
       })
       .catch((err) => { if (err.name !== "AbortError") setError(true); });
     return () => controller.abort();

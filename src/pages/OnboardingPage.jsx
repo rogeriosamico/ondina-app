@@ -16,7 +16,7 @@ import { HomeCardSkeleton } from "@/components/Skeleton";
 import { BEACHES_META, CONDITIONS } from "@/lib/constants";
 import { fetchForecastAll } from "@/lib/api";
 import { getToday } from "@/lib/dates";
-import { getCachedList, saveCachedList } from "@/lib/listCache";
+import { getStaleList, saveCachedList } from "@/lib/listCache";
 import { useAuth } from "@/context/AuthContext";
 import { useProfile } from "@/context/ProfileContext";
 import { useFavorites } from "@/hooks/useFavorites";
@@ -383,8 +383,7 @@ function WelcomeScreen({ name, avatar, favorites, dest }) {
   const navigate = useNavigate();
   const posthog = usePostHog();
   const today = getToday();
-  const currentHour = new Date().getHours();
-  const [beaches, setBeaches] = useState(() => getCachedList(today));
+  const [beaches, setBeaches] = useState(() => getStaleList(today));
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
@@ -393,9 +392,9 @@ function WelcomeScreen({ name, avatar, favorites, dest }) {
     fetchForecastAll(today, controller.signal)
       .then(({ beaches: list, total, loaded }) => {
         setBeaches(list);
-        if (loaded === total) saveCachedList(today, list);
+        saveCachedList(today, list, { complete: loaded === total });
       })
-      .catch((err) => { if (err.name !== "AbortError" && !getCachedList(today)) setFailed(true); });
+      .catch((err) => { if (err.name !== "AbortError" && !getStaleList(today)) setFailed(true); });
     return () => controller.abort();
   }, [favorites.size, today]);
 
@@ -444,7 +443,6 @@ function WelcomeScreen({ name, avatar, favorites, dest }) {
                   city={meta?.city}
                   state={meta?.state}
                   country={meta?.country}
-                  height={b.hours?.[currentHour]?.height}
                   condition={b.cond}
                   label={CONDITIONS[b.cond]?.label}
                   onClick={() => openBeach(b.beach, "card")}
