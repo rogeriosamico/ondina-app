@@ -114,7 +114,7 @@ Linhas de dados ou ações dentro de um cartão só (ex.: resumo e "Conta" no Pe
 
 ### Dado pessoal na tela
 
-Nome e e-mail sempre dentro de `<Private>` (`src/components/Private.jsx`): a pessoa vê normalmente, mas o PostHog não recebe o texto, nem nas gravações nem nos cliques. Foto de perfil só pelo `ProfileAvatar`, que já fica fora das gravações. Não colocar esses dados em propriedades de eventos. Campos de formulário já são escondidos pelo PostHog.
+Nome e e-mail sempre dentro de `<Private>` (`src/components/Private.jsx`): a pessoa vê normalmente, mas o PostHog e o Microsoft Clarity não recebem o texto, nem nas gravações nem nos cliques. Foto de perfil só pelo `ProfileAvatar`, que já fica fora das gravações. Não colocar esses dados em propriedades de eventos. Campos de formulário já são escondidos pelas duas ferramentas. Endereço externo baixado pela página entra na gravação do PostHog só com o domínio (`src/lib/replayPrivacy.js`).
 
 ### DayCard
 
