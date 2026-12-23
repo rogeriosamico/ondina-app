@@ -1,5 +1,6 @@
 import { supabase } from "./supabase";
 import { isInternalDevice, markInternal } from "./internalUsers";
+import { isRecordingAllowed, setRecordingAllowed } from "./recording";
 
 const API_BASE = import.meta.env.VITE_API_BASE ?? "http://localhost:3000";
 const TIMEOUT_MS = 30000;
@@ -35,11 +36,13 @@ export async function deleteAccount() {
 // PrivateRoute mandaria a pessoa para o login.
 export function leaveDeletedAccount(posthog) {
   const internal = isInternalDevice();
+  const recording = isRecordingAllowed();
   // Desliga os eventos do id antigo antes de qualquer outro evento, senão a pessoa
   // recém-apagada volta a existir no PostHog.
   posthog?.reset();
   localStorage.clear();
   sessionStorage.clear();
+  if (!recording) setRecordingAllowed(false, posthog); // quem desligou a gravação continua sem
   if (internal) markInternal(posthog); // o aparelho do time continua fora das análises
   posthog?.capture("account_deleted");
   sessionStorage.setItem(DELETED_KEY, "1");

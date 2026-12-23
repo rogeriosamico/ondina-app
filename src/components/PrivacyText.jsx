@@ -1,3 +1,4 @@
+import RecordingToggle from "@/components/RecordingToggle";
 import { PRIVACY_UPDATED, PRIVACY_INTRO, PRIVACY_SECTIONS, PRIVACY_CONTACT } from "@/lib/privacy";
 
 // O e-mail de contato no meio do texto vira link.
@@ -13,7 +14,7 @@ export default function PrivacyText() {
     <div className="flex flex-col gap-[var(--spacing-md)] text-token-body text-[var(--text-primary)]">
       <p style={{ color: "var(--text-secondary)" }}>Última atualização: {PRIVACY_UPDATED}</p>
       <p>{PRIVACY_INTRO}</p>
-      {PRIVACY_SECTIONS.map(({ title, paragraphs = [], items = [], after = [] }) => (
+      {PRIVACY_SECTIONS.map(({ title, paragraphs = [], items = [], after = [], toggle }) => (
         <section key={title} className="flex flex-col gap-[var(--spacing-sm)] mt-[var(--spacing-md)]">
           <h2 className="text-token-headline">{title}</h2>
           {paragraphs.map((p) => <p key={p}><Text>{p}</Text></p>)}
@@ -23,6 +24,7 @@ export default function PrivacyText() {
             </ul>
           )}
           {after.map((p) => <p key={p}><Text>{p}</Text></p>)}
+          {toggle === "recording" && <RecordingToggle />}
         </section>
       ))}
     </div>

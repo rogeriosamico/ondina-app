@@ -35,6 +35,14 @@ export const PRIVACY_SECTIONS = [
     ],
   },
   {
+    title: "Como desligar a gravação de tela",
+    paragraphs: [
+      "A gravação de tela e os mapas de calor ajudam a gente a melhorar o app. Eles se apoiam no legítimo interesse, como prevê a LGPD, e você pode se opor desligando o botão abaixo.",
+      "Desligando, o PostHog e o Microsoft Clarity param de gravar neste aparelho. A contagem de páginas abertas e cliques continua. Em outro aparelho ou navegador, ou se você limpar os dados do site, precisa desligar de novo.",
+    ],
+    toggle: "recording",
+  },
+  {
     title: "O que fica no seu aparelho",
     paragraphs: [
       "O navegador guarda sua sessão, a localização que você liberou, as praias vistas recentemente e algumas preferências, como filtros. As ferramentas de análise também usam cookies e armazenamento do navegador para reconhecer o mesmo aparelho. Dá pra apagar tudo limpando os dados do site no navegador.",
