@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Private from "@/components/Private";
+import PrivacyNote from "@/components/PrivacyNote";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { signUp } from "@/lib/auth";
@@ -108,6 +109,7 @@ export default function RegisterPage() {
           <span style={styles.linkLabel}>Já tem conta?</span>
           <Link to="/login" style={styles.link}>Entrar</Link>
         </div>
+        <PrivacyNote />
       </div>
     </div>
   );

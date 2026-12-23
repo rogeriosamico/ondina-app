@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Check, ChevronRight, Circle, LogOut, Trash2 } from "lucide-react";
+import { Check, ChevronRight, Circle, LogOut, ShieldCheck, Trash2 } from "lucide-react";
 import { usePostHog } from "@posthog/react";
 import { toast } from "sonner";
 import Header from "@/components/Header";
@@ -13,6 +13,7 @@ import ProfileAvatar from "@/components/profile/ProfileAvatar";
 import { useAuth } from "@/context/AuthContext";
 import { useProfile } from "@/context/ProfileContext";
 import { signOut } from "@/lib/auth";
+import { PRIVACY_PATH } from "@/lib/privacy";
 import { BOARD_OPTIONS, LEVEL_OPTIONS, EXPERIENCE_OPTIONS, displayName, displayAvatar } from "@/lib/profile";
 
 // Perfil: resumo (nunca formulário solto). Cada item abre o passo do onboarding
@@ -40,6 +41,7 @@ export default function ProfilePage() {
 }
 
 function AccountSection() {
+  const navigate = useNavigate();
   const posthog = usePostHog();
   const { user } = useAuth();
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -59,6 +61,7 @@ function AccountSection() {
       <h2 className="text-headline font-token-bold" style={{ color: "var(--text-primary)", margin: 0 }}>Conta</h2>
       <List>
         <ListItem label="E-mail" title={<Private>{user?.email}</Private>} />
+        <ListItem icon={ShieldCheck} title="Política de privacidade" chevron onClick={() => navigate(PRIVACY_PATH)} />
         <ListItem icon={LogOut} title="Sair" onClick={handleSignOut} />
         <ListItem icon={Trash2} title="Excluir conta" tone="danger" chevron onClick={openDelete} />
       </List>

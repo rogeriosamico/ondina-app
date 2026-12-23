@@ -11,6 +11,7 @@ import BeachPicker from "@/components/profile/BeachPicker";
 import OptionList from "@/components/profile/OptionList";
 import LocationIllustration from "@/components/profile/LocationIllustration";
 import Private from "@/components/Private";
+import PrivacyNote from "@/components/PrivacyNote";
 import ProfileAvatar from "@/components/profile/ProfileAvatar";
 import BeachCard from "@/components/BeachCard";
 import { HomeCardSkeleton } from "@/components/Skeleton";
@@ -506,6 +507,8 @@ function IntroScreen({ name, avatar, busy, onStart, onSkip }) {
       <p className="text-token-headline" style={{ color: "var(--text-secondary)", margin: 0, maxWidth: 480, fontWeight: "var(--font-weight-regular)" }}>
         A gente pergunta suas praias, sua prancha e seu nível no surf. Suas praias favoritas vão pro topo da home.
       </p>
+      {/* Quem entra pelo balão do Google não passa pelo aviso das telas de login. */}
+      <PrivacyNote lead="Seus dados são usados como explica a" className="" />
 
       <div
         style={{

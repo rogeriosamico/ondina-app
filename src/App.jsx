@@ -23,7 +23,7 @@ import { isInternalUser, isInternalDevice, markInternal } from "@/lib/internalUs
 // de maré) baixam quando a rota abre. Ver src/lib/routeChunks.jsx.
 import {
   BeachPage, HubPage, DesignSystem, LoginPage, RegisterPage, ForgotPasswordPage, ResetPasswordPage,
-  FavoritesPage, AlertsPage, HowItWorksPage, OnboardingPage, ProfilePage, TidePage, AboutPage,
+  FavoritesPage, AlertsPage, HowItWorksPage, OnboardingPage, ProfilePage, TidePage, AboutPage, PrivacyPage,
 } from "@/lib/routeChunks";
 
 const AUTH_PAGES = ["/login", "/register"];
@@ -155,6 +155,7 @@ export default function App() {
             <Route path="/surf/:estado/:cidade" element={<HubRoute />} />
             <Route path="/mare/:cidade" element={<TideRoute />} />
             <Route path="/sobre" element={<AboutPage />} />
+            <Route path="/privacidade" element={<PrivacyPage />} />
             <Route path="/design-system" element={<DesignSystem />} />
             {/* Escondida: sem link no app, só por URL direta */}
             <Route path="/como-funciona" element={<HowItWorksPage />} />

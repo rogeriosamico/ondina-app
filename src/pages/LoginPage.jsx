@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
+import PrivacyNote from "@/components/PrivacyNote";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { usePostHog } from "@posthog/react";
@@ -96,6 +97,7 @@ export default function LoginPage() {
           <span style={styles.linkSep}>·</span>
           <Link to="/register" style={styles.link}>Criar conta</Link>
         </div>
+        <PrivacyNote />
       </div>
     </div>
   );

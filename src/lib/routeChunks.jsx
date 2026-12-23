@@ -34,6 +34,7 @@ export const OnboardingPage = lazyPage(() => import("@/pages/OnboardingPage"));
 export const ProfilePage = lazyPage(() => import("@/pages/ProfilePage"));
 export const TidePage = lazyPage(() => import("@/pages/TidePage"));
 export const AboutPage = lazyPage(() => import("@/pages/AboutPage"));
+export const PrivacyPage = lazyPage(() => import("@/pages/PrivacyPage"));
 
 // Prefixo da rota (App.jsx) → página. A Home e o 404 já vêm no pacote inicial.
 const ROUTES = [
@@ -41,6 +42,7 @@ const ROUTES = [
   ["/surf/", HubPage],
   ["/mare/", TidePage],
   ["/sobre", AboutPage],
+  ["/privacidade", PrivacyPage],
   ["/design-system", DesignSystem],
   ["/como-funciona", HowItWorksPage],
   ["/login", LoginPage],
