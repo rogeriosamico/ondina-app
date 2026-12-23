@@ -246,9 +246,6 @@ export const BEACH_NOTES = {
       ]
     }
   },
-  "Prado - Corumbau": {
-    "note": "Beach break de costa aberta no sul da Bahia, sem proteção."
-  },
   "Ribeira d'Ilhas": {
     "note": "Fundo de rocha e recife plano, na Ericeira. É um pico consistente, que funciona em quase toda maré.",
     "bottom": "Direita de ponta sobre pedra, com um pouco de areia.",
@@ -327,10 +324,6 @@ export const BEACH_NOTES = {
     "note": "Praia virada para o norte, dentro de uma baía, com laje no fundo mais afastado e banco de areia na sequência.",
     "bottom": "Pedra e recife no fim da praia, areia no meio.",
     "level": "Iniciante a intermediário.",
-    "map": {
-      "lat": -6.222582,
-      "lng": -35.070959
-    },
     "photo": {
       "file": "/beaches/madeiro.jpg",
       "width": 800,
@@ -351,9 +344,6 @@ export const BEACH_NOTES = {
         "https://pipa.com.br/picos-de-surf-em-pipa/",
         "https://pipanoticias.com.br/voce-sabia-que-a-praia-da-pipa-tem-picos-de-surf-para-todos-os-niveis/",
         "https://www.mondo.surf/surf-spot/madeiro/guide/12860"
-      ],
-      "map": [
-        "https://maps.app.goo.gl/pMSASGce1sfqDmQs6 (ponto indicado pelo usuário)"
       ],
       "photo": [
         "https://commons.wikimedia.org/wiki/File:Pontinha_do_Madeiro_-_Praia_do_Madeiro_-_Pipa.jpg"

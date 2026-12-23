@@ -24,7 +24,6 @@ export const BEACH_HARBORS = {
   "Engenhoca": "ba04",
   "Itacarezinho": "ba04",
   "Praia do Forte": "ba01",
-  "Prado - Corumbau": "ba04",
   "Serrambi": "pe03",
   "Praia da Conceição": "pe01",
   "Praia do Amor": "rn04",

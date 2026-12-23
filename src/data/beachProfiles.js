@@ -28,7 +28,6 @@ export const BEACH_PROFILES = {
   "Engenhoca": {"idealSwellDirs":["E","SE"],"minPeriod":8,"badSwellDirs":["N","NE"],"idealTide":["mid"],"badTide":["low"],"offshoreDirs":["O"],"heights":{"flat":0.3,"marola":0.7,"bom":2}},
   "Itacarezinho": {"idealSwellDirs":["SE","E"],"minPeriod":8,"badSwellDirs":["N","NO"],"idealTide":["low","mid"],"badTide":["high"],"offshoreDirs":["O","NO"],"heights":{"flat":0.3,"marola":0.7,"bom":2.5}},
   "Praia do Forte": {"idealSwellDirs":["E","SE","S"],"minPeriod":7,"badSwellDirs":["N","NO"],"idealTide":["low","mid"],"offshoreDirs":["O","NO"],"heights":{"flat":0.6,"marola":0.8,"bom":2.4}},
-  "Prado - Corumbau": {"idealSwellDirs":["S","SE"],"minPeriod":9,"badSwellDirs":["N","NO"],"idealTide":["low","mid"],"badTide":["high"],"offshoreDirs":["O"],"heights":{"flat":0.3,"marola":0.7,"bom":2}},
   "Intermares": {"idealSwellDirs":["NE","SE"],"minPeriod":7,"badSwellDirs":["N","NO"],"idealTide":["low","mid"],"badTide":["high"],"offshoreDirs":["O"],"heights":{"flat":0.3,"marola":0.7,"bom":2}},
   "Ponta de Campina": {"idealSwellDirs":["E","SE"],"minPeriod":7,"badSwellDirs":["N","NO"],"idealTide":["low","mid"],"badTide":["high"],"offshoreDirs":["NO"],"heights":{"flat":0.3,"marola":0.7,"bom":2}},
   "Bessa": {"idealSwellDirs":["E","SE"],"minPeriod":7,"badSwellDirs":["N","NO"],"idealTide":["mid"],"badTide":["high"],"offshoreDirs":["O"],"heights":{"flat":0.3,"marola":0.7,"bom":2}},

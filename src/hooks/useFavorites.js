@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { getFavorites, addFavorite, removeFavorite } from "@/lib/favorites";
+import { BEACHES_META } from "@/lib/constants";
 
 // Disparado quando as favoritas mudam fora deste hook (ex.: praias favoritadas antes do login).
 export const FAVORITES_CHANGED = "ondina:favorites-changed";
@@ -23,7 +24,8 @@ export function useFavorites({ onUnauthenticated } = {}) {
     setLoading(true);
     setError(false);
     getFavorites(user.id)
-      .then((names) => { if (!cancelled) setFavorites(new Set(names)); })
+      // Praia que saiu do catálogo continua salva no banco, mas não conta como favorita.
+      .then((names) => { if (!cancelled) setFavorites(new Set(names.filter((n) => BEACHES_META[n]))); })
       .catch(() => { if (!cancelled) setError(true); })
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
