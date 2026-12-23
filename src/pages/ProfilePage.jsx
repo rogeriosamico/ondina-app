@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { List, ListItem } from "@/components/ui/list";
 import { ErrorState } from "@/components/StateMessage";
 import DeleteAccountModal from "@/components/DeleteAccountModal";
+import Private from "@/components/Private";
 import ProfileAvatar from "@/components/profile/ProfileAvatar";
 import { useAuth } from "@/context/AuthContext";
 import { useProfile } from "@/context/ProfileContext";
@@ -57,7 +58,7 @@ function AccountSection() {
     <section style={{ display: "flex", flexDirection: "column", gap: "var(--spacing-md)", padding: "var(--spacing-lg) 16px 0" }}>
       <h2 className="text-headline font-token-bold" style={{ color: "var(--text-primary)", margin: 0 }}>Conta</h2>
       <List>
-        <ListItem label="E-mail" title={user?.email} />
+        <ListItem label="E-mail" title={<Private>{user?.email}</Private>} />
         <ListItem icon={LogOut} title="Sair" onClick={handleSignOut} />
         <ListItem icon={Trash2} title="Excluir conta" tone="danger" chevron onClick={openDelete} />
       </List>
@@ -79,7 +80,7 @@ function ProfileSummary() {
   // Itens do perfil, na ordem do onboarding. Nome e foto do Google já contam:
   // o progresso nunca começa do zero.
   const items = [
-    { key: "name", label: "Nome", done: Boolean(profile?.name || user?.user_metadata?.full_name || user?.user_metadata?.name), value: name },
+    { key: "name", label: "Nome", done: Boolean(profile?.name || user?.user_metadata?.full_name || user?.user_metadata?.name), value: <Private>{name}</Private> },
     { key: "photo", step: "name", label: "Foto", done: Boolean(avatar), value: avatar ? "Adicionada" : null },
     { key: "board", label: "Prancha", done: boards.length > 0, value: boards.map((b) => labelOf(BOARD_OPTIONS, b)).filter(Boolean).join(", ") },
     { key: "level", label: "Nível no surf", done: Boolean(profile?.level), value: labelOf(LEVEL_OPTIONS, profile?.level) },
@@ -108,10 +109,10 @@ function ProfileSummary() {
         <ProfileAvatar src={avatar} name={name} size={72} />
         <div style={{ minWidth: 0, display: "flex", flexDirection: "column", gap: "var(--spacing-xs)" }}>
           <span className="text-token-title-sm" style={{ color: "var(--text-primary)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-            {name || "Sem nome"}
+            {name ? <Private>{name}</Private> : "Sem nome"}
           </span>
           <span className="text-token-body" style={{ color: "var(--text-secondary)", overflow: "hidden", textOverflow: "ellipsis" }}>
-            {user.email}
+            <Private>{user.email}</Private>
           </span>
         </div>
       </div>

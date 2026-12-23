@@ -112,6 +112,10 @@ Linhas de dados ou ações dentro de um cartão só (ex.: resumo e "Conta" no Pe
 - **`tone="danger"`** (vermelho) só para ação que apaga algo. Sempre a última linha, e sempre com confirmação.
 - Não usar para praias (BeachCard), dias (DayCard) nem linhas com switch (página Alertas).
 
+### Dado pessoal na tela
+
+Nome e e-mail sempre dentro de `<Private>` (`src/components/Private.jsx`): a pessoa vê normalmente, mas o PostHog não recebe o texto, nem nas gravações nem nos cliques. Foto de perfil só pelo `ProfileAvatar`, que já fica fora das gravações. Não colocar esses dados em propriedades de eventos. Campos de formulário já são escondidos pelo PostHog.
+
 ### DayCard
 
 Item de lista da aba "Semana" — um dia por card, começando por hoje. Não adaptar para representar outro tipo de listagem.

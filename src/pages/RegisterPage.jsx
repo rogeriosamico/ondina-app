@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import Private from "@/components/Private";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { signUp } from "@/lib/auth";
@@ -43,7 +44,7 @@ export default function RegisterPage() {
         <div style={styles.card}>
           <h1 style={styles.title}>Conta criada!</h1>
           <p style={styles.body}>
-            Mandamos um e-mail de confirmação para <strong>{email}</strong>. Confirma lá e depois entra no app.
+            Mandamos um e-mail de confirmação para <strong><Private>{email}</Private></strong>. Confirma lá e depois entra no app.
           </p>
           <Link to="/login">
             <Button style={styles.btnPrimary}>Ir para o login</Button>

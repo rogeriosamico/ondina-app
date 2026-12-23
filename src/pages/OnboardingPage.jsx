@@ -10,6 +10,7 @@ import PhotoField from "@/components/profile/PhotoField";
 import BeachPicker from "@/components/profile/BeachPicker";
 import OptionList from "@/components/profile/OptionList";
 import LocationIllustration from "@/components/profile/LocationIllustration";
+import Private from "@/components/Private";
 import ProfileAvatar from "@/components/profile/ProfileAvatar";
 import BeachCard from "@/components/BeachCard";
 import { HomeCardSkeleton } from "@/components/Skeleton";
@@ -420,7 +421,7 @@ function WelcomeScreen({ name, avatar, favorites, dest }) {
     <div style={{ width: "100%", maxWidth: 680, margin: "0 auto", padding: "40px 16px 120px" }}>
       <ProfileAvatar src={avatar} name={name} size={72} />
       <h1 className="text-token-title-sm" style={{ color: "var(--text-primary)", margin: "var(--spacing-md) 0 var(--spacing-xs)" }}>
-        {name ? `Tudo pronto, ${name}!` : "Tudo pronto!"}
+        {name ? <>Tudo pronto, <Private>{name}</Private>!</> : "Tudo pronto!"}
       </h1>
       <p className="text-token-body" style={{ color: "var(--text-secondary)", margin: "0 0 var(--spacing-lg)" }}>
         {favorites.size === 0
@@ -500,7 +501,7 @@ function IntroScreen({ name, avatar, busy, onStart, onSkip }) {
     >
       <ProfileAvatar src={avatar} name={name} size={96} />
       <h1 className="text-token-title" style={{ color: "var(--text-primary)", margin: 0, maxWidth: 520 }}>
-        {name ? `Oi, ${name}! Bora deixar o Ondina do seu jeito?` : "Oi! Bora deixar o Ondina do seu jeito?"}
+        {name ? <>Oi, <Private>{name}</Private>! Bora deixar o Ondina do seu jeito?</> : "Oi! Bora deixar o Ondina do seu jeito?"}
       </h1>
       <p className="text-token-headline" style={{ color: "var(--text-secondary)", margin: 0, maxWidth: 480, fontWeight: "var(--font-weight-regular)" }}>
         A gente pergunta suas praias, sua prancha e seu nível no surf. Suas praias favoritas vão pro topo da home.

@@ -5,6 +5,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import Private from "@/components/Private";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { usePostHog } from "@posthog/react";
@@ -240,7 +241,7 @@ function RegisterSuccess({ email, onSwitchView }) {
         <DialogTitle style={s.title}>Conta criada!</DialogTitle>
       </DialogHeader>
       <p style={{ ...s.subtitle, marginBottom: "var(--spacing-md)" }}>
-        Mandamos um e-mail de confirmação para <strong>{email}</strong>. Confirma lá e depois entra no app.
+        Mandamos um e-mail de confirmação para <strong><Private>{email}</Private></strong>. Confirma lá e depois entra no app.
       </p>
       <Button variant="outline" onClick={() => onSwitchView("login")} style={s.btnPrimary}>
         Ir para o login
@@ -282,7 +283,7 @@ function ForgotSuccess({ email, onSwitchView }) {
         <DialogTitle style={s.title}>E-mail enviado</DialogTitle>
       </DialogHeader>
       <p style={{ ...s.subtitle, marginBottom: "var(--spacing-md)" }}>
-        Mandamos um link de recuperação para <strong>{email}</strong>. Confere a caixa de entrada.
+        Mandamos um link de recuperação para <strong><Private>{email}</Private></strong>. Confere a caixa de entrada.
       </p>
       <Button variant="outline" onClick={() => onSwitchView("login")} style={s.btnPrimary}>
         Voltar pro login
