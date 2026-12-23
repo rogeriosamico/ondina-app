@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { PostHogProvider } from '@posthog/react'
 import './index.css'
 import App from './App.jsx'
+import { isRecordingAllowed } from './lib/recording.js'
 import { maskReplayRequest } from './lib/replayPrivacy.js'
 import { preloadRoute, prefetchLikelyPages } from './lib/routeChunks.jsx'
 
@@ -17,6 +18,8 @@ preloadRoute(window.location.pathname).then(() => {
           // SPA: registra $pageview a cada troca de rota, não só no carregamento inicial
           capture_pageview: 'history_change',
           session_recording: { maskCapturedNetworkRequestFn: maskReplayRequest },
+          // Desligada pela pessoa em /privacidade: nem grava nem gera mapa de calor.
+          ...(!isRecordingAllowed() && { disable_session_recording: true, capture_heatmaps: false }),
         }}
       >
         <App />
