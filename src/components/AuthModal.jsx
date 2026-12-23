@@ -6,6 +6,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import Private from "@/components/Private";
+import PrivacyNote from "@/components/PrivacyNote";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { usePostHog } from "@posthog/react";
@@ -195,6 +196,7 @@ function LoginView({ email, setEmail, password, setPassword, error, googleError,
         <span style={s.linkSep}>·</span>
         <button type="button" onClick={() => onSwitchView("register")} style={s.linkBtn}>Criar conta</button>
       </div>
+      <PrivacyNote />
     </>
   );
 }
@@ -230,6 +232,7 @@ function RegisterView({ email, setEmail, password, setPassword, confirm, setConf
         <span style={s.linkLabel}>Já tem conta?</span>
         <button type="button" onClick={() => onSwitchView("login")} style={s.linkBtn}>Entrar</button>
       </div>
+      <PrivacyNote />
     </>
   );
 }

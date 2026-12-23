@@ -7,6 +7,7 @@
 //   dist/app.html                casca limpa, servida nas rotas da SPA sem página própria (vercel.json)
 //   dist/404.html                casca com noindex; a Vercel devolve com status 404
 //   dist/sobre/index.html        o que é o Ondina
+//   dist/privacidade/index.html  política de privacidade
 //   dist/como-funciona/index.html  como o veredito é calculado
 //   dist/llms.txt                resumo e links para LLMs
 //   dist/sitemap.xml             home + sobre + praias + estados e cidades
@@ -33,6 +34,9 @@ import {
   ABOUT_PATH, ABOUT_URL, ABOUT_TITLE, ABOUT_HEADING, ABOUT_SECTIONS, CANONICAL_SENTENCE,
   HOW_PATH, HOW_URL, HOW_TITLE, HOW_DESCRIPTION,
 } from "../src/lib/about.js";
+import {
+  PRIVACY_PATH, PRIVACY_URL, PRIVACY_TITLE, PRIVACY_DESCRIPTION, PRIVACY_HEADING, PRIVACY_UPDATED, PRIVACY_INTRO, PRIVACY_SECTIONS,
+} from "../src/lib/privacy.js";
 import { nearbyBeaches, hubsOfBeach, hubLinkLabel } from "../src/lib/nearby.js";
 import {
   TIDE_PAGES, tideHeading, tideTitle, tideDescription, tideCanonical, tideLabel, tideMeters,
@@ -206,6 +210,17 @@ function sobreBody() {
     + `<p>${esc(CANONICAL_SENTENCE)}</p>${sections}</div>`;
 }
 
+// Mesmo conteúdo da PrivacyPage.
+function privacyBody() {
+  const ps = (list = []) => list.map((p) => `<p>${esc(p)}</p>`).join("");
+  const sections = PRIVACY_SECTIONS.map(({ title, paragraphs, items = [], after }) =>
+    `<h2>${esc(title)}</h2>${ps(paragraphs)}`
+    + (items.length ? `<ul>${items.map((i) => `<li><strong>${esc(i.term)}:</strong> ${esc(i.text)}</li>`).join("")}</ul>` : "")
+    + ps(after)).join("");
+  return `<div ${WRAP}><p><a href="/">Ondina</a></p><h1>${esc(PRIVACY_HEADING)}</h1>`
+    + `<p>Última atualização: ${esc(PRIVACY_UPDATED)}</p><p>${esc(PRIVACY_INTRO)}</p>${sections}</div>`;
+}
+
 // A /como-funciona é longa demais para repetir à mão: renderiza o próprio componente,
 // passando pelo Vite por causa do JSX e dos imports com "@/".
 async function howBody() {
@@ -335,6 +350,11 @@ await writeFile(
   path.join(DIST, ABOUT_PATH, "index.html"),
   withRoot(withHead(shell, { title: ABOUT_TITLE, description: CANONICAL_SENTENCE, url: ABOUT_URL, jsonLd: aboutJsonLd() }), sobreBody()),
 );
+await mkdir(path.join(DIST, PRIVACY_PATH), { recursive: true });
+await writeFile(
+  path.join(DIST, PRIVACY_PATH, "index.html"),
+  withRoot(withHead(shell, { title: PRIVACY_TITLE, description: PRIVACY_DESCRIPTION, url: PRIVACY_URL }), privacyBody()),
+);
 await writeFile(path.join(DIST, "llms.txt"), llmsTxt());
 await mkdir(path.join(DIST, HOW_PATH), { recursive: true });
 await writeFile(
@@ -387,7 +407,7 @@ for (let i = 0; i < TIDE_PAGES.length; i += 5) {
   }));
 }
 
-const urls = [homeUrl, ABOUT_URL, HOW_URL, ...Object.keys(BEACHES_META).map(beachCanonical), ...HUBS.map(hubCanonical), ...TIDE_PAGES.map(tideCanonical)];
+const urls = [homeUrl, ABOUT_URL, HOW_URL, PRIVACY_URL, ...Object.keys(BEACHES_META).map(beachCanonical), ...HUBS.map(hubCanonical), ...TIDE_PAGES.map(tideCanonical)];
 await writeFile(path.join(DIST, "sitemap.xml"), sitemap(urls, today));
 
 console.log(`[prerender] ${Object.keys(BEACHES_META).length} praias (${withForecast} com previsão), ${HUBS.length} estados/cidades, ${TIDE_PAGES.length} marés, sitemap com ${urls.length} URLs`);
