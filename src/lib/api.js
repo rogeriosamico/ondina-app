@@ -1,3 +1,5 @@
+import { BEACHES_META } from "@/lib/constants";
+
 const API_BASE = import.meta.env.VITE_API_BASE ?? "http://localhost:3000";
 
 const TIMEOUT_MS = 15000;
@@ -41,8 +43,11 @@ async function request(url, { signal, retries = 1 } = {}) {
 
 // Só nome e veredito de cada praia (~5 KB): é o que as listas usam. As 24 horas de cada
 // praia vêm do /forecast, na página da praia.
-export function fetchForecastAll(date, signal) {
-  return request(`${API_BASE}/forecast-all?date=${date}&fields=summary`, { signal });
+// Praia que a API ainda manda mas não está no catálogo do app fica de fora: as telas contam
+// com os dados dela (coordenada, cidade, slug).
+export async function fetchForecastAll(date, signal) {
+  const res = await request(`${API_BASE}/forecast-all?date=${date}&fields=summary`, { signal });
+  return { ...res, beaches: res.beaches.filter(({ beach }) => BEACHES_META[beach]) };
 }
 
 export function fetchForecast(beach, date, signal) {

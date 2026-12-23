@@ -2,6 +2,8 @@
 // Guarda só nome e veredito de cada praia (~5 KB por dia). A versão anterior guardava a
 // resposta inteira (~860 KB por dia), estourava a cota do localStorage em poucos dias e
 // parava de salvar sem avisar.
+import { BEACHES_META } from "@/lib/constants";
+
 const PREFIX = "ondina|forecast-all|";
 const CACHE_KEY = (date) => `${PREFIX}v2|${date}`;
 const TTL_MS = 6 * 60 * 60 * 1000;          // lista completa
@@ -11,7 +13,10 @@ const STALE_MAX_MS = 24 * 60 * 60 * 1000;   // vencida, mas ainda serve para mos
 function read(date) {
   try {
     const raw = localStorage.getItem(CACHE_KEY(date));
-    return raw ? JSON.parse(raw) : null;
+    if (!raw) return null;
+    const entry = JSON.parse(raw);
+    // A lista pode ter sido salva antes de uma praia sair do catálogo.
+    return { ...entry, data: entry.data.filter(({ beach }) => BEACHES_META[beach]) };
   } catch {
     return null;
   }
