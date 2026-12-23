@@ -1,18 +1,24 @@
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Check, ChevronRight, Circle } from "lucide-react";
+import { Check, ChevronRight, Circle, LogOut, Trash2 } from "lucide-react";
 import { usePostHog } from "@posthog/react";
+import { toast } from "sonner";
 import Header from "@/components/Header";
 import { Button } from "@/components/ui/button";
+import { List, ListItem } from "@/components/ui/list";
 import { ErrorState } from "@/components/StateMessage";
+import DeleteAccountModal from "@/components/DeleteAccountModal";
 import ProfileAvatar from "@/components/profile/ProfileAvatar";
 import { useAuth } from "@/context/AuthContext";
 import { useProfile } from "@/context/ProfileContext";
+import { signOut } from "@/lib/auth";
 import { BOARD_OPTIONS, LEVEL_OPTIONS, EXPERIENCE_OPTIONS, displayName, displayAvatar } from "@/lib/profile";
 
 // Perfil: resumo (nunca formulário solto). Cada item abre o passo do onboarding
 // correspondente no modo de edição. Quando falta algo, um cartão mostra o progresso
 // ("Seu perfil tá 60% completo") com o que falta e um CTA para completar.
 // Favoritas e Alertas não entram aqui: são páginas próprias no menu.
+// No fim, o bloco "Conta" (e-mail, sair, excluir) vira página própria quando crescer.
 
 const labelOf = (options, value) => options.find((o) => o.value === value)?.label;
 
@@ -26,7 +32,37 @@ export default function ProfilePage() {
       {status === "ready" ? <ProfileSummary />
         : status === "error" ? <ErrorState onRetry={() => window.location.reload()} />
         : null}
+      {/* Mesmo se o perfil não carregar: sair e excluir a conta não dependem dele. */}
+      {(status === "ready" || status === "error") && <AccountSection />}
     </div>
+  );
+}
+
+function AccountSection() {
+  const posthog = usePostHog();
+  const { user } = useAuth();
+  const [deleteOpen, setDeleteOpen] = useState(false);
+
+  const handleSignOut = async () => {
+    await signOut();
+    toast.success("Logout Realizado. Até logo!");
+  };
+
+  const openDelete = () => {
+    posthog?.capture("account_delete_opened");
+    setDeleteOpen(true);
+  };
+
+  return (
+    <section style={{ display: "flex", flexDirection: "column", gap: "var(--spacing-md)", padding: "var(--spacing-lg) 16px 0" }}>
+      <h2 className="text-headline font-token-bold" style={{ color: "var(--text-primary)", margin: 0 }}>Conta</h2>
+      <List>
+        <ListItem label="E-mail" title={user?.email} />
+        <ListItem icon={LogOut} title="Sair" onClick={handleSignOut} />
+        <ListItem icon={Trash2} title="Excluir conta" tone="danger" chevron onClick={openDelete} />
+      </List>
+      <DeleteAccountModal open={deleteOpen} onClose={() => setDeleteOpen(false)} />
+    </section>
   );
 }
 
@@ -153,44 +189,19 @@ function ProfileSummary() {
       )}
 
       {/* Resumo: cada linha abre o passo correspondente para editar */}
-      <section style={{ display: "flex", flexDirection: "column", gap: "var(--spacing-sm)" }}>
-        <div className="rounded-[var(--radius-minimal)] border bg-card shadow-sm" style={{ overflow: "hidden" }}>
-          {items.map((item, i) => (
-            <button
-              key={item.key}
-              type="button"
-              onClick={() => edit(item, "summary")}
-              style={{
-                width: "100%",
-                minHeight: 64,
-                display: "flex",
-                alignItems: "center",
-                gap: "var(--spacing-sm)",
-                padding: "var(--spacing-sm) var(--spacing-md)",
-                background: "none",
-                border: "none",
-                borderTop: i === 0 ? "none" : "1px solid var(--border-primary)",
-                textAlign: "left",
-                cursor: "pointer",
-              }}
-            >
-              <span style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 2 }}>
-                <span className="text-token-subtitle" style={{ color: "var(--text-secondary)" }}>{item.label}</span>
-                <span
-                  className={item.done ? "text-token-body-bold" : "text-token-body"}
-                  style={{ color: item.done ? "var(--text-primary)" : "var(--text-secondary)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}
-                >
-                  {item.done ? item.value : "Não preenchido"}
-                </span>
-              </span>
-              <span className="text-token-body-bold" style={{ color: "var(--text-primary)" }}>
-                {item.done ? "Editar" : "Adicionar"}
-              </span>
-              <ChevronRight size={18} aria-hidden="true" style={{ color: "var(--text-secondary)" }} />
-            </button>
-          ))}
-        </div>
-      </section>
+      <List>
+        {items.map((item) => (
+          <ListItem
+            key={item.key}
+            label={item.label}
+            title={item.done ? item.value : "Não preenchido"}
+            empty={!item.done}
+            action={item.done ? "Editar" : "Adicionar"}
+            chevron
+            onClick={() => edit(item, "summary")}
+          />
+        ))}
+      </List>
     </div>
   );
 }

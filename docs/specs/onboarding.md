@@ -182,11 +182,15 @@ Depois de "Concluir" no último passo (quem pula o onboarding inteiro vai direto
   - Texto: "Complete seu perfil" + "Escolhe suas favoritas e conta um pouco do seu surf." Botão `outline`: "Completar" (abre `/bem-vindo`).
   - Tem um × para dispensar. Depois de dispensado, volta em 7 dias (`localStorage`).
 - **Menu:** ganha "Perfil" para quem está logado, acima de "Sair". Favoritas e Alertas continuam como itens próprios.
-- **`/perfil` tem só o que é perfil, e nunca mostra formulário solto.** Favoritas e Alertas **não** entram aqui: são páginas próprias (`/favoritos`, `/alertas`) no menu.
+- **`/perfil` tem o perfil e, no fim, o bloco "Conta", e nunca mostra formulário solto.** Favoritas e Alertas **não** entram aqui: são páginas próprias (`/favoritos`, `/alertas`) no menu.
   - **Identidade:** foto (72px), nome e e-mail.
   - **Cartão de progresso** (fundo preto, só quando falta algo): "Seu perfil tá {N}% completo", "{feitos} de {total}", uma barra e o checklist (Nome, Foto, Prancha, Nível no surf, Tempo de surf). Itens feitos ficam riscados e apagados; cada item pendente abre o passo dele. Botão **"Completar perfil"** começa o onboarding no primeiro item que falta (sem a tela inicial) e termina na tela "Tudo pronto".
     - Padrões de mercado aplicados: progresso em número e lista (não só barra), nunca começa do zero (nome e foto do Google já contam), cada pendência leva direto a ela, sem bloquear nada.
   - **Resumo "Seu perfil":** uma linha por item com o valor (ou "Não preenchido") e "Editar"/"Adicionar". O toque abre **o passo do onboarding em modo de edição**: sem barra de progresso nem "Pular", botão "Salvar", e volta para `/perfil` com o toast "Perfil atualizado".
+  - **Bloco "Conta"** (no fim, também quando o perfil não carrega): um cartão com e-mail, "Sair" e, na última linha, "Excluir conta" em vermelho. Vira página própria quando entrarem senha e notificações.
+    - **Excluir conta** pede confirmação e é imediato: `DELETE /account` no ondina-api apaga foto, favoritas, alertas, login e perfil, e pede ao PostHog para apagar pessoa, eventos e gravações. Depois o app limpa o aparelho e abre a home com o aviso.
+    - API (Vercel): `POSTHOG_PERSONAL_API_KEY` (escopo `person:write`) e `POSTHOG_PROJECT_ID`. Sem elas a conta é excluída, mas o histórico fica no PostHog e o id vai para o log.
+    - Eventos: `account_delete_opened`; `account_deleted` (anônimo, sem ligação com a conta apagada).
   - Eventos: `profile_item_opened` (`item`, `from`: checklist / summary), `profile_complete_clicked` (`percent`, `first`), `profile_item_edited` (`item`).
 
 ## Estados

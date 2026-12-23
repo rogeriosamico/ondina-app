@@ -49,3 +49,16 @@ Em Favoritas, aparece quando a lista de favoritas (Supabase) ou a previsão (API
 ```
 
 `StateMessage` com ícone `Heart`. Cor: `--text-secondary`.
+
+## Excluir conta
+
+```
+Título:    "Excluir sua conta?"
+Texto:     "A gente apaga seu login, perfil, foto, favoritas, alertas e histórico de uso. Não dá pra desfazer."
+Botões:    "Excluir conta" / "Cancelar"
+Excluindo: "Excluindo…" (o modal não fecha)
+Erro:      "Não deu pra excluir sua conta. Tenta de novo."
+Sucesso:   toast na home, "Conta excluída. Seus dados foram apagados."
+```
+
+`DeleteAccountModal` (`src/components/DeleteAccountModal.jsx`). O erro aparece dentro do modal.
