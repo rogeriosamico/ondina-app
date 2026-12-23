@@ -3,6 +3,7 @@ import { useLocation } from "react-router-dom";
 import { usePostHog } from "@posthog/react";
 import { toast } from "sonner";
 import { useAuth } from "@/context/AuthContext";
+import { justDeletedAccount } from "@/lib/account";
 import { GOOGLE_CLIENT_ID, initGoogle } from "@/lib/googleIdentity";
 
 // Onde o balão não aparece: telas de login/senha e o onboarding.
@@ -14,7 +15,8 @@ export default function GoogleOneTap() {
   const { user, loading } = useAuth();
   const posthog = usePostHog();
   const { pathname } = useLocation();
-  const hidden = HIDDEN_ON.includes(pathname);
+  // Quem acabou de excluir a conta não recebe, na mesma abertura, um convite para criar outra.
+  const hidden = justDeletedAccount || HIDDEN_ON.includes(pathname);
 
   useEffect(() => {
     if (!GOOGLE_CLIENT_ID || loading || user || hidden) return;

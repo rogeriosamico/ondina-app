@@ -306,6 +306,22 @@ Card de listagem da aba "Semana" da BeachPage. Um item por dia, começando por h
 
 ---
 
+### List + ListItem
+
+```jsx
+<List>
+  <ListItem label="E-mail" title={user.email} />
+  <ListItem label="Prancha" title="Longboard" action="Editar" chevron onClick={edit} />
+  <ListItem icon={LogOut} title="Sair" onClick={handleSignOut} />
+  <ListItem icon={Trash2} title="Excluir conta" tone="danger" chevron onClick={openDelete} />
+</List>
+```
+
+- Import: `@/components/ui/list`. Quando usar cada opção: [Design.md](Design.md), seção "Lista"
+- Hover e foco só existem com `onClick`
+
+---
+
 ### DateFilterModal
 
 Aceita qualquer elemento como trigger via prop.

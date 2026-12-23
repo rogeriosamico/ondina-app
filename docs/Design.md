@@ -102,6 +102,16 @@ Convite para uma ação da conta (ex.: "Complete seu perfil"). Componente `src/c
 - Fica no topo da tela, acima do conteúdo. No máximo um banner por tela.
 - Estado vazio **com convite e CTA** também é banner (ex.: galeria Favoritas vazia para visitante, com "Entrar ou cadastrar"). Dica sem CTA (ex.: Favoritas vazia para quem já tem conta) fica num bloco tracejado discreto; lista sem resultado segue o `StateMessage`.
 
+### Lista
+
+Linhas de dados ou ações dentro de um cartão só (ex.: resumo e "Conta" no Perfil). Componentes `List` e `ListItem` em `src/components/ui/list.jsx`; exemplos em `/design-system` › Lista. Antes de montar linhas à mão, usar estes.
+
+- **Linha com ação** (`onClick`): vira botão, com hover em `--surface-primary` (quase branco, mais leve que o de BeachCard e DayCard) e foco visível. **Linha só de leitura**: sem `onClick`, sem hover.
+- **`label`** em cima, pequeno (o que é); **`title`** embaixo, em negrito (o valor ou a ação). Sem valor: `empty`, em cinza e sem negrito ("Não preenchido").
+- **`chevron`** só quando a linha abre outra tela ou um modal. Ação imediata ("Sair") não tem.
+- **`tone="danger"`** (vermelho) só para ação que apaga algo. Sempre a última linha, e sempre com confirmação.
+- Não usar para praias (BeachCard), dias (DayCard) nem linhas com switch (página Alertas).
+
 ### DayCard
 
 Item de lista da aba "Semana" — um dia por card, começando por hoje. Não adaptar para representar outro tipo de listagem.

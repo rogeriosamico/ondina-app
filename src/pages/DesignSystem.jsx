@@ -13,7 +13,7 @@ import DayCard from "@/components/DayCard";
 import { DayCardSkeleton } from "@/components/Skeleton";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { getToday, addDays } from "@/lib/dates";
-import { Search, Heart, Share, Palette, Component as ComponentIcon, PanelLeft, PanelLeftClose, MessageCircle, Send, Mail, ExternalLink, Check, ChevronLeft, ChevronRight, ArrowUp, ArrowDown, Wind, Timer, Sun, Cloud, CloudRain, CloudLightning, Moon, CloudMoon, CloudMoonRain, Menu, MapPin, LogOut, Camera, Info, X, Calendar as CalendarIcon } from "lucide-react";
+import { Search, Heart, Share, Palette, Component as ComponentIcon, PanelLeft, PanelLeftClose, MessageCircle, Send, Mail, ExternalLink, Check, ChevronLeft, ChevronRight, ArrowUp, ArrowDown, Wind, Timer, Sun, Cloud, CloudRain, CloudLightning, Moon, CloudMoon, CloudMoonRain, Menu, MapPin, LogOut, Trash2, Camera, Info, X, Calendar as CalendarIcon } from "lucide-react";
 import SwellPowerBar from "@/components/SwellPowerBar";
 import Header from "@/components/Header";
 import DateFilterModal from "@/components/DateFilterModal";
@@ -30,6 +30,7 @@ import {
 import { Calendar } from "@/components/ui/calendar";
 import { ptBR } from "date-fns/locale";
 import { format } from "date-fns";
+import { List, ListItem } from "@/components/ui/list";
 import InfoBlock from "@/components/InfoBlock";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
 import TideChart from "@/components/TideChart";
@@ -70,6 +71,7 @@ const DesignSystem = () => {
         { id: 'inputs', label: 'Inputs' },
         { id: 'cards', label: 'Cards' },
         { id: 'daycard', label: 'Day Card' },
+        { id: 'lista', label: 'Lista' },
         { id: 'tabs', label: 'Tabs' },
         { id: 'slider', label: 'Slider' },
         { id: 'infoblock', label: 'Info Block' },
@@ -108,6 +110,7 @@ const DesignSystem = () => {
       if (activeSubTab === 'botoes') return <ButtonsSection />;
       if (activeSubTab === 'inputs') return <InputsSection />;
       if (activeSubTab === 'cards') return <CardsSection />;
+      if (activeSubTab === 'lista') return <ListSection />;
       if (activeSubTab === 'daycard') return <DayCardSection />;
       if (activeSubTab === 'tabs') return <TabsSection />;
       if (activeSubTab === 'slider') return <SliderSection />;
@@ -628,6 +631,26 @@ const DayCardSection = () => (
 
     <SectionTitle style={{ marginTop: 'var(--spacing-sm)' }}>Loading state</SectionTitle>
     <DayCardSkeleton />
+  </div>
+);
+
+const ListSection = () => (
+  <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-md)', maxWidth: 480 }}>
+    <SectionTitle>Lista</SectionTitle>
+    <p className="text-token-body" style={{ color: 'var(--text-secondary)', margin: 0 }}>
+      Linhas de dados ou ações dentro de um cartão só. Passe o mouse: linhas que fazem algo têm hover cinza claro, linhas só de leitura não.
+    </p>
+    <SectionTitle>Dados editáveis (label, title, action, chevron)</SectionTitle>
+    <List>
+      <ListItem label="Nome" title="Maria" action="Editar" chevron onClick={() => {}} />
+      <ListItem label="Prancha" title="Não preenchido" empty action="Adicionar" chevron onClick={() => {}} />
+    </List>
+    <SectionTitle>Leitura e ações (icon, tone=&quot;danger&quot;)</SectionTitle>
+    <List>
+      <ListItem label="E-mail" title="maria@email.com" />
+      <ListItem icon={LogOut} title="Sair" onClick={() => {}} />
+      <ListItem icon={Trash2} title="Excluir conta" tone="danger" chevron onClick={() => {}} />
+    </List>
   </div>
 );
 

@@ -13,6 +13,7 @@ import NotFound from "@/pages/NotFound";
 import PageLoading from "@/components/PageLoading";
 import { needsOnboarding } from "@/lib/profile";
 import { consumeAuthPending } from "@/lib/auth";
+import { justDeletedAccount } from "@/lib/account";
 import { applyPendingFavorites } from "@/lib/visitorMemory";
 import { FAVORITES_CHANGED } from "@/hooks/useFavorites";
 import GoogleOneTap from "@/components/GoogleOneTap";
@@ -41,6 +42,11 @@ function AuthRedirectHandler() {
   useEffect(() => {
     if (posthog && isInternalDevice()) markInternal(posthog);
   }, [posthog]);
+
+  // id: no StrictMode o efeito roda duas vezes, mas o aviso é um só.
+  useEffect(() => {
+    if (justDeletedAccount) toast.success("Conta excluída. Seus dados foram apagados.", { id: "account-deleted" });
+  }, []);
 
   useEffect(() => {
     if (loading) return;
