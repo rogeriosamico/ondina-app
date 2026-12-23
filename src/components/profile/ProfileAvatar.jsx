@@ -19,6 +19,7 @@ export default function ProfileAvatar({ src, name, size = 96 }) {
   return (
     <div
       aria-hidden="true"
+      className="ph-no-capture" // foto e iniciais fora das gravações (ver Private.jsx)
       style={{
         width: size,
         height: size,

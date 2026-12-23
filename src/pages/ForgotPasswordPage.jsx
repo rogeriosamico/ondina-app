@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import Private from "@/components/Private";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { resetPassword } from "@/lib/auth";
@@ -30,7 +31,7 @@ export default function ForgotPasswordPage() {
         <div style={styles.card}>
           <h1 style={styles.title}>E-mail enviado</h1>
           <p style={styles.body}>
-            Mandamos um link de recuperação para <strong>{email}</strong>. Confere a caixa de entrada.
+            Mandamos um link de recuperação para <strong><Private>{email}</Private></strong>. Confere a caixa de entrada.
           </p>
           <Link to="/login">
             <Button variant="outline" style={styles.btnSecondary}>Voltar pro login</Button>
